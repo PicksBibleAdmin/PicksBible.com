@@ -396,52 +396,67 @@
     rail.appendChild(slot("c", "pb-c"));
     var dwrap = doc.createElement("div"); dwrap.className = "pb-d"; dwrap.appendChild(slot("d"));
     rail.appendChild(dwrap);
-    if (kind === "home") dateStrip();
   }
   /* ---------- phones (under 768px), home page: gold league + date card, banker bet, 320x100 ad, bets of the day,
      VIP promo card with tick boxes and tracker, sure predictions, one 300x250 ad ---------- */
-  var pbuilt = false;
-  function buildPhone() {
-    if (pbuilt || built || kind !== "home") return;
+  /* ---------- top card on every screen size: "Sure predictions platform" with a league picker (search + top leagues first) and a date button.
+     The old headline and intro text stay in the page code and in what search engines read; they are only hidden from view. ---------- */
+  var hbuilt = false;
+  function buildHero() {
+    if (hbuilt || kind !== "home") return;
     var hero = doc.querySelector(".hero[data-home]"), hw = hero && hero.querySelector(".wrap");
-    var first = main.querySelector("[data-experttip]"), botd = main.querySelector("[data-botd]"), sure = main.querySelector("[data-sure]"), vipbox = main.querySelector("[data-vipbox]");
-    if (!(hero && hw && first && botd && sure)) return;
-    pbuilt = true; body.classList.add("pbp");
-    var pcss = doc.createElement("style"); pcss.id = "pbpCss";
-    pcss.textContent = "@media(max-width:767.98px){" +
-      "body.pbp .hero .wrap>h1,body.pbp .hero .wrap>p{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}" +
-      "body.pbp .hero .hdates{display:none}" +
-      "body.pbp .hero{padding-top:14px!important;padding-bottom:12px!important}" +
-      ".pbp-hero{background:#f5b400;border:2px solid #1a1200;border-radius:14px;padding:14px;box-shadow:0 6px 16px rgba(26,18,0,.28)}" +
+    var sure = main.querySelector("[data-sure]");
+    if (!(hero && hw && sure)) return;
+    hbuilt = true; body.classList.add("pbh");
+    var hcss = doc.createElement("style"); hcss.id = "pbhCss";
+    hcss.textContent =
+      "body.pbh .hero .wrap>h1,body.pbh .hero .wrap>p{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}" +
+      "body.pbh .hero .hdates{display:none}" +
+      "body.pbh .hero{padding-top:14px!important;padding-bottom:12px!important}" +
+      ".pbp-hero{position:relative;background:#f5b400;border:2px solid #1a1200;border-radius:14px;padding:14px;box-shadow:0 6px 16px rgba(26,18,0,.28);color:#1a1200}" +
       ".pbp-hero small{display:block;font:700 11px var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#3a1766;margin-bottom:3px}" +
       ".pbp-hero h2{margin:0 0 12px;font:700 25px/1.1 var(--display,sans-serif);color:#1a1200;letter-spacing:.01em}" +
-      ".pbp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
-      ".pbp-row select{width:100%;min-width:0;appearance:none;-webkit-appearance:none;min-height:48px;border:0;border-radius:10px;padding:0 34px 0 13px;color:#fff;font:700 15px var(--body,sans-serif);background:#1a1200 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f5b400' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E\") no-repeat right 12px center}" +
+      ".pbp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}" +
+      ".pbp-lg{position:relative;min-width:0}" +
+      ".pbp-lgb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border:0;border-radius:10px;padding:0 13px;background:#1a1200;color:#fff;font:700 15px var(--body,sans-serif);cursor:pointer;text-align:left}" +
+      ".pbp-lgb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}" +
+      ".pbp-lgb svg,.pbp-date svg{flex:none;color:#f5b400}" +
+      ".pbp-lgp{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:calc(200% + 10px);max-width:calc(100vw - 28px);background:#fff;color:#0f172a;border:2px solid #1a1200;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.4);overflow:hidden}" +
+      ".pbp-lgp[hidden]{display:none}" +
+      ".pbp-srch{display:flex;align-items:center;gap:8px;margin:10px;padding:0 14px;min-height:44px;border:2px solid #1a1200;border-radius:999px;background:#f1f5f9}" +
+      ".pbp-srch svg{flex:none;color:#1a1200}" +
+      ".pbp-srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:600 15px var(--body,sans-serif);color:#0f172a;padding:10px 0}" +
+      ".pbp-lgl{max-height:min(52vh,420px);overflow-y:auto;padding:0 6px 8px;-webkit-overflow-scrolling:touch}" +
+      ".pbp-lgl h3{margin:10px 8px 4px;font:800 11px var(--body,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#552583}" +
+      ".pbp-lgl button{width:100%;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#0f172a;text-align:left;padding:10px 8px;border-radius:8px;font:600 14.5px var(--body,sans-serif);cursor:pointer}" +
+      ".pbp-lgl button:hover,.pbp-lgl button[aria-selected=\"true\"]{background:#fff4cc}" +
+      ".pbp-lgl button em{margin-left:auto;font:700 11px var(--body,sans-serif);font-style:normal;background:#1a1200;color:#f5b400;border-radius:999px;padding:2px 8px}" +
+      ".pbp-lgl .fl{flex:none;width:22px;text-align:center}" +
+      ".pbp-lgl p{margin:14px 10px;color:#475569;font:600 14px var(--body,sans-serif)}" +
+      "html[data-theme=\"dark\"] .pbp-lgp{background:#0f172a;color:#f8fafc}html[data-theme=\"dark\"] .pbp-lgl button{color:#f8fafc}html[data-theme=\"dark\"] .pbp-srch{background:#1e293b}html[data-theme=\"dark\"] .pbp-srch input{color:#f8fafc}html[data-theme=\"dark\"] .pbp-lgl h3{color:#ffd24a}html[data-theme=\"dark\"] .pbp-lgl button:hover,html[data-theme=\"dark\"] .pbp-lgl button[aria-selected=\"true\"]{background:#33270a}" +
       ".pbp-date{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 13px;border-radius:10px;background:#1a1200;color:#fff;font:700 15px var(--body,sans-serif);overflow:hidden}" +
-      ".pbp-date svg{flex:none;color:#f5b400}" +
       ".pbp-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}" +
       ".pbp-chips{display:flex;gap:8px;margin-top:10px}" +
       ".pbp-chips button{flex:1;appearance:none;-webkit-appearance:none;border:2px solid #1a1200;background:transparent;color:#1a1200;border-radius:999px;padding:8px 0;font:700 13px var(--body,sans-serif);cursor:pointer}" +
       ".pbp-chips button[aria-pressed=\"true\"]{background:#1a1200;color:#f5b400}" +
-      "section.pbp-ad{margin:0 0 20px;text-align:center}.pbp-ad .pbad{margin:0 auto}" +
-      ".pbp-vipx{background:#05070d;border-radius:16px;padding:18px 12px 12px;margin:0 0 22px}" +
-      ".pbp-vipx h2{margin:0 0 8px;text-align:center;font:700 24px/1.15 var(--display,sans-serif);color:#fff;text-transform:uppercase;letter-spacing:.02em}" +
-      ".pbp-vipx h2 b{color:#f5b400}" +
-      ".pbp-vipx p{margin:0 auto 14px;max-width:30em;text-align:center;color:#e2e8f0;font:500 14.5px/1.45 var(--body,sans-serif)}" +
-      ".pbp-cta{display:block;width:max-content;max-width:100%;margin:0 auto 16px;background:#e11d2e;color:#fff!important;font:800 17px var(--body,sans-serif);padding:14px 34px;border-radius:999px;text-decoration:none;box-shadow:0 0 0 3px #e11d2e33}" +
-      ".pbp-vipx>section[data-vipbox]{margin:0}" +
+      ".pbp-none{margin:0 0 14px;padding:16px;border-radius:10px;background:#fff4cc;color:#1a1200;font:700 14.5px var(--body,sans-serif);text-align:center}.pbp-none[hidden]{display:none}" +
+      "@media(min-width:768px){" +
+      ".pbp-hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 16px}" +
+      ".pbp-hero .pbp-t{flex:1 1 220px}.pbp-hero h2{margin:0;font-size:26px}" +
+      ".pbp-row{display:flex;gap:10px}.pbp-row>*{width:250px}.pbp-lgp{width:420px}" +
+      ".pbp-chips{margin:0}.pbp-chips button{flex:none;padding:8px 16px}" +
       "}";
-    doc.head.appendChild(pcss);
+    doc.head.appendChild(hcss);
 
-    /* 1. gold card replaces the headline space (headline and intro text stay in the page code for search engines) */
     var strip = hw.querySelector(".hdates"), cal = hero.querySelector("[data-hcal]");
     var card = doc.createElement("div"); card.className = "pbp-hero";
-    card.innerHTML = '<small>PicksBible</small><h2>Sure predictions platform</h2>' +
-      '<div class="pbp-row"><select aria-label="Select league"><option value="">All leagues</option></select>' +
+    card.innerHTML = '<div class="pbp-t"><small>PicksBible</small><h2>Sure predictions platform</h2></div>' +
+      '<div class="pbp-row"><div class="pbp-lg"><button type="button" class="pbp-lgb" aria-haspopup="listbox" aria-expanded="false"><span data-lgl>All leagues</span><svg viewBox="0 0 14 9" width="14" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>' +
+      '<div class="pbp-lgp" hidden><label class="pbp-srch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search leagues" aria-label="Search leagues" autocomplete="off"></label><div class="pbp-lgl" role="listbox"></div></div></div>' +
       '<label class="pbp-date"><span data-pd></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><input type="date" aria-label="Pick a date" min="2024-01-01"></label></div>' +
       '<div class="pbp-chips"><button type="button" data-d="yesterday">Yesterday</button><button type="button" data-d="today">Today</button><button type="button" data-d="tomorrow">Tomorrow</button></div>';
     hw.insertBefore(card, strip || null);
-    var sel = card.querySelector("select"), din = card.querySelector('input[type="date"]'), pd = card.querySelector("[data-pd]");
+    var din = card.querySelector('input[type="date"]'), pd = card.querySelector("[data-pd]");
     function wat(n) { var d = new Date(Date.now() + 3600000); d.setUTCDate(d.getUTCDate() + (n || 0)); return d.toISOString().slice(0, 10); }
     function paintDay(y) {
       var p = String(y).split("-"); pd.textContent = p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : "";
@@ -456,26 +471,106 @@
     doc.addEventListener("pb:day", function (e) { paintDay(e.detail); });
     paintDay(window.__pbDay || wat(0));
 
-    /* league filter for the Sure Predictions table */
-    var want = "", names = "";
-    function apply() {
-      var tb = sure.querySelector("[data-slot=table] tbody"); if (!tb) return;
-      var rows = tb.querySelectorAll("tr"), list = [], cur = "", i, r;
-      for (i = 0; i < rows.length; i++) { r = rows[i]; if (r.classList.contains("lgb")) { var n = r.querySelector("td.n"); cur = n ? n.textContent.trim() : ""; if (cur && list.indexOf(cur) < 0) list.push(cur); } }
-      var sig = list.join("|");
-      if (sig !== names) {
-        names = sig; sel.innerHTML = "";
-        var o = doc.createElement("option"); o.value = ""; o.textContent = "All leagues"; sel.appendChild(o);
-        list.forEach(function (nm) { var op = doc.createElement("option"); op.value = nm; op.textContent = nm; sel.appendChild(op); });
-      }
-      if (want && list.indexOf(want) < 0) want = "";
-      sel.value = want; cur = "";
-      for (i = 0; i < rows.length; i++) { r = rows[i]; if (r.classList.contains("lgb")) { var n2 = r.querySelector("td.n"); cur = n2 ? n2.textContent.trim() : ""; } r.style.display = (!want || cur === want) ? "" : "none"; }
+    /* ----- league picker: every league on the site, top leagues first, then A to Z; search pill on top ----- */
+    var btn = card.querySelector(".pbp-lgb"), panel = card.querySelector(".pbp-lgp"), list = card.querySelector(".pbp-lgl"), q = card.querySelector(".pbp-srch input"), lab = card.querySelector("[data-lgl]");
+    var none = doc.createElement("p"); none.className = "pbp-none"; none.hidden = true; sure.parentNode.insertBefore(none, sure.nextSibling);
+    var want = "", today = {}, todayOrder = [];
+    function norm(t) { return String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim().toLowerCase(); }
+    function sportNow() { return window.__pbSport === "basketball" ? "basketball" : "football"; }
+    function labelOf(l) {
+      var c = l.country, nm = String(l.name);
+      if (!c || c === "Other") return nm;
+      if (nm.toLowerCase().indexOf(String(c).toLowerCase() + ":") === 0) return nm;
+      return c + ": " + nm;
     }
-    sel.addEventListener("change", function () { want = sel.value; apply(); });
+    function allLeagues() {
+      var sp = sportNow(), L = (window.PB && window.PB.leagues) || {}, seen = {}, out = [], k;
+      for (k in L) { if (L[k].sport !== sp) continue; var lb = labelOf(L[k]), n = norm(lb); if (seen[n]) continue; seen[n] = 1; out.push({ label: lb, n: n, flag: L[k].flag || "", c: L[k].country, nm: L[k].name }); }
+      todayOrder.forEach(function (t) { if (!seen[norm(t)]) { seen[norm(t)] = 1; out.push({ label: t, n: norm(t), flag: "", c: "", nm: t }); } });
+      return out;
+    }
+    function topList(all) {
+      var sp = sportNow(), T = ((window.PB_LEAGUES || {}).top || {})[sp] || [], res = [], used = {};
+      T.forEach(function (p) {
+        var want1 = norm(p[0] + ": " + p[1]);
+        var hit = all.filter(function (x) { return x.n === want1 || (norm(x.c) === norm(p[0]) && norm(x.nm) === norm(p[1])); })[0];
+        if (!hit) hit = all.filter(function (x) { return norm(x.nm) === norm(p[1]); })[0];
+        if (!hit) hit = { label: p[0] + ": " + p[1], n: want1, flag: "" };
+        if (!used[hit.n]) { used[hit.n] = 1; res.push(hit); }
+      });
+      all.forEach(function (x) { if (today[x.n] && !used[x.n]) { used[x.n] = 1; res.push(x); } });
+      return res;
+    }
+    function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function row(x) { return '<button type="button" role="option" data-v="' + esc2(x.label) + '" aria-selected="' + (norm(x.label) === norm(want)) + '"><span class="fl">' + (x.flag || "") + "</span>" + esc2(x.label) + (today[x.n] ? "<em>" + today[x.n] + "</em>" : "") + "</button>"; }
+    function renderList() {
+      var all = allLeagues().sort(function (a, b) { return a.label.localeCompare(b.label, undefined, { sensitivity: "base" }); }), term = norm(q.value), h = "";
+      if (term) {
+        var m = all.filter(function (x) { return x.n.indexOf(term) >= 0; }).slice(0, 120);
+        h = m.length ? m.map(row).join("") : "<p>No league matches &ldquo;" + esc2(q.value.trim()) + "&rdquo;.</p>";
+      } else {
+        var top = topList(all), inTop = {}; top.forEach(function (x) { inTop[x.n] = 1; });
+        h = '<button type="button" role="option" data-v="" aria-selected="' + (!want) + '"><span class="fl">&#127760;</span>All leagues</button>';
+        h += "<h3>Top leagues</h3>" + top.map(row).join("") + "<h3>All leagues A to Z</h3>";
+        var last = "";
+        all.forEach(function (x) { if (inTop[x.n]) return; var ch = norm(x.label).charAt(0).toUpperCase(); if (ch !== last) { last = ch; h += "<h3>" + esc2(ch) + "</h3>"; } h += row(x); });
+      }
+      list.innerHTML = h;
+    }
+    function openP() { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); q.value = ""; renderList(); list.scrollTop = 0; setTimeout(function () { try { q.focus(); } catch (_) {} }, 30); }
+    function closeP() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); if (panel.hidden) openP(); else closeP(); });
+    q.addEventListener("input", renderList);
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+    doc.addEventListener("click", function () { if (!panel.hidden) closeP(); });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { closeP(); btn.focus(); } });
+    list.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return;
+      want = b.getAttribute("data-v"); lab.textContent = want || "All leagues"; closeP(); apply();
+    });
+
+    /* the Sure Predictions table: show only the chosen league */
+    function apply() {
+      var tb = sure.querySelector("[data-slot=table] tbody"), rows = tb ? tb.querySelectorAll("tr") : [], i, r, cur = "", n;
+      today = {}; todayOrder = [];
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i];
+        if (r.classList.contains("lgb")) { n = r.querySelector("td.n"); cur = n ? n.textContent.replace(/\s+/g, " ").trim() : ""; var k = norm(cur); if (k && !today[k]) { today[k] = 0; todayOrder.push(cur.replace(/^[^\p{L}\p{N}]+/u, "")); } }
+        else if (cur) today[norm(cur)]++;
+      }
+      var shown = 0; cur = "";
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i];
+        if (r.classList.contains("lgb")) { n = r.querySelector("td.n"); cur = n ? n.textContent : ""; }
+        var ok = !want || norm(cur) === norm(want); r.style.display = ok ? "" : "none"; if (ok && !r.classList.contains("lgb")) shown++;
+      }
+      if (want && !shown) { none.textContent = "No " + want + " predictions for this day yet."; none.hidden = false; } else none.hidden = true;
+      if (!panel.hidden) renderList();
+    }
     var tslot = sure.querySelector("[data-slot=table]");
     if (tslot && window.MutationObserver) new MutationObserver(apply).observe(tslot, { childList: true });
+    doc.addEventListener("pb:sport", function () { want = ""; lab.textContent = "All leagues"; });
     apply();
+  }
+
+  var pbuilt = false;
+  function buildPhone() {
+    if (pbuilt || built || kind !== "home") return;
+    var hero = doc.querySelector(".hero[data-home]"), hw = hero && hero.querySelector(".wrap");
+    var first = main.querySelector("[data-experttip]"), botd = main.querySelector("[data-botd]"), sure = main.querySelector("[data-sure]"), vipbox = main.querySelector("[data-vipbox]");
+    if (!(hero && hw && first && botd && sure)) return;
+    pbuilt = true; body.classList.add("pbp");
+    var pcss = doc.createElement("style"); pcss.id = "pbpCss";
+    pcss.textContent = "@media(max-width:767.98px){" +
+      "section.pbp-ad{margin:0 0 20px;text-align:center}.pbp-ad .pbad{margin:0 auto}" +
+      ".pbp-vipx{background:#05070d;border-radius:16px;padding:18px 12px 12px;margin:0 0 22px}" +
+      ".pbp-vipx h2{margin:0 0 8px;text-align:center;font:700 24px/1.15 var(--display,sans-serif);color:#fff;text-transform:uppercase;letter-spacing:.02em}" +
+      ".pbp-vipx h2 b{color:#f5b400}" +
+      ".pbp-vipx p{margin:0 auto 14px;max-width:30em;text-align:center;color:#e2e8f0;font:500 14.5px/1.45 var(--body,sans-serif)}" +
+      ".pbp-cta{display:block;width:max-content;max-width:100%;margin:0 auto 16px;background:#e11d2e;color:#fff!important;font:800 17px var(--body,sans-serif);padding:14px 34px;border-radius:999px;text-decoration:none;box-shadow:0 0 0 3px #e11d2e33}" +
+      ".pbp-vipx>section[data-vipbox]{margin:0}" +
+      "}";
+    doc.head.appendChild(pcss);
 
     /* 2. first ad (where the old in-feed box was): 320x100, under the banker bet */
     var secs = main.querySelectorAll("section.sec"), adw = null, i;
@@ -502,7 +597,7 @@
   }
 
   var mqW = window.matchMedia("(min-width:768px)");
-  function route() { if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
+  function route() { buildHero(); if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
   route();
   if (mqW.addEventListener) mqW.addEventListener("change", route); else mqW.addListener(route);
 
