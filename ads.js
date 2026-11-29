@@ -1,28 +1,27 @@
-/* PicksBible ad placements: desktop (1100px and wider) and tablet (768px to 1099px). Phones are untouched.
-   Runs on: the home page, the three Predictions pages (all, football, basketball), the Expert Tips category pages and the Expert Tips market pages.
-   The home page also gets the VIP Tracker strip and the wider 7-day date strip.
-   This file is self-contained: it adds its own styles and builds the slots when the page loads.
-
-   TO RUN AN ADVERTISER: fill in the slot below, for example
+/* PicksBible ad placements and phone / tablet / desktop home layout.
+   Standard ad sizes used everywhere:
+     300x250  desktop right column (top) | tablet inline | phone: under the Sure Predictions table
+     300x600  desktop right column, sticky
+     728x90   desktop and tablet catfish (bottom of the screen) | tablet inline unit
+     320x100  phone: first ad, under the Banker bet of the day
+     320x50   phone catfish (bottom of the screen)
+   A closed catfish stays hidden for 60 minutes.
+   TO RUN AN ADVERTISER fill the slot below, for example
      c: { img: "img/ads/brand-300x250.png", href: "https://advertiser.example/?ref=picksbible", alt: "Brand name" }
    A slot left empty shows an "Advertise Here!" placeholder with a Book this slot link.
-
-   Slots
-     c       300x250  desktop: right column, top   | tablet: inline under Bets of the Day
-     d       300x600  desktop: right column, sticky (stays in view while scrolling)
-     (the old 728x90 in-feed banner and the two "Advertise Here" boxes are removed; a thin VIP Tracker strip sits under Bets of the Day instead)
-     f       320x50   tablet: inline under the 300x250
-     catfish 728x90   desktop and tablet: fixed to the bottom of the screen, scales down to fit narrow screens, can be closed */
+     c 300x250 | d 300x600 | f 728x90 (tablet inline) | m 320x100 | catfish 728x90 | cm 320x50 */
 (function () {
   "use strict";
   var AD = {
     c: { img: "", href: "", alt: "" },
     d: { img: "", href: "", alt: "" },
     f: { img: "", href: "", alt: "" },
-    catfish: { img: "", href: "", alt: "" }
+    m: { img: "", href: "", alt: "" },
+    catfish: { img: "", href: "", alt: "" },
+    cm: { img: "", href: "", alt: "" }
   };
   var BOOK = "contact.html";
-  var SIZE = { c: [300, 250], d: [300, 600], f: [320, 50], catfish: [728, 90] };
+  var SIZE = { c: [300, 250], d: [300, 600], f: [728, 90], m: [320, 100], catfish: [728, 90], cm: [320, 50] };
 
   if (document.getElementById("pbAdsCss")) return;
   var doc = document, body = doc.body;
@@ -59,7 +58,7 @@
     ".hdates[data-d7]>button.pb-d7[aria-pressed=\"true\"] small{opacity:1}" +
     "}" +
     /* layout: desktop rail */
-    ".pb-cols{display:block}.pb-rail,.pb-inl,.pb-cf{display:none}" +
+    ".pb-cols{display:block}.pb-rail,.pb-inl{display:none}" +
     ".pb-main .wrap{max-width:none;padding-inline:0}" +
     "@media(min-width:1100px){" +
     ".pb-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin:0 0 22px}" +
@@ -86,20 +85,26 @@
     "@media(min-width:768px) and (max-width:1099.98px){" +
     ".pb-inl{display:flex;flex-direction:column;align-items:center;gap:18px;margin:6px 0 22px}" +
         "}" +
-    /* catfish */
-    "@media(min-width:768px){" +
-    ".pb-cf{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:rgba(2,6,23,.96);border-top:1px solid #1E293B;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));text-align:center}" +
+    /* catfish: 320x50 on phones, 728x90 on tablet and desktop */
+    ".pb-cf{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:rgba(2,6,23,.97);border-top:1px solid #1E293B;padding:5px 0 calc(5px + env(safe-area-inset-bottom,0px));text-align:center}" +
     ".pb-cf[hidden]{display:none}" +
     "body.pb-cfon .tgbar{bottom:var(--cf-h,0px)!important}" +
     "body.pb-cfon .chatus{bottom:calc(var(--cf-h,0px) + var(--pb-tgh,0px) + 14px)!important}" +
     "body.pb-cfon .themebtn.float{bottom:calc(var(--cf-h,0px) + 16px)!important}" +
     "body.pb-cfon .chatus,body.pb-cfon .tgbar,body.pb-cfon .themebtn.float{transition:none!important}" +
-    ".pb-cf .pbad{width:min(728px,calc(100vw - 56px));position:relative}" +
-    ".pb-cf .pbad-ph{aspect-ratio:728/90;padding:4px;font-size:clamp(11px,2.2vw,18px);flex-direction:row;gap:12px}" +
-    ".pb-cf .pbad-lbl{display:none}" +
-    ".pb-cf .pb-x{position:absolute;right:-34px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:1px solid #334155;background:#0F172A;color:#cbd5e1;font:400 18px/1 var(--body,sans-serif);cursor:pointer;padding:0}" +
-    "html[data-theme=\"light\"] .pb-cf{background:rgba(243,245,249,.97);border-color:#CBD5E1}" +
-    "body.pb-cfon{padding-bottom:var(--cf-h,100px)}" +
+    "body.pb-cfon{padding-bottom:var(--cf-h,60px)}" +
+    ".pb-cfi{position:relative;display:inline-block;max-width:100%}" +
+    ".pb-cf .pbad{position:relative;margin:0}.pb-cf .pbad-lbl{display:none}" +
+    ".pb-cf .cf-w{display:none}.pb-cf .cf-m{display:block;width:min(320px,calc(100vw - 8px))}" +
+    ".pb-cf .cf-m .pbad-ph{aspect-ratio:320/50;padding:2px;font-size:13px;flex-direction:row;gap:8px}" +
+    ".pb-cf .pb-x{position:absolute;right:2px;top:-31px;width:26px;height:26px;border-radius:50%;border:1px solid #475569;background:#0F172A;color:#fff;font:400 18px/1 var(--body,sans-serif);cursor:pointer;padding:0;z-index:2}" +
+    "html[data-theme=\"light\"] .pb-cf{background:rgba(243,245,249,.98);border-color:#CBD5E1}" +
+    "html[data-theme=\"light\"] .pb-cf .pb-x{background:#fff;color:#0f172a;border-color:#94a3b8}" +
+    "@media(min-width:768px){" +
+    ".pb-cf{padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}" +
+    ".pb-cf .cf-m{display:none}.pb-cf .cf-w{display:block;width:min(728px,calc(100vw - 56px))}" +
+    ".pb-cf .cf-w .pbad-ph{aspect-ratio:728/90;padding:4px;font-size:clamp(11px,2.2vw,18px);flex-direction:row;gap:12px}" +
+    ".pb-cf .pb-x{right:-34px;top:50%;transform:translateY(-50%);width:28px;height:28px}" +
     "}";
   doc.head.appendChild(css);
 
@@ -159,6 +164,7 @@
       ".pbt .t-info{position:absolute;right:8px;top:6px;font:600 11px var(--body,sans-serif);color:#64748b;cursor:help;border:1px solid #334155;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center}" +
       "@media(max-width:1000px){.pbt .t-spark{display:none}.pbt .t-row{justify-content:space-between}.pbt .t-c.sm{display:none}}" +
       "@media(max-width:820px){.pbt .t-c b{font-size:20px}.pbt .t-c.hero b{font-size:24px}.pbt .t-c{padding:0 10px}.pbt .t-id{padding:0 12px}}" +
+      "@media(max-width:767.98px){.pbt .t-row{flex-wrap:wrap;padding:10px 8px 10px 14px;min-height:0}.pbt .t-id{flex:1 1 100%;padding:0 6px 8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.pbt .t-id h2{font-size:14px}.pbt .t-spark{display:block!important;flex:1 1 100%;order:3;height:58px;margin:0 0 8px}.pbt .t-c{flex:1 1 30%;padding:6px 8px;min-width:0;border-left:1px solid #1E293B}.pbt .t-c.sm{display:none!important}.pbt .t-c b{font-size:19px}.pbt .t-c.hero b{font-size:22px}.pbt .t-info{display:none}}" +
       "@media(prefers-reduced-motion:reduce){.pbt *{animation:none!important}.pbt .t-ln{stroke-dashoffset:0}}";
     doc.head.appendChild(tcss);
 
@@ -392,24 +398,131 @@
     rail.appendChild(dwrap);
     if (kind === "home") dateStrip();
   }
-  if (window.matchMedia("(min-width:768px)").matches) build();
-  else { var mq = window.matchMedia("(min-width:768px)"), go = function () { if (mq.matches) build(); }; if (mq.addEventListener) mq.addEventListener("change", go); else mq.addListener(go); }
+  /* ---------- phones (under 768px), home page: gold league + date card, banker bet, 320x100 ad, bets of the day,
+     VIP promo card with tick boxes and tracker, sure predictions, one 300x250 ad ---------- */
+  var pbuilt = false;
+  function buildPhone() {
+    if (pbuilt || built || kind !== "home") return;
+    var hero = doc.querySelector(".hero[data-home]"), hw = hero && hero.querySelector(".wrap");
+    var first = main.querySelector("[data-experttip]"), botd = main.querySelector("[data-botd]"), sure = main.querySelector("[data-sure]"), vipbox = main.querySelector("[data-vipbox]");
+    if (!(hero && hw && first && botd && sure)) return;
+    pbuilt = true; body.classList.add("pbp");
+    var pcss = doc.createElement("style"); pcss.id = "pbpCss";
+    pcss.textContent = "@media(max-width:767.98px){" +
+      "body.pbp .hero .wrap>h1,body.pbp .hero .wrap>p{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}" +
+      "body.pbp .hero .hdates{display:none}" +
+      "body.pbp .hero{padding-top:14px!important;padding-bottom:12px!important}" +
+      ".pbp-hero{background:#f5b400;border:2px solid #1a1200;border-radius:14px;padding:14px;box-shadow:0 6px 16px rgba(26,18,0,.28)}" +
+      ".pbp-hero small{display:block;font:700 11px var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#3a1766;margin-bottom:3px}" +
+      ".pbp-hero h2{margin:0 0 12px;font:700 25px/1.1 var(--display,sans-serif);color:#1a1200;letter-spacing:.01em}" +
+      ".pbp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}" +
+      ".pbp-row select{width:100%;min-width:0;appearance:none;-webkit-appearance:none;min-height:48px;border:0;border-radius:10px;padding:0 34px 0 13px;color:#fff;font:700 15px var(--body,sans-serif);background:#1a1200 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f5b400' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E\") no-repeat right 12px center}" +
+      ".pbp-date{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 13px;border-radius:10px;background:#1a1200;color:#fff;font:700 15px var(--body,sans-serif);overflow:hidden}" +
+      ".pbp-date svg{flex:none;color:#f5b400}" +
+      ".pbp-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}" +
+      ".pbp-chips{display:flex;gap:8px;margin-top:10px}" +
+      ".pbp-chips button{flex:1;appearance:none;-webkit-appearance:none;border:2px solid #1a1200;background:transparent;color:#1a1200;border-radius:999px;padding:8px 0;font:700 13px var(--body,sans-serif);cursor:pointer}" +
+      ".pbp-chips button[aria-pressed=\"true\"]{background:#1a1200;color:#f5b400}" +
+      "section.pbp-ad{margin:0 0 20px;text-align:center}.pbp-ad .pbad{margin:0 auto}" +
+      ".pbp-vipx{background:#05070d;border-radius:16px;padding:18px 12px 12px;margin:0 0 22px}" +
+      ".pbp-vipx h2{margin:0 0 8px;text-align:center;font:700 24px/1.15 var(--display,sans-serif);color:#fff;text-transform:uppercase;letter-spacing:.02em}" +
+      ".pbp-vipx h2 b{color:#f5b400}" +
+      ".pbp-vipx p{margin:0 auto 14px;max-width:30em;text-align:center;color:#e2e8f0;font:500 14.5px/1.45 var(--body,sans-serif)}" +
+      ".pbp-cta{display:block;width:max-content;max-width:100%;margin:0 auto 16px;background:#e11d2e;color:#fff!important;font:800 17px var(--body,sans-serif);padding:14px 34px;border-radius:999px;text-decoration:none;box-shadow:0 0 0 3px #e11d2e33}" +
+      ".pbp-vipx>section[data-vipbox]{margin:0}" +
+      "}";
+    doc.head.appendChild(pcss);
 
-  /* ---------- catfish: fixed to the bottom of the screen ---------- */
-  var closed = false; try { closed = sessionStorage.getItem("pb.cfClosed") === "1"; } catch (_) {}
+    /* 1. gold card replaces the headline space (headline and intro text stay in the page code for search engines) */
+    var strip = hw.querySelector(".hdates"), cal = hero.querySelector("[data-hcal]");
+    var card = doc.createElement("div"); card.className = "pbp-hero";
+    card.innerHTML = '<small>PicksBible</small><h2>Sure predictions platform</h2>' +
+      '<div class="pbp-row"><select aria-label="Select league"><option value="">All leagues</option></select>' +
+      '<label class="pbp-date"><span data-pd></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><input type="date" aria-label="Pick a date" min="2024-01-01"></label></div>' +
+      '<div class="pbp-chips"><button type="button" data-d="yesterday">Yesterday</button><button type="button" data-d="today">Today</button><button type="button" data-d="tomorrow">Tomorrow</button></div>';
+    hw.insertBefore(card, strip || null);
+    var sel = card.querySelector("select"), din = card.querySelector('input[type="date"]'), pd = card.querySelector("[data-pd]");
+    function wat(n) { var d = new Date(Date.now() + 3600000); d.setUTCDate(d.getUTCDate() + (n || 0)); return d.toISOString().slice(0, 10); }
+    function paintDay(y) {
+      var p = String(y).split("-"); pd.textContent = p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : "";
+      din.value = y;
+      var map = { yesterday: wat(-1), today: wat(0), tomorrow: wat(1) };
+      [].forEach.call(card.querySelectorAll(".pbp-chips button"), function (b) { b.setAttribute("aria-pressed", String(map[b.getAttribute("data-d")] === y)); });
+    }
+    [].forEach.call(card.querySelectorAll(".pbp-chips button"), function (b) {
+      b.addEventListener("click", function () { var t = strip && strip.querySelector('[data-hday="' + b.getAttribute("data-d") + '"]'); if (t) t.click(); });
+    });
+    din.addEventListener("change", function () { if (!cal) return; cal.value = din.value; cal.dispatchEvent(new Event("change", { bubbles: true })); });
+    doc.addEventListener("pb:day", function (e) { paintDay(e.detail); });
+    paintDay(window.__pbDay || wat(0));
+
+    /* league filter for the Sure Predictions table */
+    var want = "", names = "";
+    function apply() {
+      var tb = sure.querySelector("[data-slot=table] tbody"); if (!tb) return;
+      var rows = tb.querySelectorAll("tr"), list = [], cur = "", i, r;
+      for (i = 0; i < rows.length; i++) { r = rows[i]; if (r.classList.contains("lgb")) { var n = r.querySelector("td.n"); cur = n ? n.textContent.trim() : ""; if (cur && list.indexOf(cur) < 0) list.push(cur); } }
+      var sig = list.join("|");
+      if (sig !== names) {
+        names = sig; sel.innerHTML = "";
+        var o = doc.createElement("option"); o.value = ""; o.textContent = "All leagues"; sel.appendChild(o);
+        list.forEach(function (nm) { var op = doc.createElement("option"); op.value = nm; op.textContent = nm; sel.appendChild(op); });
+      }
+      if (want && list.indexOf(want) < 0) want = "";
+      sel.value = want; cur = "";
+      for (i = 0; i < rows.length; i++) { r = rows[i]; if (r.classList.contains("lgb")) { var n2 = r.querySelector("td.n"); cur = n2 ? n2.textContent.trim() : ""; } r.style.display = (!want || cur === want) ? "" : "none"; }
+    }
+    sel.addEventListener("change", function () { want = sel.value; apply(); });
+    var tslot = sure.querySelector("[data-slot=table]");
+    if (tslot && window.MutationObserver) new MutationObserver(apply).observe(tslot, { childList: true });
+    apply();
+
+    /* 2. first ad (where the old in-feed box was): 320x100, under the banker bet */
+    var secs = main.querySelectorAll("section.sec"), adw = null, i;
+    for (i = 0; i < secs.length; i++) if (secs[i].querySelector(".adwide")) { adw = secs[i]; break; }
+    var ad1 = doc.createElement("section"); ad1.className = "sec pbp-ad"; ad1.setAttribute("aria-label", "Advertisement"); ad1.appendChild(slot("m"));
+    if (adw) adw.parentNode.replaceChild(ad1, adw); else first.parentNode.insertBefore(ad1, first.nextSibling);
+
+    /* 4. VIP promo card (black surround, description, red button) holding the tick boxes and the tracker, under Bets of the day */
+    var vx = doc.createElement("section"); vx.className = "pbp-vipx"; vx.setAttribute("aria-label", "VIP Gold package");
+    vx.innerHTML = '<h2>Get today&rsquo;s <b>Gold VIP</b> package</h2><p>One Gold package every day, with every result published, win or lose.</p><a class="pbp-cta" href="premium.html">Access Gold VIP</a>';
+    sure.parentNode.insertBefore(vx, sure);
+    if (vipbox) {
+      vx.appendChild(vipbox);
+      var vcard = vipbox.querySelector(".vipbox");
+      var trk = doc.createElement("section"); trk.className = "sec pbt pbt-in"; trk.setAttribute("aria-label", "VIP tracker"); trk.hidden = true;
+      if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); }
+    }
+
+    /* 5/6. the two "Advertise Here" boxes under the page become ONE 300x250 slot right under the Sure Predictions table */
+    var tail = main.parentNode.querySelectorAll(".ads");
+    for (i = 0; i < tail.length; i++) { var as = tail[i].closest("section"); if (as && as.parentNode) as.parentNode.removeChild(as); }
+    var ad2 = doc.createElement("section"); ad2.className = "sec pbp-ad"; ad2.setAttribute("aria-label", "Advertisement"); ad2.appendChild(slot("c"));
+    sure.parentNode.insertBefore(ad2, sure.nextSibling);
+  }
+
+  var mqW = window.matchMedia("(min-width:768px)");
+  function route() { if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
+  route();
+  if (mqW.addEventListener) mqW.addEventListener("change", route); else mqW.addListener(route);
+
+  /* ---------- catfish: fixed to the bottom of the screen; once closed it stays away for 60 minutes ---------- */
+  var HOLD = 60 * 60 * 1000;
+  function hiddenUntil() { var v = 0; try { v = parseInt(localStorage.getItem("pb.cfUntil") || "0", 10) || 0; } catch (_) {} return v; }
+  var closed = Date.now() < hiddenUntil();
   var cf = doc.createElement("div"); cf.className = "pb-cf"; cf.hidden = true; cf.setAttribute("aria-label", "Advertisement");
-  var cfSlot = slot("catfish");
-  cfSlot.style.width = ""; /* width comes from CSS so it scales with the screen */
+  var cfi = doc.createElement("div"); cfi.className = "pb-cfi";
+  var cfW = slot("catfish", "cf-w"), cfM = slot("cm", "cf-m");
+  cfW.style.width = ""; cfM.style.width = ""; /* widths come from CSS so they scale with the screen */
   var x = doc.createElement("button"); x.type = "button"; x.className = "pb-x"; x.setAttribute("aria-label", "Close advertisement"); x.innerHTML = "&times;";
-  cfSlot.appendChild(x); cf.appendChild(cfSlot); body.appendChild(cf);
-  x.addEventListener("click", function () { closed = true; try { sessionStorage.setItem("pb.cfClosed", "1"); } catch (_) {} sync(); });
-
-  function isWide() { return window.matchMedia ? window.matchMedia("(min-width:768px)").matches : window.innerWidth >= 768; }
+  cfi.appendChild(cfW); cfi.appendChild(cfM); cfi.appendChild(x); cf.appendChild(cfi); body.appendChild(cf);
+  x.addEventListener("click", function () { closed = true; try { localStorage.setItem("pb.cfUntil", String(Date.now() + HOLD)); } catch (_) {} sync(); });
 
   /* the cookie notice sits on top; show the catfish once it is dismissed. Chat, Telegram and theme buttons sit above the catfish. */
   function sync() {
     var cb = doc.getElementById("cookieBanner"), cookieUp = cb && !cb.classList.contains("hidden") && cb.offsetHeight > 0;
-    var on = isWide() && !closed && !cookieUp;
+    if (closed && Date.now() >= hiddenUntil()) closed = false;
+    var on = !closed && !cookieUp;
     cf.hidden = !on;
     body.classList.toggle("pb-cfon", on);
     var h = on ? cf.offsetHeight : 0;
