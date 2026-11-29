@@ -59,6 +59,7 @@
     "}" +
     /* layout: desktop rail */
     ".pb-cols{display:block}.pb-rail,.pb-inl{display:none}" +
+    ".pb-props-in{margin:0!important}.pb-props-in .bar.dark{background:transparent!important;border:0!important;padding:10px 0 6px!important;justify-content:flex-end}.pb-props-in .bar.dark>span{display:none}.pb-props-in .propsel{width:100%}.pb-props-in>.box{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}" +
     ".pb-main .wrap{max-width:none;padding-inline:0}" +
     "@media(min-width:1100px){" +
     ".pb-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin:0 0 22px}" +
@@ -297,6 +298,9 @@
     var f = l.firstElementChild; if (!f) return;
     var off = Math.round(f.getBoundingClientRect().top - c.getBoundingClientRect().top);
     var v = Math.max(0, off) + "px"; if (r.style.paddingTop !== v) r.style.paddingTop = v;
+    /* when the content is too short for the tall 300x600, leave only the 300x250 so no empty gap opens up under the content */
+    var c1 = r.querySelector(".pb-c"), dd = r.querySelector(".pb-d");
+    if (c1 && dd) { var need = c1.offsetHeight + 28 + SIZE.d[1] + 20, showD = l.offsetHeight >= need - 40; var dv = showD ? "" : "none"; if (dd.style.display !== dv) dd.style.display = dv; }
 
   }
   var aq = 0;
@@ -384,8 +388,13 @@
       var pw = main.querySelector("[data-props-wrap]"); if (pw) left.appendChild(pw);
     } else if (kind === "cat") {
       var cat = main.querySelector("[data-cat]"); if (!cat) return;
+      /* Best NBA Player Props page: the player props take the place of the (empty) table inside the card, so there is no gap beside the ads */
+      var pprops = main.querySelector("[data-props-wrap]"), ptbl = cat.querySelector("[data-slot=table]");
+      if (pprops && ptbl && cat.getAttribute("data-cat") === "basketball:props") { ptbl.parentNode.insertBefore(pprops, ptbl); ptbl.hidden = true; pprops.classList.add("pb-props-in"); }
+      var after = []; for (var nx = cat.nextElementSibling; nx; nx = nx.nextElementSibling) after.push(nx);
       mount(cat);
       left.appendChild(cat); left.appendChild(inl);
+      after.forEach(function (e) { if (e !== pprops) left.appendChild(e); }); /* the table that follows (player props etc.) belongs next to the ads, not under them */
     } else if (kind === "hub") {
       var kids = Array.prototype.slice.call(main.children);
       var h2 = main.querySelector("h2");
@@ -451,7 +460,7 @@
     var strip = hw.querySelector(".hdates"), cal = hero.querySelector("[data-hcal]");
     var card = doc.createElement("div"); card.className = "pbp-hero";
     card.innerHTML = '<div class="pbp-t"><small>PicksBible</small><h2>Sure predictions platform</h2></div>' +
-      '<div class="pbp-row"><div class="pbp-lg"><button type="button" class="pbp-lgb" aria-haspopup="listbox" aria-expanded="false"><span data-lgl>All leagues</span><svg viewBox="0 0 14 9" width="14" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>' +
+      '<div class="pbp-row"><div class="pbp-lg"><button type="button" class="pbp-lgb" aria-haspopup="listbox" aria-expanded="false"><span data-lgl>Select league</span><svg viewBox="0 0 14 9" width="14" height="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>' +
       '<div class="pbp-lgp" hidden><label class="pbp-srch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search leagues" aria-label="Search leagues" autocomplete="off"></label><div class="pbp-lgl" role="listbox"></div></div></div>' +
       '<label class="pbp-date"><span data-pd></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><input type="date" aria-label="Pick a date" min="2024-01-01"></label></div>' +
       '<div class="pbp-chips"><button type="button" data-d="yesterday">Yesterday</button><button type="button" data-d="today">Today</button><button type="button" data-d="tomorrow">Tomorrow</button></div>';
@@ -471,10 +480,9 @@
     doc.addEventListener("pb:day", function (e) { paintDay(e.detail); });
     paintDay(window.__pbDay || wat(0));
 
-    /* ----- league picker: every league on the site, top leagues first, then A to Z; search pill on top ----- */
-    var btn = card.querySelector(".pbp-lgb"), panel = card.querySelector(".pbp-lgp"), list = card.querySelector(".pbp-lgl"), q = card.querySelector(".pbp-srch input"), lab = card.querySelector("[data-lgl]");
-    var none = doc.createElement("p"); none.className = "pbp-none"; none.hidden = true; sure.parentNode.insertBefore(none, sure.nextSibling);
-    var want = "", today = {}, todayOrder = [];
+    /* ----- league picker: every league on the site, top leagues first, then A to Z; search pill on top.
+       Picking a league opens our all-predictions page for that sport, already filtered to that league. ----- */
+    var btn = card.querySelector(".pbp-lgb"), panel = card.querySelector(".pbp-lgp"), list = card.querySelector(".pbp-lgl"), q = card.querySelector(".pbp-srch input");
     function norm(t) { return String(t || "").replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s+/g, " ").trim().toLowerCase(); }
     function sportNow() { return window.__pbSport === "basketball" ? "basketball" : "football"; }
     function labelOf(l) {
@@ -483,26 +491,33 @@
       if (nm.toLowerCase().indexOf(String(c).toLowerCase() + ":") === 0) return nm;
       return c + ": " + nm;
     }
+    /* matches published for the day the page is showing, counted per league code */
+    function counts(sp) {
+      var P = window.PB || {}, y = window.__pbDay || wat(0), arr = [], out = {};
+      var key = y === wat(-1) ? "yesterday" : y === wat(0) ? "today" : y === wat(1) ? "tomorrow" : "";
+      if (key) arr = (P[sp] && P[sp][key]) || []; else arr = (P.byDate && P.byDate[sp] && P.byDate[sp][y]) || [];
+      arr.forEach(function (m) { if (m && m.lg) out[m.lg] = (out[m.lg] || 0) + 1; });
+      return out;
+    }
     function allLeagues() {
-      var sp = sportNow(), L = (window.PB && window.PB.leagues) || {}, seen = {}, out = [], k;
-      for (k in L) { if (L[k].sport !== sp) continue; var lb = labelOf(L[k]), n = norm(lb); if (seen[n]) continue; seen[n] = 1; out.push({ label: lb, n: n, flag: L[k].flag || "", c: L[k].country, nm: L[k].name }); }
-      todayOrder.forEach(function (t) { if (!seen[norm(t)]) { seen[norm(t)] = 1; out.push({ label: t, n: norm(t), flag: "", c: "", nm: t }); } });
+      var sp = sportNow(), L = (window.PB && window.PB.leagues) || {}, cnt = counts(sp), seen = {}, out = [], k;
+      for (k in L) { if (L[k].sport !== sp) continue; var lb = labelOf(L[k]), n = norm(lb); if (seen[n]) { if (cnt[k] && !cnt[seen[n].code]) { seen[n].code = k; seen[n].n2 = cnt[k]; } continue; } var it = { code: k, label: lb, n: n, flag: L[k].flag || "", c: L[k].country, nm: L[k].name, n2: cnt[k] || 0 }; seen[n] = it; out.push(it); }
       return out;
     }
     function topList(all) {
       var sp = sportNow(), T = ((window.PB_LEAGUES || {}).top || {})[sp] || [], res = [], used = {};
       T.forEach(function (p) {
-        var want1 = norm(p[0] + ": " + p[1]);
-        var hit = all.filter(function (x) { return x.n === want1 || (norm(x.c) === norm(p[0]) && norm(x.nm) === norm(p[1])); })[0];
+        var w1 = norm(p[0] + ": " + p[1]);
+        var hit = all.filter(function (x) { return x.n === w1 || (norm(x.c) === norm(p[0]) && norm(x.nm) === norm(p[1])); })[0];
         if (!hit) hit = all.filter(function (x) { return norm(x.nm) === norm(p[1]); })[0];
-        if (!hit) hit = { label: p[0] + ": " + p[1], n: want1, flag: "" };
-        if (!used[hit.n]) { used[hit.n] = 1; res.push(hit); }
+        if (hit && !used[hit.n]) { used[hit.n] = 1; res.push(hit); }
       });
-      all.forEach(function (x) { if (today[x.n] && !used[x.n]) { used[x.n] = 1; res.push(x); } });
+      var playing = all.filter(function (x) { return x.n2 && !used[x.n]; }).sort(function (a, b) { return b.n2 - a.n2 || a.label.localeCompare(b.label); });
+      playing.forEach(function (x) { used[x.n] = 1; res.push(x); });
       return res;
     }
     function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-    function row(x) { return '<button type="button" role="option" data-v="' + esc2(x.label) + '" aria-selected="' + (norm(x.label) === norm(want)) + '"><span class="fl">' + (x.flag || "") + "</span>" + esc2(x.label) + (today[x.n] ? "<em>" + today[x.n] + "</em>" : "") + "</button>"; }
+    function row(x) { return '<button type="button" role="option" data-c="' + esc2(x.code) + '"><span class="fl">' + (x.flag || "") + "</span>" + esc2(x.label) + (x.n2 ? "<em>" + x.n2 + "</em>" : "") + "</button>"; }
     function renderList() {
       var all = allLeagues().sort(function (a, b) { return a.label.localeCompare(b.label, undefined, { sensitivity: "base" }); }), term = norm(q.value), h = "";
       if (term) {
@@ -510,7 +525,7 @@
         h = m.length ? m.map(row).join("") : "<p>No league matches &ldquo;" + esc2(q.value.trim()) + "&rdquo;.</p>";
       } else {
         var top = topList(all), inTop = {}; top.forEach(function (x) { inTop[x.n] = 1; });
-        h = '<button type="button" role="option" data-v="" aria-selected="' + (!want) + '"><span class="fl">&#127760;</span>All leagues</button>';
+        h = '<button type="button" role="option" data-c="*"><span class="fl">&#127760;</span>All ' + sportNow() + " predictions</button>";
         h += "<h3>Top leagues</h3>" + top.map(row).join("") + "<h3>All leagues A to Z</h3>";
         var last = "";
         all.forEach(function (x) { if (inTop[x.n]) return; var ch = norm(x.label).charAt(0).toUpperCase(); if (ch !== last) { last = ch; h += "<h3>" + esc2(ch) + "</h3>"; } h += row(x); });
@@ -525,32 +540,12 @@
     doc.addEventListener("click", function () { if (!panel.hidden) closeP(); });
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { closeP(); btn.focus(); } });
     list.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return;
-      want = b.getAttribute("data-v"); lab.textContent = want || "All leagues"; closeP(); apply();
+      var b = e.target.closest && e.target.closest("button[data-c]"); if (!b) return;
+      var code = b.getAttribute("data-c"), y = window.__pbDay;
+      var url = "predictions.html?sp=" + sportNow() + (y && y !== wat(0) ? "&date=" + y : "") + (code && code !== "*" ? "#" + code : "");
+      try { localStorage.setItem("pb.sport", sportNow()); } catch (_) {}
+      closeP(); location.href = url;
     });
-
-    /* the Sure Predictions table: show only the chosen league */
-    function apply() {
-      var tb = sure.querySelector("[data-slot=table] tbody"), rows = tb ? tb.querySelectorAll("tr") : [], i, r, cur = "", n;
-      today = {}; todayOrder = [];
-      for (i = 0; i < rows.length; i++) {
-        r = rows[i];
-        if (r.classList.contains("lgb")) { n = r.querySelector("td.n"); cur = n ? n.textContent.replace(/\s+/g, " ").trim() : ""; var k = norm(cur); if (k && !today[k]) { today[k] = 0; todayOrder.push(cur.replace(/^[^\p{L}\p{N}]+/u, "")); } }
-        else if (cur) today[norm(cur)]++;
-      }
-      var shown = 0; cur = "";
-      for (i = 0; i < rows.length; i++) {
-        r = rows[i];
-        if (r.classList.contains("lgb")) { n = r.querySelector("td.n"); cur = n ? n.textContent : ""; }
-        var ok = !want || norm(cur) === norm(want); r.style.display = ok ? "" : "none"; if (ok && !r.classList.contains("lgb")) shown++;
-      }
-      if (want && !shown) { none.textContent = "No " + want + " predictions for this day yet."; none.hidden = false; } else none.hidden = true;
-      if (!panel.hidden) renderList();
-    }
-    var tslot = sure.querySelector("[data-slot=table]");
-    if (tslot && window.MutationObserver) new MutationObserver(apply).observe(tslot, { childList: true });
-    doc.addEventListener("pb:sport", function () { want = ""; lab.textContent = "All leagues"; });
-    apply();
   }
 
   var pbuilt = false;
