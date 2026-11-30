@@ -52,7 +52,16 @@ function fsVal(v) {
 }
 function fsMap(f) { const o = {}; Object.keys(f || {}).forEach(k => { o[k] = fsVal(f[k]); }); return o; }
 
+/* Read through our own cached /api/fs first (Vercel's edge keeps the answer, so a crowd of crawlers or cold starts
+   cost about one database read a minute); fall back to a direct read only if that fails. */
 async function getDoc(name) {
+  try {
+    const ctl0 = new AbortController(); const t0 = setTimeout(() => ctl0.abort(), 5000);
+    try {
+      const r0 = await fetch('https://www.picksbible.com/api/fs?d=' + encodeURIComponent(name), { signal: ctl0.signal });
+      if (r0.ok) { const j0 = await r0.json(); return j0 && j0.fields ? fsMap(j0.fields) : null; }
+    } finally { clearTimeout(t0); }
+  } catch (e) { /* fall through to the direct read */ }
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
   try {
     const r = await fetch(FS_BASE + name + '?key=' + FS_KEY, { signal: ctl.signal });
