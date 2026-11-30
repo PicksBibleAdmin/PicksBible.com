@@ -16,6 +16,8 @@ function tzLabel(){try{var o=new Intl.DateTimeFormat("en-US",{timeZone:RTZ,timeZ
    One read per page view keeps the free quota safe.
    ====================================================================== */
 var LIVE_URL="https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/live?key=AIzaSyBBnSFHx_z1YWwOXz6sdKOSzelTIuvusa8";
+/* public documents come through our cached /api/fs (about one database read a minute for everyone); direct read only if that fails */
+function fsGet(name,direct){return fetch("/api/fs?d="+name).then(function(r){if(r.ok)return r;throw 0}).catch(function(){return fetch(direct)})}
 function fsVal(v){
   if(!v)return null;
   if("stringValue" in v)return v.stringValue;
@@ -91,7 +93,7 @@ function loadAff(done){
   function one(){if(--n===0)end()}
   function end(){if(fin)return;fin=true;clearTimeout(t);done()}
   var t=setTimeout(end,1200);
-  try{fetch(AFF_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){try{var d=j&&j.fields?fsMap(j.fields):null;AFF.list=((d&&d.partners)||[]).filter(function(p){return p&&p.on!==false&&p.logo&&/^https:\/\//i.test(p.url||"")});AFF.list.forEach(function(p){p.src=affBlob(p.logo);p.logo=""})}catch(e){}one()}).catch(one)}catch(e){one()}
+  try{fsGet("aff",AFF_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){try{var d=j&&j.fields?fsMap(j.fields):null;AFF.list=((d&&d.partners)||[]).filter(function(p){return p&&p.on!==false&&p.logo&&/^https:\/\//i.test(p.url||"")});AFF.list.forEach(function(p){p.src=affBlob(p.logo);p.logo=""})}catch(e){}one()}).catch(one)}catch(e){one()}
   try{var q=new URLSearchParams(location.search).get("affcc"),sc="";try{sc=localStorage.getItem("pb.cc")||""}catch(_){}
     if(q){AFF.cc=q.toUpperCase().slice(0,2);one()}
     else if(/^[A-Z]{2}$/.test(sc)){AFF.cc=sc;one();fetch("/api/geo").then(function(r){return r.ok?r.json():{}}).then(function(j){var c=String((j&&j.c)||"").toUpperCase();if(/^[A-Z]{2}$/.test(c))try{localStorage.setItem("pb.cc",c)}catch(_){}}).catch(function(){})}
@@ -120,7 +122,7 @@ document.addEventListener("error",function(e){var i=e.target;if(i&&i.tagName==="
 function addProp(P,p){
   var k=String(p.kickoff||"").slice(0,10); if(!k)return;
   var team=p.team||"", other=team===p.home?p.away:p.home;
-  (P.propsByDate[k]=P.propsByDate[k]||[]).push({k:p.market,player:p.player||"",team:team,opp:team?("vs "+other):(p.home+" v "+p.away),m:(p.home||"")+" v "+(p.away||""),fx:p.fixtureId||"",line:p.line||"",pick:p.side||"",odds:p.odds||"",st:p.st||"pending",a:(p.stat==null||p.stat==="")?"":String(p.stat),x:!!p.xt,c:p.conf==null?"":String(p.conf).replace("%","")});
+  (P.propsByDate[k]=P.propsByDate[k]||[]).push({k:p.market,player:p.player||"",team:team,opp:team?("vs "+other):(p.home+" v "+p.away),m:(p.home||"")+" v "+(p.away||""),fx:p.fixtureId||"",line:p.line||"",pick:p.side||"",odds:p.odds||"",st:p.st||"pending",a:(p.stat==null||p.stat==="")?"":String(p.stat),ft:String(p.ft||""),x:!!p.xt,c:p.conf==null?"":String(p.conf).replace("%","")});
 }
 /* Banker Bet market: the analyst picks a market, types the odds for every option and marks which one is ours.
    Returns {m:market, l:[option labels], o:[odds], i:index of our selection or -1}, or null when no market was chosen. */
@@ -174,7 +176,7 @@ function loadLive(done){
   function fin(live){ if(finished)return; finished=true; try{applyLive(window.PB,live)}catch(e){try{console.error(e)}catch(_){}} done(); }
   var timer=setTimeout(function(){fin(null)},6000);
   try{
-    fetch(LIVE_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){clearTimeout(timer);fin(j&&j.fields?fsMap(j.fields):null)}).catch(function(){clearTimeout(timer);fin(null)});
+    fsGet("live",LIVE_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){clearTimeout(timer);fin(j&&j.fields?fsMap(j.fields):null)}).catch(function(){clearTimeout(timer);fin(null)});
   }catch(e){clearTimeout(timer);fin(null)}
 }
 
@@ -190,7 +192,7 @@ function loadDay(ymd,cb){
   var done=false;function fin(){if(done)return;done=true;cb()}
   var timer=setTimeout(fin,6000);
   try{
-    fetch(DAY_BASE+ymd+"?key="+LIVE_URL.split("key=")[1]).then(function(r){return r.ok?r.json():{}}).then(function(j){
+    fsGet("day-"+ymd,DAY_BASE+ymd+"?key="+LIVE_URL.split("key=")[1]).then(function(r){return r.ok?r.json():{}}).then(function(j){
       clearTimeout(timer);
       try{var d=j&&j.fields?fsMap(j.fields):null;((d&&d.fixtures)||[]).forEach(function(f){addFx(window.PB,f,{})});((d&&d.props)||[]).forEach(function(p){addProp(window.PB,p)})}catch(e){try{console.error(e)}catch(_){}}
       fin();
@@ -872,7 +874,7 @@ $$("[data-props]").forEach(function(el){
       '<div class="propav">🏀</div>'+
       '<div class="propinfo"><b>'+esc(team?p.team:p.player)+'</b><span>'+esc(team?"":p.team+" ")+esc(p.opp||"")+'</span></div>'+affHtml("props","")+
       '<div class="propmkt">'+esc(m.name)+'</div>'+
-      '<div class="proppick"><span class="pick">'+esc(team?(m.short||"Pick"):p.pick+" "+p.line)+'</span><span class="o">'+(p.odds?'@ '+esc(p.odds):'')+'</span>'+((p.st==="won"||p.st==="lost")?ftBox(p.a,"Final"):vd?'<span class="vtag">'+(p.st==="dnp"?"Did not play":"Injured")+' &middot; void</span>':'')+'</div>'+(p.st==="won"?'<span class="bigmark won" aria-label="Won">&#10003;</span>':p.st==="lost"?'<span class="bigmark lost" aria-label="Did not land"></span>':'')+
+      '<div class="proppick"><span class="pick">'+esc(team?(m.short||"Pick"):p.pick+" "+p.line)+'</span><span class="o">'+(p.odds?'@ '+esc(p.odds):'')+'</span>'+((p.st==="won"||p.st==="lost")?ftBox(p.a,"Final"):vd?'<span class="vtag">'+(p.st==="dnp"?"Did not play":"Injured")+' &middot; void</span>':'')+ftBox(p.ft,"FT")+'</div>'+(p.st==="won"?'<span class="bigmark won" aria-label="Won">&#10003;</span>':p.st==="lost"?'<span class="bigmark lost" aria-label="Did not land"></span>':'')+
     '</div>';
   }
   var expertOnly=el.hasAttribute("data-expert");   /* Best NBA Player Props page: only the props the analyst ticked, strongest first */
@@ -952,7 +954,7 @@ function renderNews(){
 }
 renderNews();
 if($$("[data-news]").length){
-  fetch("https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/blog-index?key="+LIVE_URL.split("key=")[1]).then(function(r){return r.ok?r.json():{}}).then(function(j){
+  fsGet("blog-index","https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/blog-index?key="+LIVE_URL.split("key=")[1]).then(function(r){return r.ok?r.json():{}}).then(function(j){
     var m=j&&j.fields?fsMap(j.fields):null,a=[];try{a=m&&m.json?JSON.parse(m.json):[]}catch(e){}
     var now=Date.now();BLOG_DYN=a.filter(function(x){return x&&x.slug&&Date.parse(x.publishAt||0)<=now});
     if(BLOG_DYN.length)renderNews();

@@ -286,7 +286,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
   </div>
   <div class="card">
     <h2>Basketball props <span class="muted" id="rsPrCount"></span></h2>
-    <div class="tbl"><table class="ft"><thead><tr><th>Game</th><th>Prop</th><th>Pick</th><th>Odds</th><th>Result</th><th title="The player's final number, shown on the site next to the pick">Final stat</th></tr></thead><tbody id="rsPrBody"></tbody></table></div>
+    <div class="tbl"><table class="ft"><thead><tr><th>Game</th><th>Prop</th><th>Pick</th><th>Odds</th><th>Result</th><th title="The player's final number, shown on the site next to the pick">Final stat</th><th title="The match's full-time score, shown on the site next to the prop">Full-time score</th></tr></thead><tbody id="rsPrBody"></tbody></table></div>
   </div>
 </section>
 
@@ -310,7 +310,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
   <div class="card">
     <h2>Props <span class="muted" id="propsCount"></span></h2>
     <div class="tbl"><table class="ft">
-      <thead><tr><th>Game</th><th>Prop</th><th>Pick</th><th>Odds</th><th>Result</th><th>Live</th><th></th></tr></thead>
+      <thead><tr><th>Game</th><th>Prop</th><th>Pick</th><th>Odds</th><th>Result</th><th title="The match's full-time score, shown on the site next to the prop">Full-time score</th><th>Live</th><th></th></tr></thead>
       <tbody id="propsBody"></tbody>
     </table></div>
   </div>
@@ -1004,15 +1004,16 @@ function renderProps(){
   $("#propsBody").innerHTML = rows.length ? rows.map(p=>{
     const f=fxOf(p), m=PROP_MARKETS.find(x=>x.k===p.market);
     let head=""; const lk=lgKeyOf(f);
-    if(lk!==lastL){ lastL=lk; head+=`<tr class="lghead"><td colspan="7">🏆 <b>${esc(compLabel(f)||"No league")}</b> <span class="muted">(${lcnt[lk]} prop${lcnt[lk]===1?"":"s"})</span></td></tr>`; }
-    if(p.fixtureId!==lastG){ lastG=p.fixtureId; head+=`<tr class="gmhead"><td colspan="7">🏀 <b>${esc(f.home)} v ${esc(f.away)}</b> <span class="muted">· ${esc(fmt(f.kickoff))} · ${pcnt[p.fixtureId]} prop${pcnt[p.fixtureId]===1?"":"s"}</span></td></tr>`; }
+    if(lk!==lastL){ lastL=lk; head+=`<tr class="lghead"><td colspan="8">🏆 <b>${esc(compLabel(f)||"No league")}</b> <span class="muted">(${lcnt[lk]} prop${lcnt[lk]===1?"":"s"})</span></td></tr>`; }
+    if(p.fixtureId!==lastG){ lastG=p.fixtureId; head+=`<tr class="gmhead"><td colspan="8">🏀 <b>${esc(f.home)} v ${esc(f.away)}</b> <span class="muted">· ${esc(fmt(f.kickoff))} · ${pcnt[p.fixtureId]} prop${pcnt[p.fixtureId]===1?"":"s"}</span></td></tr>`; }
     return head+`<tr data-id="${p.id}"><td><b>${esc(f.home)}</b> v <b>${esc(f.away)}</b><br><small class="muted">${esc(fmt(f.kickoff))}</small></td>
       <td>${esc(m?m.name:p.market)}</td><td>${esc(propPick(p))}</td>
       <td><input class="odd" type="number" step="0.01" min="1" data-f="odds" value="${esc(p.odds)}" placeholder="-"></td>
-      <td><select data-f="st" class="res ${p.st||"pending"}">${["pending","won","lost"].map(r=>`<option ${(p.st||"pending")===r?"selected":""}>${r}</option>`).join("")}</select></td>
+      <td><select data-f="st" class="res ${p.st||"pending"}">${[["pending","pending"],["won","won"],["lost","lost"],["dnp","did not play (void)"],["injured","injured (void)"],["postponed","postponed"]].map(r=>`<option value="${r[0]}" ${(p.st||"pending")===r[0]?"selected":""}>${r[1]}</option>`).join("")}</select></td>
+      <td><input class="cs" data-f="ft" value="${esc(p.ft||"")}" placeholder="112-108" maxlength="9" style="width:90px" aria-label="Full-time score"></td>
       <td><label class="sw"><input type="checkbox" data-f="live" ${p.live?"checked":""}><i></i></label></td>
       <td class="row"><button class="btn ghost sm" data-edit="${p.id}">Edit</button><button class="btn danger sm" data-del="${p.id}">Delete</button></td></tr>`;
-  }).join("") : `<tr><td colspan="7" class="empty">No props yet.</td></tr>`;
+  }).join("") : `<tr><td colspan="8" class="empty">No props yet.</td></tr>`;
 }
 $("#propsBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
@@ -1128,7 +1129,8 @@ function renderResults(){
   $("#rsPrBody").innerHTML = prShow.length ? prShow.map(p=>{ const f=fxById(p.fixtureId)||{home:"?",away:"?"}, m=PROP_MARKETS.find(x=>x.k===p.market);
     return `<tr data-id="${p.id}"><td><b>${esc(f.home)}</b> v <b>${esc(f.away)}</b></td><td>${esc(m?m.name:p.market)}</td><td>${esc(propPick(p))}</td><td>${esc(p.odds||"-")}</td>
       <td>${resSelP(p.st==="pending"?"":p.st,'data-f="st"')}</td>
-      <td><input class="odd" type="number" step="0.5" data-f="stat" value="${p.stat==null?"":esc(p.stat)}" placeholder="e.g. 9" style="width:80px" aria-label="Final stat"></td></tr>`; }).join("") : `<tr><td colspan="6" class="empty">${pr.length?"Settled.":"No live props on this day."}</td></tr>`;
+      <td><input class="odd" type="number" step="0.5" data-f="stat" value="${p.stat==null?"":esc(p.stat)}" placeholder="e.g. 9" style="width:80px" aria-label="Final stat"></td>
+      <td><input class="cs" data-f="ft" value="${esc(p.ft||"")}" placeholder="112-108" maxlength="9" style="width:90px" aria-label="Full-time score"></td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">${pr.length?"Settled.":"No live props on this day."}</td></tr>`;
   setResultsBtn();
 }
 $("#rsBody").addEventListener("change", e => {
@@ -1155,6 +1157,7 @@ $("#rsPrBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
   const p=db.props.find(x=>x.id===tr.dataset.id); if(!p) return;
   if(el.dataset.f==="stat"){ const v=el.value.trim(); if(v===""||isNaN(+v)) delete p.stat; else p.stat=+v; Store.save(db); toast(v===""?"Final stat cleared":"Final stat saved"); return; }
+  if(el.dataset.f==="ft"){ const v=el.value.trim(); if(v==="") delete p.ft; else p.ft=v; Store.save(db); toast(v===""?"Full-time score cleared":"Full-time score saved"); return; }
   p.st = el.value.trim()||"pending"; Store.save(db); renderResults();
 });
 $("#rsDate").onchange = renderResults; $("#rsOpen").onchange = renderResults;

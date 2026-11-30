@@ -5,7 +5,7 @@
      728x90   desktop and tablet catfish (bottom of the screen) | tablet inline unit
      320x100  phone: first ad, under the Banker bet of the day
      320x50   phone catfish (bottom of the screen)
-   A closed catfish stays hidden for 60 minutes.
+   A closed catfish stays hidden for 60 minutes. The catfish is currently switched OFF (CATFISH_ON near the bottom of this file).
    TO RUN AN ADVERTISER fill the slot below, for example
      c: { img: "img/ads/brand-300x250.png", href: "https://advertiser.example/?ref=picksbible", alt: "Brand name" }
    A slot left empty shows an "Advertise Here!" placeholder with a Book this slot link.
@@ -575,7 +575,7 @@
 
     /* 4. VIP promo card (black surround, description, red button) holding the tick boxes and the tracker, under Bets of the day */
     var vx = doc.createElement("section"); vx.className = "pbp-vipx"; vx.setAttribute("aria-label", "VIP Gold package");
-    vx.innerHTML = '<h2>Get today&rsquo;s <b>Gold VIP</b> package</h2><p>One Gold package every day, with every result published, win or lose.</p><a class="pbp-cta" href="premium.html">Access Gold VIP</a>';
+    vx.innerHTML = '<h2>Get today&rsquo;s <b>Gold VIP</b> package</h2><p>Enjoy consistent winning without doing endless research and analysis. 2.00 to 5.00 Gold packages published every day.</p><a class="pbp-cta" href="premium.html">Access Gold VIP</a>';
     sure.parentNode.insertBefore(vx, sure);
     if (vipbox) {
       vx.appendChild(vipbox);
@@ -598,6 +598,8 @@
 
   /* ---------- catfish: fixed to the bottom of the screen; once closed it stays away for 60 minutes ---------- */
   var HOLD = 60 * 60 * 1000;
+  /* CATFISH SWITCH: the bottom-of-screen ad is OFF until you say so. To bring it back, change false to true. */
+  var CATFISH_ON = false;
   function hiddenUntil() { var v = 0; try { v = parseInt(localStorage.getItem("pb.cfUntil") || "0", 10) || 0; } catch (_) {} return v; }
   var closed = Date.now() < hiddenUntil();
   var cf = doc.createElement("div"); cf.className = "pb-cf"; cf.hidden = true; cf.setAttribute("aria-label", "Advertisement");
@@ -612,7 +614,7 @@
   function sync() {
     var cb = doc.getElementById("cookieBanner"), cookieUp = cb && !cb.classList.contains("hidden") && cb.offsetHeight > 0;
     if (closed && Date.now() >= hiddenUntil()) closed = false;
-    var on = !closed && !cookieUp;
+    var on = CATFISH_ON && !closed && !cookieUp;
     cf.hidden = !on;
     body.classList.toggle("pb-cfon", on);
     var h = on ? cf.offsetHeight : 0;
@@ -624,4 +626,62 @@
     if (rs.getPropertyValue("--pb-tgh") !== tgH + "px") rs.setProperty("--pb-tgh", tgH + "px");
   }
   sync(); window.addEventListener("resize", sync); setInterval(sync, 700);
+})();
+
+/* ---------- theme button: a compact sun / moon switch that always lives in the header (all screen sizes).
+   The site's own pill button is hidden; this one presses it, so day/night memory keeps working. ---------- */
+(function () {
+  var doc = document, root = doc.documentElement;
+  var css = doc.createElement("style");
+  css.textContent =
+    ".themebtn{display:none!important}" +
+    ".pb-sm{display:inline-flex;align-items:center;gap:2px;height:34px;padding:3px;margin:0;border-radius:999px;border:2px solid #3B82F6;background:#0F172A;flex:none;cursor:pointer;font:inherit}" +
+    ".pb-sm i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1;opacity:.45;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}" +
+    ".pb-sm i.on{opacity:1;background:#3B82F6;box-shadow:0 0 0 2px #fff}" +
+    "html[data-theme=\"light\"] .pb-sm{background:#fff;border-color:#2563EB}" +
+    "html[data-theme=\"light\"] .pb-sm i.on{background:#FDE68A;box-shadow:0 0 0 2px #2563EB}" +
+    /* phone and tablet: one small icon (the current mode), next to the bell and My Account */
+    "@media(max-width:1100px){.pb-sm{height:32px;width:32px;padding:0;justify-content:center;gap:0}.pb-sm i:not(.on){display:none}.pb-sm i.on{width:26px;height:26px;font-size:17px;background:transparent;box-shadow:none}html[data-theme=\"light\"] .pb-sm i.on{background:transparent;box-shadow:none}}" +
+    "@media(max-width:400px){.top .authbtns{gap:4px}.top .authbtns a{padding:6px 8px!important;font-size:12px!important}.top .brand span{font-size:15px!important}.pb-sm{height:30px;width:30px}}";
+  doc.head.appendChild(css);
+  var b = doc.createElement("button"); b.type = "button"; b.className = "pb-sm"; b.setAttribute("aria-label", "Switch between light and dark mode");
+  b.addEventListener("click", function () { var o = doc.querySelector(".themebtn"); if (o) o.click(); setTimeout(paint, 30); });
+  var last = "";
+  function paint() {
+    var light = root.getAttribute("data-theme") === "light", k = light ? "L" : "D";
+    if (k === last) return; last = k;
+    b.title = light ? "Switch to dark mode" : "Switch to light mode";
+    b.innerHTML = '<i class="' + (light ? "on" : "") + '">☀️</i><i class="' + (light ? "" : "on") + '">🌙</i>';
+  }
+  function home() {
+    var ab = doc.querySelector(".authbtns");
+    if (ab && b.parentNode !== ab) ab.insertBefore(b, ab.firstChild);
+    paint();
+  }
+  home(); setInterval(home, 500);
+  if (window.MutationObserver) new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+
+/* ---------- remove the yellow "Site undergoing updates" bar wherever it comes from ---------- */
+(function () {
+  var re = /site undergoing updates/i, busy = false;
+  function sweep() {
+    if (busy || !document.body) return; busy = true;
+    try {
+      var all = document.body.querySelectorAll("div,p,section,header,aside,span,strong,b");
+      for (var i = 0; i < all.length; i++) {
+        var e = all[i], t = e.textContent || "";
+        if (t.length < 300 && re.test(t) && !(e.querySelector && e.querySelector("div,p,section,header,aside") && false)) {
+          var top = e;
+          while (top.parentNode && top.parentNode !== document.body && (top.parentNode.textContent || "").length < 300 && re.test(top.parentNode.textContent)) top = top.parentNode;
+          if (top.parentNode) top.parentNode.removeChild(top);
+          break;
+        }
+      }
+    } catch (_) {}
+    busy = false;
+  }
+  var css = document.createElement("style"); css.textContent = "[data-pb-notice]{display:none!important}"; document.head.appendChild(css);
+  sweep(); setInterval(sweep, 700);
+  if (window.MutationObserver) new MutationObserver(sweep).observe(document.documentElement, { childList: true, subtree: true });
 })();
