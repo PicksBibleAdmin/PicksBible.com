@@ -176,7 +176,7 @@ function loadLive(done){
   function fin(live){ if(finished)return; finished=true; try{applyLive(window.PB,live)}catch(e){try{console.error(e)}catch(_){}} done(); }
   var timer=setTimeout(function(){fin(null)},6000);
   try{
-    fsGet("live",LIVE_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){clearTimeout(timer);fin(j&&j.fields?fsMap(j.fields):null)}).catch(function(){clearTimeout(timer);fin(null)});
+    fsGet("live&f=plain",LIVE_URL).then(function(r){return r.ok?r.json():{}}).then(function(j){clearTimeout(timer);fin(j&&j.p?j.p:(j&&j.fields?fsMap(j.fields):null))}).catch(function(){clearTimeout(timer);fin(null)});
   }catch(e){clearTimeout(timer);fin(null)}
 }
 
