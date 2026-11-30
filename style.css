@@ -1507,3 +1507,7 @@ html[data-theme="light"] .dur-sel{background:#fff;color:#0F172A;border-color:#cb
 html[data-theme="light"] .curtg{border-color:#cbd5e1}
 html[data-theme="light"] .curtg button{color:#475569}
 html[data-theme="light"] .curtg button[aria-pressed=true]{background:#2563EB;color:#fff}
+
+/* SITE NOTICE (yellow banner on every page). To remove it, delete this block, or put the comment markers around it. */
+body::before{content:"\26A0\FE0F  Site undergoing updates. Today's predictions will be available by 10:00 AM. Thank you for your patience.";display:block;box-sizing:border-box;width:100%;padding:11px 16px;background:#ffd400;color:#1a1400;font:700 15px/1.4 var(--body,system-ui,sans-serif);text-align:center;letter-spacing:.01em;border-bottom:2px solid #c9a800;position:relative;z-index:60}
+@media(max-width:600px){body::before{font-size:13.5px;padding:10px 12px}}
