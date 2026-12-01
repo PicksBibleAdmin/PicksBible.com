@@ -923,9 +923,9 @@ const PROP_MARKETS = [
   {k:"pts",   name:"Player Points (Over/Under)",                 type:"player"},
   {k:"reb",   name:"Player Rebounds (Over/Under)",               type:"player"},
   {k:"ast",   name:"Player Assists (Over/Under)",                type:"player"},
-  {k:"pra",   name:"Player Points + Rebounds + Assists (PRA) (Over/Under)", type:"player"},
-  {k:"3ps",   name:"Player 3PT Shots Scored",                    type:"player"},
-  {k:"3pa",   name:"Player 3PT Shots Attempted",                 type:"player"},
+  {k:"pra",   name:"Player Points + Rebounds + Assists (Over/Under)", type:"player"},
+  {k:"3ps",   name:"3Pointers Scored",                    type:"player"},
+  {k:"3pa",   name:"3Pointers Attempted",                 type:"player"},
   {k:"blk",   name:"Player Blocks",                              type:"player"},
   {k:"stl",   name:"Player Steals",                              type:"player"},
   {k:"tov",   name:"Player Turnovers",                           type:"player"},
@@ -1133,32 +1133,33 @@ function renderResults(){
       <td><input class="cs" data-f="ft" value="${esc(p.ft||"")}" placeholder="112-108" maxlength="9" style="width:90px" aria-label="Full-time score"></td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">${pr.length?"Settled.":"No live props on this day."}</td></tr>`;
   setResultsBtn();
 }
+/* Results-tab edits must reach everything that depends on the match: Banker Bet, Bets of the Day, VIP packages and the live tables */
+function afterResultEdit(rerender){ const ch = window.PBSettleNow ? PBSettleNow() : false; Store.save(db); if(ch) render(); else if(rerender) renderResults(); else setResultsBtn(); }
 $("#rsBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
   const f=fxById(tr.dataset.id); if(!f) return;
   const key=f.sport==="basketball"?"bb":"fb";
   f[key] = key==="bb" ? bbOf(f) : fbOf(f);
   f[key][el.dataset.f] = el.value.trim();
-  Store.save(db); $("#stats").textContent = statsText();
-  if(el.dataset.f==="st") renderResults(); else setResultsBtn();
+  afterResultEdit(el.dataset.f==="st"); $("#stats").textContent = statsText();
 });
 $("#rsEtBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
   const f=fxById(tr.dataset.id); if(!f) return;
-  f.et = f.et||{}; f.et[el.dataset.f] = el.value.trim(); Store.save(db); renderResults();
+  f.et = f.et||{}; f.et[el.dataset.f] = el.value.trim(); afterResultEdit(true);
 });
 $("#rsBoBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
   const f=fxById(tr.dataset.id); if(!f) return;
   f.bo = f.bo||{}; f.bo[el.dataset.f] = el.value.trim(); if(el.dataset.f==="st" && !f.bo.st) f.bo.st="pending";
-  Store.save(db); if(el.dataset.f==="st") renderResults(); else setResultsBtn();
+  afterResultEdit(el.dataset.f==="st");
 });
 $("#rsPrBody").addEventListener("change", e => {
   const el=e.target, tr=el.closest("tr"); if(!tr||!el.dataset.f) return;
   const p=db.props.find(x=>x.id===tr.dataset.id); if(!p) return;
-  if(el.dataset.f==="stat"){ const v=el.value.trim(); if(v===""||isNaN(+v)) delete p.stat; else p.stat=+v; Store.save(db); toast(v===""?"Final stat cleared":"Final stat saved"); return; }
-  if(el.dataset.f==="ft"){ const v=el.value.trim(); if(v==="") delete p.ft; else p.ft=v; Store.save(db); toast(v===""?"Full-time score cleared":"Full-time score saved"); return; }
-  p.st = el.value.trim()||"pending"; Store.save(db); renderResults();
+  if(el.dataset.f==="stat"){ const v=el.value.trim(); if(v===""||isNaN(+v)) delete p.stat; else p.stat=+v; if(window.PBSettleNow) PBSettleNow(); Store.save(db); toast(v===""?"Final stat cleared":"Final stat saved"); return; }
+  if(el.dataset.f==="ft"){ const v=el.value.trim(); if(v==="") delete p.ft; else p.ft=v; if(window.PBSettleNow) PBSettleNow(); Store.save(db); toast(v===""?"Full-time score cleared":"Full-time score saved"); return; }
+  p.st = el.value.trim()||"pending"; afterResultEdit(true);
 });
 $("#rsDate").onchange = renderResults; $("#rsOpen").onchange = renderResults;
 document.querySelectorAll("[data-rsday]").forEach(b=>b.onclick=()=>{ $("#rsDate").value = watDay(+b.dataset.rsday); renderResults(); });

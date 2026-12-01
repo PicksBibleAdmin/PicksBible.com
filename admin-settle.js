@@ -137,13 +137,19 @@
 
   /* ---- hook into the admin: run after every commit() (results upload ends with a commit) ---- */
   if (typeof document !== "undefined") {
+    let after = null;
+    /* run the settlement right now (used by the Results tab, which saves without going through commit()) */
+    root.PBSettleNow = function () {
+      if (typeof db === "undefined") return false;
+      let r; try { r = settleAll(db); } catch (e) { console.error("auto-settle", e); return false; }
+      if (after) after(r);
+      return !!(r && r.changed);
+    };
     const t = setInterval(() => {
       if (typeof commit !== "function" || typeof db === "undefined") return;
       clearInterval(t);
       const orig = window.commit;
-      window.commit = function () {
-        let r; try { r = settleAll(db); } catch (e) { console.error("auto-settle", e); }
-        const ret = orig.apply(this, arguments);
+      after = function (r) {
         if (r && r.changed) {
           if (r.vip.length) {
             r.vip.forEach(v => {                                  /* keep the members' private copy in step */
@@ -156,6 +162,11 @@
           if (r.vip.length) bits.push(r.vip.length + " VIP package" + (r.vip.length === 1 ? "" : "s"));
           if (bits.length && typeof toast === "function") toast("Auto-settled: " + bits.join(", "));
         }
+      };
+      window.commit = function () {
+        let r; try { r = settleAll(db); } catch (e) { console.error("auto-settle", e); }
+        const ret = orig.apply(this, arguments);
+        after(r);
         return ret;
       };
     }, 300);

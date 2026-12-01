@@ -9,9 +9,9 @@
   const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9.+]+/g, " ").trim();
   const ALIAS = {
     pts: ["points", "pts", "player points", "point"], reb: ["rebounds", "reb", "rebs", "player rebounds"], ast: ["assists", "ast", "player assists"],
-    pra: ["pra", "pts reb ast", "pts+reb+ast", "points rebounds assists", "points + rebounds + assists", "player points + rebounds + assists"],
-    "3ps": ["3pt made", "3pt scored", "3 pointers made", "3 pointers", "threes", "3pm", "3ps", "player 3pt shots scored", "3pt shots scored"],
-    "3pa": ["3pt attempted", "3pa", "3 pointers attempted", "player 3pt shots attempted", "3pt shots attempted"],
+    pra: ["pra", "p+r+a", "pts reb ast", "pts+reb+ast", "points rebounds assists", "points + rebounds + assists", "player points + rebounds + assists", "player points + rebounds + assists (pra)"],
+    "3ps": ["3pt made", "3pt scored", "3 pointers made", "3 pointers", "threes", "3pm", "3ps", "player 3pt shots scored", "3pt shots scored", "3pointers scored", "3 pointers scored", "3pointers made", "player 3pointers scored", "player 3pointers made"],
+    "3pa": ["3pt attempted", "3pa", "3 pointers attempted", "player 3pt shots attempted", "3pt shots attempted", "3pointers attempted", "3pointers attemtped", "3 pointers attemtped", "player 3pointers attempted"],
     blk: ["blocks", "blk", "player blocks"], stl: ["steals", "stl", "player steals"], tov: ["turnovers", "tov", "player turnovers"]
   };
   function marketKey(raw) {

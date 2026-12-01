@@ -202,11 +202,11 @@
         const kickoff = opt.date + "T" + (t || lastTime);
         const conf = String(get(r, "conf")).replace(/[^0-9.]/g, "");
         const tp = splitBracket(get(r, "tip"));
-        let fields;
+        let fields, badTip = "";
 
         if (sport === "football") {
-          const tip = normTip(tp.v);
-          if (!["1", "X", "2", "1X", "X2", "12"].includes(tip)) { rep.problems.push(label + ": tip '" + tp.v + "' must be 1, X, 2, 1X, X2 or 12"); return; }
+          let tip = normTip(tp.v);
+          if (!["1", "X", "2", "1X", "X2", "12"].includes(tip)) { badTip = tp.v || "(empty)"; tip = ""; }       /* never drop the match: it is saved as a draft so you can fix the tip here */
           const ou = splitBracket(get(r, "ou")), bt = splitBracket(get(r, "btts"));
           fields = {
             tip, tipOdds: tp.o, o1: get(r, "o1"), oX: get(r, "oX"), o2: get(r, "o2"),
@@ -216,7 +216,7 @@
           };
         } else {
           const parts = tp.v.split(/\s+/);
-          if (parts[0] !== "1" && parts[0] !== "2") { rep.problems.push(label + ": tip '" + tp.v + "' must start with 1 or 2 (e.g. 1 -6.5)"); return; }
+          if (parts[0] !== "1" && parts[0] !== "2") { badTip = tp.v || "(empty)"; parts[0] = ""; parts[1] = ""; }
           const pts = get(r, "pts");
           fields = {
             tip: parts[0], tipOdds: tp.o, spread: parts[1] || "", o1: get(r, "o1"), o2: get(r, "o2"), conf,
@@ -228,6 +228,16 @@
 
         let f = findFx();
         const key = sport === "football" ? "fb" : "bb";
+        if (badTip) {
+          const old = f && f[key];
+          if (old && old.tip) {                                   /* already on the site with a good tip: keep it */
+            fields.tip = old.tip; fields.tipOdds = old.tipOdds || ""; if (sport === "basketball") fields.spread = old.spread || ""; fields.live = !!old.live;
+            rep.problems.push(label + ": tip '" + badTip + "' is not valid, so the tip already on the site was kept. Fix it in your sheet or in the table");
+          } else {
+            fields.live = false; fields.tipRaw = badTip;           /* saved but NOT live until you pick a tip and switch it on */
+            rep.problems.push(label + ": tip '" + badTip + "' is not valid. The match WAS ADDED as a DRAFT (not live): pick the tip in the table, then switch it live");
+          }
+        }
         if (f) {
           f.country = lg.country; f.competition = lg.competition; f.kickoff = kickoff;
           f[key] = Object.assign({ st: "", score: "", sure: false }, f[key] || {}, fields);
@@ -292,7 +302,7 @@
         const w = JSON.parse(localStorage.getItem(KEY) || "null");
         if (w) {
           bar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#b3261e;color:#fff;padding:10px 14px;font:600 14px system-ui;box-shadow:0 4px 14px #0008";
-          bar.innerHTML = "&#9888; " + w.p.length + " " + w.sport + " match" + (w.p.length === 1 ? " was" : "es were") + " NOT added from your " + w.d + " predictions upload. Visitors cannot see " + (w.p.length === 1 ? "it" : "them") + ": <br><small style='font-weight:400'>" + w.p.map(x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join(" &bull; ") + "</small> <button type='button' style='margin-left:10px;padding:3px 10px' id='pbSkipX'>Dismiss</button>";
+          bar.innerHTML = "&#9888; " + w.p.length + " " + w.sport + " row" + (w.p.length === 1 ? "" : "s") + " from your " + w.d + " predictions upload need fixing and " + (w.p.length === 1 ? "is" : "are") + " NOT live (bad tips are saved as drafts in the table, other errors were skipped): <br><small style='font-weight:400'>" + w.p.map(x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join(" &bull; ") + "</small> <button type='button' style='margin-left:10px;padding:3px 10px' id='pbSkipX'>Dismiss</button>";
           document.body.appendChild(bar);
           document.getElementById("pbSkipX").onclick = () => { try { localStorage.removeItem(KEY); } catch (_) {} bar.remove(); };
         } else bar.remove();
