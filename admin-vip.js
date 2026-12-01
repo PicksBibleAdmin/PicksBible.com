@@ -19,7 +19,7 @@
     "Total Points":    ["Over 220.5", "Under 220.5"],
     "Handicap":        ["Home -1", "Home -1.5", "Home +1", "Away +1", "Away +1.5", "Away -1"]
   };
-  const MAXLEGS = 8;
+  const MAXLEGS = 12;
   /* shared email helper (also used by the Customers tab): the server checks the admin login, then sends through Brevo */
   window.PBMail = window.PBMail || {
     async send(recipients, subject, text, extra) {
