@@ -1,5 +1,5 @@
 /* Cached copy of the public Firestore documents the pages read (live, aff, blog-index, day-YYYY-MM-DD).
-   Vercel keeps each answer for a while and shows it to every visitor, so the database is read about once a minute
+   Vercel keeps each answer for a while and shows it to every visitor, so the database is read about every 20 seconds (live) / 60 seconds (day pages)
    instead of once per visitor. If the database refuses (quota), the last good copy is served instead of an error. */
 const BASE = "https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/";
 const KEY = "AIzaSyBBnSFHx_z1YWwOXz6sdKOSzelTIuvusa8";
@@ -23,10 +23,10 @@ module.exports = async function handler(req, res) {
   const d = String((req.query && req.query.d) || "");
   if (!/^(live|aff|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
   const plain = String((req.query && req.query.f) || "") === "plain", key = d + (plain ? ":p" : "");
-  const ttl = d === "live" ? 60 : /^day-/.test(d) ? 300 : 600;
+  const fast = d === "live" || /^day-/.test(d), ttl = d === "live" ? 20 : /^day-/.test(d) ? 60 : 600;
   const ok = body => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", "public, s-maxage=" + ttl + ", stale-while-revalidate=86400, stale-if-error=86400");
+    res.setHeader("Cache-Control", "public, s-maxage=" + ttl + (fast ? "" : ", stale-while-revalidate=86400") + ", stale-if-error=86400");
     res.status(200).end(body);
   };
   try {
