@@ -54,7 +54,7 @@
     ".pbad.pbad-house .pbad-lbl{display:none}" +
     "div.pbq{box-sizing:border-box;width:100%;border-radius:12px;overflow:hidden;color:#fff;font-family:var(--body,sans-serif);text-align:left;position:relative;isolation:isolate}" +
     "div.pbq a.pbq-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:800 15px/1 var(--body,sans-serif);border-radius:8px;padding:12px 18px;text-decoration:none;white-space:nowrap;flex:none;background:#fff;color:#3B1A66}" +
-    "div.pbq a.pbq-b:hover{background:#EDE4FA}div.pbq a.pbq-g{background:#22c55e;color:#04200F}div.pbq a.pbq-g:hover{background:#4ade80}" +
+    "div.pbq a.pbq-b:hover{background:#EDE4FA}div.pbq a.pbq-g{background:#2563EB;color:#fff}div.pbq a.pbq-g:hover{background:#3b82f6}" +
     "div.pbq a.pbq-b svg{width:16px;height:16px;flex:none}" +
     ".pbq-v{background:linear-gradient(160deg,#6B35A8 0,#552583 45%,#2E1356 100%)}" +
     ".pbq-t2{background:linear-gradient(160deg,#162033 0,#1B2A4A 40%,#3D1E66 100%)}" +
@@ -64,7 +64,7 @@
     ".pbq-ar{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.85);color:#2E1356;font:700 18px/1 var(--body,sans-serif);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}" +
     ".pbq-ar:hover{background:#fff}.pbq-prev{left:2px}.pbq-next{right:2px}.r-m .pbq-ar{width:20px;height:20px;font-size:14px}.r-m .pbq-prev{left:3px}.r-m .pbq-next{right:3px}" +
     ".pbq-dots{position:absolute;z-index:3;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:5px}.r-m .pbq-dots{bottom:4px}.r-c .pbq-dots{top:20px;bottom:auto;left:auto;right:30px;transform:none}" +
-    ".pbq-dots i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);cursor:pointer;transition:width .25s,background .25s}.pbq-dots i.on{width:22px;background:#fff}.r-m .pbq-dots i{width:5px;height:5px}.r-m .pbq-dots i.on{width:16px}" +
+    ".pbq-dots{pointer-events:none}.pbq-dots i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);cursor:pointer;transition:width .25s,background .25s}.pbq-dots i.on{width:22px;background:#fff}.r-m .pbq-dots i{width:5px;height:5px}.r-m .pbq-dots i.on{width:16px}" +
     ".pbq-k{font:800 11px/1 var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#D9C6F5}" +
     ".pbq-t{font:700 22px/1.2 var(--body,sans-serif);color:#fff}" +
     ".pbq-t em{font:italic 400 1.22em/1 Georgia,\"Times New Roman\",serif;letter-spacing:.01em;padding:0 .04em;background-repeat:no-repeat;background-position:0 100%;background-size:100% .1em}" +
@@ -138,6 +138,23 @@
     ".pb-cf .cf-w .pbad-ph{aspect-ratio:728/90;padding:4px;font-size:clamp(11px,2.2vw,18px);flex-direction:row;gap:12px}" +
     ".pb-cf .pb-x{right:-34px;top:50%;transform:translateY(-50%);width:28px;height:28px}" +
     "}";
+  /* catfish promo = the Telegram bar layout copied from the reference phone screenshot, in our brand colours.
+     Everything is sized from one unit u (1u = 1/411 of the screen width, kept between 0.74px and 1.3px) so the proportions are identical on every phone and in split screen:
+     card 57u high with 8u side margin | title 10.4u bold | subtitle 8.6u | button 114u x 40u | divider + x cell 37u on the right. */
+  css.textContent += ".pb-cf.pb-cfh{--u:clamp(.74px,calc(100vw / 411),1.3px);background:transparent;border-top:0;padding:0 calc(8*var(--u)) calc(4*var(--u) + env(safe-area-inset-bottom,0px));pointer-events:none}" +
+    ".pb-cf.pb-cfh .pb-cfi{pointer-events:auto;display:block;width:100%;max-width:calc(420*var(--u));margin:0 auto}" +
+    ".pb-cf.pb-cfh .cf-w{display:none!important}.pb-cf.pb-cfh .cf-m{display:block!important;width:100%!important}" +
+    ".pb-cf.pb-cfh .pbad,.pb-cf.pb-cfh .pbad-ph{margin:0;padding:0;border:0;background:none}" +
+    "div.pbq.pbq-cfb{display:flex;align-items:center;gap:calc(8*var(--u));box-sizing:border-box;width:100%;height:calc(57*var(--u));padding:0 calc(37*var(--u)) 0 calc(12*var(--u));border-radius:calc(11*var(--u));border:1px solid #8B5CC4;background:linear-gradient(135deg,#3B1A66 0,#552583 100%);box-shadow:0 4px 16px rgba(30,10,60,.4);overflow:hidden}" +
+    "div.pbq.pbq-cfb:before{display:none}" +
+    ".pbq-cfb .pbq-tx{flex:1 1 0;min-width:0}" +
+    ".pbq-cfb .pbq-t{font:800 calc(11.2*var(--u))/1.25 var(--body,sans-serif);color:#fff;white-space:nowrap;overflow:visible;margin:0}" +
+    ".pbq-cfb .pbq-s{font:500 calc(9.2*var(--u))/1.3 var(--body,sans-serif);color:#C9D2EA;margin:calc(3*var(--u)) 0 0;white-space:nowrap;overflow:visible}" +
+    "div.pbq.pbq-cfb a.pbq-b{flex:none;gap:calc(5*var(--u));width:calc(114*var(--u));height:calc(40*var(--u));padding:0;box-sizing:border-box;border-radius:calc(9*var(--u));background:#2563EB;color:#fff;font:800 calc(10.2*var(--u))/1 var(--body,sans-serif);box-shadow:none}" +
+    "div.pbq.pbq-cfb a.pbq-b:hover{background:#3b82f6}div.pbq.pbq-cfb a.pbq-b svg{width:calc(12*var(--u));height:calc(12*var(--u))}" +
+    ".pb-cf.pb-cfh .pb-x,html .pb-cf.pb-cfh .pb-x,html[data-theme=\"light\"] .pb-cf.pb-cfh .pb-x{position:absolute;right:0;top:0;bottom:0;transform:none;width:calc(37*var(--u));height:100%;border:0;border-radius:0 calc(11*var(--u)) calc(11*var(--u)) 0;background:transparent;color:#E6EBF8;font:300 calc(20*var(--u))/1 var(--body,sans-serif);padding:0}" +
+    ".pb-cf.pb-cfh .pb-x:before{content:\"\";position:absolute;left:0;top:14%;bottom:14%;width:1px;background:rgba(255,255,255,.22)}" +
+    "html[data-theme=\"light\"] .pb-cf.pb-cfh{background:transparent}";
   doc.head.appendChild(css);
 
   /* ---------- slot builder ---------- */
@@ -145,18 +162,18 @@
      The moment you put a sponsor image in AD (above), the sponsor replaces these. */
   var SLOGAN = '<em class="e1">Enjoy</em> consistent winning, say <em class="e2">goodbye</em> to hours and hours of match analysis.';
   var PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.5 2.6 10.8c-1 .4-1 1.2-.2 1.4l4.8 1.5 1.9 5.8c.2.6.5.7 1 .3l2.7-2.2 5 3.7c.9.5 1.5.2 1.8-.9L22.9 4.8c.3-1.3-.5-1.8-1.4-1.3zM9 13.6l8.8-5.6c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.1L9 13.6z"/></svg>';
-  var CTRL = '<button type="button" class="pbq-ar pbq-prev" data-rd="-1" aria-label="Previous">&#8249;</button><button type="button" class="pbq-ar pbq-next" data-rd="1" aria-label="Next">&#8250;</button><div class="pbq-dots"><i data-ri="0"></i><i data-ri="1"></i></div>';
+  var CTRL = '<div class="pbq-dots" aria-hidden="true"><i data-ri="0"></i><i data-ri="1"></i></div>';
   function house(key, extra) {
     var tg = TELEGRAM_URL, L = ' target="_blank" rel="noopener"';
-    if (key === "catfish") return '<div class="pbq pbq-t2 pbq-cf"><div class="pbq-tx"><div class="pbq-t">Get PicksBible football and basketball predictions on Telegram</div><div class="pbq-s">Booking codes &amp; picks, VIP updates &amp; results</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join Telegram &rarr;</a></div>';
-    if (key === "cm") return '<div class="pbq pbq-t2 pbq-cf pbq-mini"><div class="pbq-tx"><div class="pbq-t">Get PicksBible predictions on Telegram</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>Join</a></div>';
+    if (key === "catfish") return '<div class="pbq pbq-cfb"><div class="pbq-tx"><div class="pbq-t">Get PicksBible predictions on Telegram</div><div class="pbq-s">Booking codes &amp; picks, VIP updates &amp; results.</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join Telegram &rarr;</a></div>';
+    if (key === "cm") return '<div class="pbq pbq-cfb"><div class="pbq-tx"><div class="pbq-t">Get PicksBible predictions on Telegram</div><div class="pbq-s">Booking codes &amp; picks, VIP updates &amp; results.</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join Telegram &rarr;</a></div>';
     if (/pb-late/.test(extra || "")) return "";
     if (key === "c") return '<div class="pbq-rot r-c" data-rot>' +
       '<div class="pbq pbq-v pbq-c" data-s="vip"><div class="pbq-k">PicksBible Premium</div><div class="pbq-t">' + SLOGAN + '</div><div class="pbq-s">2.00 to 5.00 packages published every day.</div><a class="pbq-b" href="premium.html">Access VIP &rarr;</a></div>' +
-      '<div class="pbq pbq-t2 pbq-c" data-s="tg"><div class="pbq-k">Telegram</div><div class="pbq-t pbq-tg">Booking codes, picks and results every day</div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join channel</a></div>' + CTRL + '</div>';
+      '<div class="pbq pbq-t2 pbq-c" data-s="tg"><div class="pbq-k">Telegram</div><div class="pbq-t pbq-tg">Booking codes, free winning picks and results every day</div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join channel</a></div>' + CTRL + '</div>';
     if (key === "m") return '<div class="pbq-rot r-m" data-rot>' +
       '<div class="pbq pbq-v pbq-w" data-s="vip"><div class="pbq-tx"><div class="pbq-t">' + SLOGAN + '</div></div><a class="pbq-b" href="premium.html">Access VIP</a></div>' +
-      '<div class="pbq pbq-t2 pbq-w" data-s="tg"><div class="pbq-tx"><div class="pbq-t">Booking codes, picks and results every day</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>Join channel</a></div>' + CTRL + '</div>';
+      '<div class="pbq pbq-t2 pbq-w" data-s="tg"><div class="pbq-tx"><div class="pbq-t">Booking codes, free winning picks and results every day</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>Join channel</a></div>' + CTRL + '</div>';
     return "";
   }
   /* the top promo alternates between the VIP ad and the Telegram ad (arrows and dots also work); each visit starts with the other one */
@@ -697,6 +714,7 @@
   var cfW = slot("catfish", "cf-w"), cfM = slot("cm", "cf-m");
   cfW.style.width = ""; cfM.style.width = ""; /* widths come from CSS so they scale with the screen */
   var x = doc.createElement("button"); x.type = "button"; x.className = "pb-x"; x.setAttribute("aria-label", "Close advertisement"); x.innerHTML = "&times;";
+  if (cfW.querySelector && cfW.querySelector(".pbq-cfb")) cf.classList.add("pb-cfh");
   cfi.appendChild(cfW); cfi.appendChild(cfM); cfi.appendChild(x); cf.appendChild(cfi); body.appendChild(cf);
   x.addEventListener("click", function () { closed = true; try { localStorage.setItem("pb.cfUntil", String(Date.now() + HOLD)); } catch (_) {} sync(); });
 

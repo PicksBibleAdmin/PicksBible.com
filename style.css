@@ -1507,3 +1507,15 @@ html[data-theme="light"] .dur-sel{background:#fff;color:#0F172A;border-color:#cb
 html[data-theme="light"] .curtg{border-color:#cbd5e1}
 html[data-theme="light"] .curtg button{color:#475569}
 html[data-theme="light"] .curtg button[aria-pressed=true]{background:#2563EB;color:#fff}
+
+/* Banker Bet of the Day, side by side: both cards the same height, crests on one line, buttons and footers pinned to the bottom, whatever the team names do */
+.etbody.split .ethalf{display:flex;flex-direction:column;min-width:0}
+.etbody.split .vb-main{flex:1 1 auto;align-items:start!important}
+.etbody.split .vb-mid{align-self:start;padding-top:12px}
+/* where the browser supports it (all current phones and desktops), both cards share the same rows, so the league line, crests, team names, buttons and footers sit on exactly the same lines whatever the text length is */
+@supports (grid-template-rows:subgrid){
+  .etbody.split{grid-template-rows:repeat(7,auto)}
+  .etbody.split .ethalf{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:0}
+  .etbody.split .vb-main{align-items:start!important}
+  .etbody.split .ethalf>.empty{grid-row:3/span 3}
+}
