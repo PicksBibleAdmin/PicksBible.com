@@ -12,6 +12,9 @@
      c 300x250 | d 300x600 | f 728x90 (tablet inline) | m 320x100 | catfish 728x90 | cm 320x50 */
 (function () {
   "use strict";
+  /* TELEGRAM LINK for the "Join Telegram" banner. Paste your channel link between the quotes (leave empty to use the one in data.js). */
+  var TELEGRAM_URL = "https://t.me/picksbiblefreetips";
+
   var AD = {
     c: { img: "", href: "", alt: "" },
     d: { img: "", href: "", alt: "" },
@@ -29,12 +32,11 @@
   var path = location.pathname.replace(/^\/+|\/+$/g, "").replace(/\.html$/, "");
   var home = doc.querySelector("main > .wrap"), flat = doc.querySelector("main.wrap");
   var main = home || flat, kind = "";
-  if (!main) return;
   if (home && home.querySelector("[data-experttip]")) kind = "home";
   else if (flat && flat.querySelector("[data-bigtable]")) kind = "pred";
   else if (flat && flat.querySelector("[data-cat]")) kind = "cat";
   else if (flat && flat.classList.contains("sp") && HUBS.indexOf(path) >= 0) kind = "hub";
-  if (!kind) return; /* any other page: leave it alone */
+  /* pages without a known layout get only the bottom banner */
 
   /* ---------- styles ---------- */
   var css = doc.createElement("style");
@@ -48,6 +50,29 @@
     ".pbad-ph small{display:block;font:500 11px var(--body,sans-serif);color:var(--muted,#94A3B8);letter-spacing:0}" +
     ".pbad-ph a{font:700 12px var(--body,sans-serif);color:#fff;background:var(--purple,#552583);border-radius:999px;padding:6px 14px;text-decoration:none;letter-spacing:.02em}" +
     "html[data-theme=\"light\"] .pbad-ph{background:var(--panel,#F3F5F9);color:#2563EB}" +
+    /* our own promos that fill an ad slot until a sponsor buys it: VIP access (top inline slot) and Join Telegram (catfish) */
+    ".pbad.pbad-house .pbad-lbl{display:none}" +
+    ".pbh{box-sizing:border-box;width:100%;border-radius:12px;overflow:hidden;color:#fff;font-family:var(--body,sans-serif);text-align:left;position:relative;isolation:isolate}" +
+    ".pbh a.pbh-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:800 15px/1 var(--body,sans-serif);border-radius:8px;padding:12px 18px;text-decoration:none;white-space:nowrap;flex:none;background:#fff;color:#3B1A66}" +
+    ".pbh a.pbh-b:hover{background:#EDE4FA}.pbh a.pbh-g{background:#22c55e;color:#04200F}.pbh a.pbh-g:hover{background:#4ade80}" +
+    ".pbh-v{background:linear-gradient(160deg,#6B35A8 0,#552583 45%,#2E1356 100%)}" +
+    ".pbh-t2{background:linear-gradient(160deg,#162033 0,#1B2A4A 40%,#3D1E66 100%)}" +
+    ".pbh:before{content:\"\";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}" +
+    ".pbh-rot{position:relative;width:100%}.pbh-rot .pbh{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}.pbh-rot .pbh.on{opacity:1;visibility:visible}" +
+    ".pbh-rot.r-c{aspect-ratio:300/250}.pbh-rot.r-m{aspect-ratio:320/100}" +
+    ".pbh-k{font:800 11px/1 var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#D9C6F5}" +
+    ".pbh-t{font:700 22px/1.2 var(--body,sans-serif);color:#fff}" +
+    ".pbh-t em{font:italic 400 1.22em/1 Georgia,\"Times New Roman\",serif;letter-spacing:.01em;padding:0 .04em;background-repeat:no-repeat;background-position:0 100%;background-size:100% .1em}" +
+    ".pbh-t em.e1{color:#7CF2A8;text-shadow:0 0 14px rgba(124,242,168,.45);background-image:linear-gradient(90deg,#7CF2A8,rgba(124,242,168,0))}" +
+    ".pbh-t em.e2{color:#FF9AD5;text-shadow:0 0 14px rgba(255,154,213,.45);background-image:linear-gradient(90deg,#FF9AD5,rgba(255,154,213,0))}" +
+    ".pbh-s{font:500 13px/1.35 var(--body,sans-serif);color:#E5D8F8}" +
+    ".pbh-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding:20px 20px 18px}" +
+    ".pbh-c a.pbh-b{width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;margin-top:2px}" +
+    ".pbh-w{display:flex;align-items:center;gap:10px;padding:8px 12px}.pbh-w .pbh-tx{flex:1;min-width:0}" +
+    ".pbh-w .pbh-t{font-size:12.5px;line-height:1.25;font-weight:600}.pbh-w .pbh-t em{font-size:1.1em}.pbh-w a.pbh-b{padding:10px 12px;font-size:13px}" +
+    ".pbh-cf{display:flex;align-items:center;gap:14px;padding:8px 16px;aspect-ratio:728/90}.pbh-cf .pbh-tx{flex:1;min-width:0}" +
+    ".pbh-cf .pbh-t{font-size:clamp(13px,2.3vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbh-cf .pbh-s{font-size:clamp(10px,1.5vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".pbh-cf.pbh-mini{aspect-ratio:320/50;padding:4px 10px;gap:8px}.pbh-cf.pbh-mini .pbh-t{font-size:13px}.pbh-cf.pbh-mini a.pbh-b{padding:8px 12px;font-size:13px}" +
     /* home date strip: full width, 7 days */
     "@media(min-width:768px){" +
     ".hdates[data-d7]{max-width:none;width:100%;box-sizing:border-box}" +
@@ -110,15 +135,46 @@
   doc.head.appendChild(css);
 
   /* ---------- slot builder ---------- */
+  /* what fills a slot while no sponsor has bought it: VIP access in the top inline slot, Join Telegram in the catfish.
+     The moment you put a sponsor image in AD (above), the sponsor replaces these. */
+  var SLOGAN = '<em class="e1">Enjoy</em> consistent winning, say <em class="e2">goodbye</em> to hours and hours of match analysis.';
+  function house(key, extra) {
+    var tg = TELEGRAM_URL;
+    var L = ' target="_blank" rel="noopener"';
+    if (key === "catfish") return '<div class="pbh pbh-t2 pbh-cf"><div class="pbh-tx"><div class="pbh-t">Free picks every day on our Telegram channel</div><div class="pbh-s">Join PicksBible Free Tips &mdash; predictions straight to your phone</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram &rarr;</a></div>';
+    if (key === "cm") return '<div class="pbh pbh-t2 pbh-cf pbh-mini"><div class="pbh-tx"><div class="pbh-t">Free tips on Telegram</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join</a></div>';
+    if (/pb-late/.test(extra || "")) return "";
+    if (key === "c") return '<div class="pbh-rot r-c" data-rot>' +
+      '<div class="pbh pbh-v pbh-c" data-s="vip"><div class="pbh-k">PicksBible Premium</div><div class="pbh-t">' + SLOGAN + '</div><div class="pbh-s">2.00 to 5.00 packages published every day.</div><a class="pbh-b" href="premium.html">Access VIP &rarr;</a></div>' +
+      '<div class="pbh pbh-t2 pbh-c" data-s="tg"><div class="pbh-k">Free tips channel</div><div class="pbh-t">Free picks, every single day, on Telegram.</div><div class="pbh-s">Join PicksBible Free Tips and get predictions straight to your phone.</div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram &rarr;</a></div></div>';
+    if (key === "m") return '<div class="pbh-rot r-m" data-rot>' +
+      '<div class="pbh pbh-v pbh-w" data-s="vip"><div class="pbh-tx"><div class="pbh-t">' + SLOGAN + '</div></div><a class="pbh-b" href="premium.html">Access VIP</a></div>' +
+      '<div class="pbh pbh-t2 pbh-w" data-s="tg"><div class="pbh-tx"><div class="pbh-t">Free picks every day on our Telegram channel.</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram</a></div></div>';
+    return "";
+  }
+  /* the top promo alternates between the VIP ad and the Telegram ad; each visit starts with the other one */
+  (function () {
+    var first = 0; try { first = (parseInt(localStorage.getItem("pb.rot") || "0", 10) || 0) ^ 1; localStorage.setItem("pb.rot", String(first)); } catch (_) {}
+    var n = first;
+    function paint() {
+      var rs = doc.querySelectorAll("[data-rot]");
+      for (var i = 0; i < rs.length; i++) { var sl = rs[i].children; for (var j = 0; j < sl.length; j++) sl[j].classList.toggle("on", j === (n + i) % sl.length); }
+    }
+    setInterval(function () { if (doc.hidden) return; n++; paint(); }, 6000);
+    setInterval(paint, 700); /* picks up promos added after load */
+    paint();
+  })();
   function slot(key, extra) {
-    var cfg = AD[key], s = SIZE[key], w = s[0], h = s[1], inner;
+    var cfg = AD[key], s = SIZE[key], w = s[0], h = s[1], inner, isHouse = false;
     if (cfg.img) {
       inner = '<a class="pbad-l" href="' + cfg.href + '" target="_blank" rel="sponsored noopener"><img src="' + cfg.img + '" alt="' + (cfg.alt || "Advertisement") + '" width="' + w + '" height="' + h + '" loading="lazy"></a>';
+    } else if ((inner = house(key, extra))) {
+      isHouse = true;
     } else {
       inner = '<div class="pbad-ph" style="aspect-ratio:' + w + "/" + h + '">Advertise Here!<small>' + w + " &times; " + h + '</small>' + (h >= 90 ? '<a href="' + BOOK + '">Book this slot</a>' : "") + "</div>";
     }
     var d = doc.createElement("div");
-    d.className = "pbad " + (extra || "");
+    d.className = "pbad " + (extra || "") + (isHouse ? " pbad-house" : "");
     d.style.width = w + "px";
     d.setAttribute("data-ad", key);
     d.innerHTML = '<span class="pbad-lbl">Advertisement</span>' + inner;
@@ -549,8 +605,24 @@
   }
 
   var pbuilt = false;
+  function buildPhoneInner() {
+    if (pbuilt) return; pbuilt = true;
+    var st = doc.createElement("style"); st.textContent = "@media(max-width:767.98px){.pbp-ad{margin:0 0 18px;text-align:center}.pbp-ad .pbad{margin:0 auto}}"; doc.head.appendChild(st);
+    function mk(k, x) { var e = doc.createElement("div"); e.className = "pbp-ad"; e.setAttribute("aria-label", "Advertisement"); e.appendChild(slot(k, x)); return e; }
+    var anchor = null;
+    if (kind === "pred") anchor = main.querySelector("[data-bigtable]");
+    else if (kind === "cat") anchor = main.querySelector("[data-cat]");
+    else { var h = main.querySelector("h2"); anchor = h || main.firstElementChild; }
+    if (!anchor) return;
+    var a1 = mk("m");
+    if (kind === "hub") anchor.parentNode.insertBefore(a1, anchor); else anchor.parentNode.insertBefore(a1, anchor);
+    var a2 = mk("c", "pb-late");
+    if (kind === "hub") main.appendChild(a2); else anchor.parentNode.insertBefore(a2, anchor.nextSibling);
+  }
   function buildPhone() {
-    if (pbuilt || built || kind !== "home") return;
+    if (pbuilt || built) return;
+    if (kind === "pred" || kind === "cat" || kind === "hub") { buildPhoneInner(); return; }
+    if (kind !== "home") return;
     var hero = doc.querySelector(".hero[data-home]"), hw = hero && hero.querySelector(".wrap");
     var first = main.querySelector("[data-experttip]"), botd = main.querySelector("[data-botd]"), sure = main.querySelector("[data-sure]"), vipbox = main.querySelector("[data-vipbox]");
     if (!(hero && hw && first && botd && sure)) return;
@@ -587,19 +659,19 @@
     /* 5/6. the two "Advertise Here" boxes under the page become ONE 300x250 slot right under the Sure Predictions table */
     var tail = main.parentNode.querySelectorAll(".ads");
     for (i = 0; i < tail.length; i++) { var as = tail[i].closest("section"); if (as && as.parentNode) as.parentNode.removeChild(as); }
-    var ad2 = doc.createElement("section"); ad2.className = "sec pbp-ad"; ad2.setAttribute("aria-label", "Advertisement"); ad2.appendChild(slot("c"));
+    var ad2 = doc.createElement("section"); ad2.className = "sec pbp-ad"; ad2.setAttribute("aria-label", "Advertisement"); ad2.appendChild(slot("c", "pb-late"));
     sure.parentNode.insertBefore(ad2, sure.nextSibling);
   }
 
   var mqW = window.matchMedia("(min-width:768px)");
-  function route() { buildHero(); if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
+  function route() { if (!kind) return; buildHero(); if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
   route();
   if (mqW.addEventListener) mqW.addEventListener("change", route); else mqW.addListener(route);
 
   /* ---------- catfish: fixed to the bottom of the screen; once closed it stays away for 60 minutes ---------- */
   var HOLD = 60 * 60 * 1000;
-  /* CATFISH SWITCH: the bottom-of-screen ad is OFF until you say so. To bring it back, change false to true. */
-  var CATFISH_ON = false;
+  /* CATFISH SWITCH: true = the bottom banner shows (currently "Join Telegram" until a sponsor buys it); false = hidden everywhere. */
+  var CATFISH_ON = true;
   function hiddenUntil() { var v = 0; try { v = parseInt(localStorage.getItem("pb.cfUntil") || "0", 10) || 0; } catch (_) {} return v; }
   var closed = Date.now() < hiddenUntil();
   var cf = doc.createElement("div"); cf.className = "pb-cf"; cf.hidden = true; cf.setAttribute("aria-label", "Advertisement");

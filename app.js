@@ -534,7 +534,7 @@ $$("[data-bigtable]").forEach(function(el){
     $$(".tabs button",el).forEach(function(b){b.setAttribute("aria-pressed",String(!customDate&&b.dataset.day===day))});
     var lgBtn=$("[data-lgopen]",el);
     if(lgBtn)lgBtn.innerHTML="🌍 "+(league?esc((lgInfo(league)||{name:"League"}).name):"All Leagues")+" ▾";
-    if(propsWrap)propsWrap.hidden=(sport!=="basketball");
+    if(!propsWrap||!propsWrap.isConnected)propsWrap=document.querySelector("[data-props-wrap]");if(propsWrap)propsWrap.hidden=(sport!=="basketball");
     if(title)title.textContent=expert?(sport==="football"?"⚽ Football":"🏀 Basketball")+" Banker Bet of the Day":(sport==="football"?"⚽ All Football":"🏀 All Basketball")+" Predictions & Tips \u2014 "+pbDate(customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day]));
     /* the shared date picker (same control as VIP Results): only holds a value while a custom date is chosen */
     var bc=$("[data-bcal]",el);
@@ -746,7 +746,7 @@ $$("[data-home]").forEach(function(hero){
     var short=list.filter(function(m){return m.sure}).slice(0,10);
     $("[data-slot=table]",sure).innerHTML=short.length?(sport==="football"?footballTable(short):basketballTable(short)):'<p class="note center" style="padding:28px 10px">No sure predictions posted for this day yet.</p>';
     /* Best Player Props are basketball-only: show them on the home page only while Basketball is selected */
-    if(propsWrap)propsWrap.hidden=(sport!=="basketball");
+    if(!propsWrap||!propsWrap.isConnected)propsWrap=document.querySelector("[data-props-wrap]");if(propsWrap)propsWrap.hidden=(sport!=="basketball");
   }
   function syncHero(){
     $$("[data-ssport]",sure).forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.ssport===sport))});
