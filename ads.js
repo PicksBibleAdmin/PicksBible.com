@@ -52,27 +52,33 @@
     "html[data-theme=\"light\"] .pbad-ph{background:var(--panel,#F3F5F9);color:#2563EB}" +
     /* our own promos that fill an ad slot until a sponsor buys it: VIP access (top inline slot) and Join Telegram (catfish) */
     ".pbad.pbad-house .pbad-lbl{display:none}" +
-    ".pbh{box-sizing:border-box;width:100%;border-radius:12px;overflow:hidden;color:#fff;font-family:var(--body,sans-serif);text-align:left;position:relative;isolation:isolate}" +
-    ".pbh a.pbh-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:800 15px/1 var(--body,sans-serif);border-radius:8px;padding:12px 18px;text-decoration:none;white-space:nowrap;flex:none;background:#fff;color:#3B1A66}" +
-    ".pbh a.pbh-b:hover{background:#EDE4FA}.pbh a.pbh-g{background:#22c55e;color:#04200F}.pbh a.pbh-g:hover{background:#4ade80}" +
-    ".pbh-v{background:linear-gradient(160deg,#6B35A8 0,#552583 45%,#2E1356 100%)}" +
-    ".pbh-t2{background:linear-gradient(160deg,#162033 0,#1B2A4A 40%,#3D1E66 100%)}" +
-    ".pbh:before{content:\"\";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}" +
-    ".pbh-rot{position:relative;width:100%}.pbh-rot .pbh{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}.pbh-rot .pbh.on{opacity:1;visibility:visible}" +
-    ".pbh-rot.r-c{aspect-ratio:300/250}.pbh-rot.r-m{aspect-ratio:320/100}" +
-    ".pbh-k{font:800 11px/1 var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#D9C6F5}" +
-    ".pbh-t{font:700 22px/1.2 var(--body,sans-serif);color:#fff}" +
-    ".pbh-t em{font:italic 400 1.22em/1 Georgia,\"Times New Roman\",serif;letter-spacing:.01em;padding:0 .04em;background-repeat:no-repeat;background-position:0 100%;background-size:100% .1em}" +
-    ".pbh-t em.e1{color:#7CF2A8;text-shadow:0 0 14px rgba(124,242,168,.45);background-image:linear-gradient(90deg,#7CF2A8,rgba(124,242,168,0))}" +
-    ".pbh-t em.e2{color:#FF9AD5;text-shadow:0 0 14px rgba(255,154,213,.45);background-image:linear-gradient(90deg,#FF9AD5,rgba(255,154,213,0))}" +
-    ".pbh-s{font:500 13px/1.35 var(--body,sans-serif);color:#E5D8F8}" +
-    ".pbh-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding:20px 20px 18px}" +
-    ".pbh-c a.pbh-b{width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;margin-top:2px}" +
-    ".pbh-w{display:flex;align-items:center;gap:10px;padding:8px 12px}.pbh-w .pbh-tx{flex:1;min-width:0}" +
-    ".pbh-w .pbh-t{font-size:12.5px;line-height:1.25;font-weight:600}.pbh-w .pbh-t em{font-size:1.1em}.pbh-w a.pbh-b{padding:10px 12px;font-size:13px}" +
-    ".pbh-cf{display:flex;align-items:center;gap:14px;padding:8px 16px;aspect-ratio:728/90}.pbh-cf .pbh-tx{flex:1;min-width:0}" +
-    ".pbh-cf .pbh-t{font-size:clamp(13px,2.3vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbh-cf .pbh-s{font-size:clamp(10px,1.5vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-    ".pbh-cf.pbh-mini{aspect-ratio:320/50;padding:4px 10px;gap:8px}.pbh-cf.pbh-mini .pbh-t{font-size:13px}.pbh-cf.pbh-mini a.pbh-b{padding:8px 12px;font-size:13px}" +
+    "div.pbq{box-sizing:border-box;width:100%;border-radius:12px;overflow:hidden;color:#fff;font-family:var(--body,sans-serif);text-align:left;position:relative;isolation:isolate}" +
+    "div.pbq a.pbq-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:800 15px/1 var(--body,sans-serif);border-radius:8px;padding:12px 18px;text-decoration:none;white-space:nowrap;flex:none;background:#fff;color:#3B1A66}" +
+    "div.pbq a.pbq-b:hover{background:#EDE4FA}div.pbq a.pbq-g{background:#22c55e;color:#04200F}div.pbq a.pbq-g:hover{background:#4ade80}" +
+    "div.pbq a.pbq-b svg{width:16px;height:16px;flex:none}" +
+    ".pbq-v{background:linear-gradient(160deg,#6B35A8 0,#552583 45%,#2E1356 100%)}" +
+    ".pbq-t2{background:linear-gradient(160deg,#162033 0,#1B2A4A 40%,#3D1E66 100%)}" +
+    "div.pbq:before{content:\"\";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}" +
+    ".pbq-rot{position:relative;width:100%}.pbq-rot div.pbq{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}.pbq-rot div.pbq.on{opacity:1;visibility:visible}" +
+    ".pbq-rot.r-c{aspect-ratio:300/250}.pbq-rot.r-m{aspect-ratio:320/100}" +
+    ".pbq-ar{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.85);color:#2E1356;font:700 18px/1 var(--body,sans-serif);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}" +
+    ".pbq-ar:hover{background:#fff}.pbq-prev{left:2px}.pbq-next{right:2px}.r-m .pbq-ar{width:20px;height:20px;font-size:14px}.r-m .pbq-prev{left:3px}.r-m .pbq-next{right:3px}" +
+    ".pbq-dots{position:absolute;z-index:3;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:5px}.r-m .pbq-dots{bottom:4px}.r-c .pbq-dots{top:20px;bottom:auto;left:auto;right:30px;transform:none}" +
+    ".pbq-dots i{display:block;width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);cursor:pointer;transition:width .25s,background .25s}.pbq-dots i.on{width:22px;background:#fff}.r-m .pbq-dots i{width:5px;height:5px}.r-m .pbq-dots i.on{width:16px}" +
+    ".pbq-k{font:800 11px/1 var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#D9C6F5}" +
+    ".pbq-t{font:700 22px/1.2 var(--body,sans-serif);color:#fff}" +
+    ".pbq-t em{font:italic 400 1.22em/1 Georgia,\"Times New Roman\",serif;letter-spacing:.01em;padding:0 .04em;background-repeat:no-repeat;background-position:0 100%;background-size:100% .1em}" +
+    ".pbq-t em.e1{color:#7CF2A8;text-shadow:0 0 14px rgba(124,242,168,.45);background-image:linear-gradient(90deg,#7CF2A8,rgba(124,242,168,0))}" +
+    ".pbq-t em.e2{color:#FF9AD5;text-shadow:0 0 14px rgba(255,154,213,.45);background-image:linear-gradient(90deg,#FF9AD5,rgba(255,154,213,0))}" +
+    ".pbq-s{font:500 13px/1.35 var(--body,sans-serif);color:#E5D8F8}" +
+    ".pbq-c{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:14px 22px 14px}" +
+    ".pbq-v.pbq-c .pbq-t{font-size:22px;line-height:1.2}.pbq-t2.pbq-c .pbq-t{font-size:21px;line-height:1.22}" +
+    "div.pbq.pbq-c a.pbq-b{width:100%;box-sizing:border-box;padding:12px 16px;font-size:16px;margin-top:0}" +
+    ".pbq-w{display:flex;align-items:center;gap:8px;padding:10px 22px}.pbq-w .pbq-tx{flex:1;min-width:0}" +
+    ".pbq-w .pbq-t{font-size:12.5px;line-height:1.25;font-weight:600}.pbq-w .pbq-t em{font-size:1.1em}div.pbq.pbq-w a.pbq-b{padding:10px 14px;font-size:14px}" +
+    ".pbq-cf{display:flex;align-items:center;gap:14px;padding:8px 18px;aspect-ratio:728/90}.pbq-cf .pbq-tx{flex:1;min-width:0}" +
+    ".pbq-cf .pbq-t{font-size:clamp(12.5px,1.9vw,17px);line-height:1.2}.pbq-cf .pbq-s{font-size:clamp(10px,1.4vw,12.5px);margin-top:3px;color:#CBD5E1}" +
+    ".pbq-cf.pbq-mini{aspect-ratio:320/50;padding:4px 10px;gap:8px}.pbq-cf.pbq-mini .pbq-t{font-size:12px;line-height:1.15}div.pbq.pbq-mini a.pbq-b{padding:8px 12px;font-size:13px}" +
     /* home date strip: full width, 7 days */
     "@media(min-width:768px){" +
     ".hdates[data-d7]{max-width:none;width:100%;box-sizing:border-box}" +
@@ -138,29 +144,41 @@
   /* what fills a slot while no sponsor has bought it: VIP access in the top inline slot, Join Telegram in the catfish.
      The moment you put a sponsor image in AD (above), the sponsor replaces these. */
   var SLOGAN = '<em class="e1">Enjoy</em> consistent winning, say <em class="e2">goodbye</em> to hours and hours of match analysis.';
+  var PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.5 2.6 10.8c-1 .4-1 1.2-.2 1.4l4.8 1.5 1.9 5.8c.2.6.5.7 1 .3l2.7-2.2 5 3.7c.9.5 1.5.2 1.8-.9L22.9 4.8c.3-1.3-.5-1.8-1.4-1.3zM9 13.6l8.8-5.6c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.1L9 13.6z"/></svg>';
+  var CTRL = '<button type="button" class="pbq-ar pbq-prev" data-rd="-1" aria-label="Previous">&#8249;</button><button type="button" class="pbq-ar pbq-next" data-rd="1" aria-label="Next">&#8250;</button><div class="pbq-dots"><i data-ri="0"></i><i data-ri="1"></i></div>';
   function house(key, extra) {
-    var tg = TELEGRAM_URL;
-    var L = ' target="_blank" rel="noopener"';
-    if (key === "catfish") return '<div class="pbh pbh-t2 pbh-cf"><div class="pbh-tx"><div class="pbh-t">Free picks every day on our Telegram channel</div><div class="pbh-s">Join PicksBible Free Tips &mdash; predictions straight to your phone</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram &rarr;</a></div>';
-    if (key === "cm") return '<div class="pbh pbh-t2 pbh-cf pbh-mini"><div class="pbh-tx"><div class="pbh-t">Free tips on Telegram</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join</a></div>';
+    var tg = TELEGRAM_URL, L = ' target="_blank" rel="noopener"';
+    if (key === "catfish") return '<div class="pbq pbq-t2 pbq-cf"><div class="pbq-tx"><div class="pbq-t">Get PicksBible football and basketball predictions on Telegram</div><div class="pbq-s">Booking codes &amp; picks, VIP updates &amp; results</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join Telegram &rarr;</a></div>';
+    if (key === "cm") return '<div class="pbq pbq-t2 pbq-cf pbq-mini"><div class="pbq-tx"><div class="pbq-t">Get PicksBible predictions on Telegram</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>Join</a></div>';
     if (/pb-late/.test(extra || "")) return "";
-    if (key === "c") return '<div class="pbh-rot r-c" data-rot>' +
-      '<div class="pbh pbh-v pbh-c" data-s="vip"><div class="pbh-k">PicksBible Premium</div><div class="pbh-t">' + SLOGAN + '</div><div class="pbh-s">2.00 to 5.00 packages published every day.</div><a class="pbh-b" href="premium.html">Access VIP &rarr;</a></div>' +
-      '<div class="pbh pbh-t2 pbh-c" data-s="tg"><div class="pbh-k">Free tips channel</div><div class="pbh-t">Free picks, every single day, on Telegram.</div><div class="pbh-s">Join PicksBible Free Tips and get predictions straight to your phone.</div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram &rarr;</a></div></div>';
-    if (key === "m") return '<div class="pbh-rot r-m" data-rot>' +
-      '<div class="pbh pbh-v pbh-w" data-s="vip"><div class="pbh-tx"><div class="pbh-t">' + SLOGAN + '</div></div><a class="pbh-b" href="premium.html">Access VIP</a></div>' +
-      '<div class="pbh pbh-t2 pbh-w" data-s="tg"><div class="pbh-tx"><div class="pbh-t">Free picks every day on our Telegram channel.</div></div><a class="pbh-b pbh-g" href="' + tg + '"' + L + '>Join Telegram</a></div></div>';
+    if (key === "c") return '<div class="pbq-rot r-c" data-rot>' +
+      '<div class="pbq pbq-v pbq-c" data-s="vip"><div class="pbq-k">PicksBible Premium</div><div class="pbq-t">' + SLOGAN + '</div><div class="pbq-s">2.00 to 5.00 packages published every day.</div><a class="pbq-b" href="premium.html">Access VIP &rarr;</a></div>' +
+      '<div class="pbq pbq-t2 pbq-c" data-s="tg"><div class="pbq-k">Telegram</div><div class="pbq-t pbq-tg">Booking codes, picks and results every day</div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>' + PLANE + 'Join channel</a></div>' + CTRL + '</div>';
+    if (key === "m") return '<div class="pbq-rot r-m" data-rot>' +
+      '<div class="pbq pbq-v pbq-w" data-s="vip"><div class="pbq-tx"><div class="pbq-t">' + SLOGAN + '</div></div><a class="pbq-b" href="premium.html">Access VIP</a></div>' +
+      '<div class="pbq pbq-t2 pbq-w" data-s="tg"><div class="pbq-tx"><div class="pbq-t">Booking codes, picks and results every day</div></div><a class="pbq-b pbq-g" href="' + tg + '"' + L + '>Join channel</a></div>' + CTRL + '</div>';
     return "";
   }
-  /* the top promo alternates between the VIP ad and the Telegram ad; each visit starts with the other one */
+  /* the top promo alternates between the VIP ad and the Telegram ad (arrows and dots also work); each visit starts with the other one */
   (function () {
-    var first = 0; try { first = (parseInt(localStorage.getItem("pb.rot") || "0", 10) || 0) ^ 1; localStorage.setItem("pb.rot", String(first)); } catch (_) {}
-    var n = first;
+    var n = 0; try { n = (parseInt(localStorage.getItem("pb.rot") || "0", 10) || 0) ^ 1; localStorage.setItem("pb.rot", String(n)); } catch (_) {}
+    var tm = 0;
     function paint() {
       var rs = doc.querySelectorAll("[data-rot]");
-      for (var i = 0; i < rs.length; i++) { var sl = rs[i].children; for (var j = 0; j < sl.length; j++) sl[j].classList.toggle("on", j === (n + i) % sl.length); }
+      for (var i = 0; i < rs.length; i++) {
+        var sl = rs[i].querySelectorAll("div.pbq"), dt = rs[i].querySelectorAll(".pbq-dots i"), k = ((n % sl.length) + sl.length) % sl.length;
+        for (var j = 0; j < sl.length; j++) sl[j].classList.toggle("on", j === k);
+        for (j = 0; j < dt.length; j++) dt[j].classList.toggle("on", j === k);
+      }
     }
-    setInterval(function () { if (doc.hidden) return; n++; paint(); }, 6000);
+    function start() { clearInterval(tm); tm = setInterval(function () { if (doc.hidden) return; n++; paint(); }, 6000); }
+    doc.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("[data-rd],[data-ri]") : null; if (!t) return;
+      e.preventDefault();
+      if (t.hasAttribute("data-rd")) n += parseInt(t.getAttribute("data-rd"), 10); else n = parseInt(t.getAttribute("data-ri"), 10);
+      paint(); start();
+    });
+    start();
     setInterval(paint, 700); /* picks up promos added after load */
     paint();
   })();
