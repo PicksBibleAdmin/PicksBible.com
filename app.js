@@ -1120,7 +1120,7 @@ $$("[data-checkout]").forEach(function(root){
   Object.keys(D.countryFlags||{}).forEach(function(n){names[n]=1});
   cs.innerHTML=Object.keys(names).sort(function(x,y){return x.localeCompare(y)}).map(function(n){return '<option>'+esc(n)+'</option>'}).join("");
   var start=store("premCountry");cs.value=(start&&names[start])?start:(detectCountry()==="Nigeria"?"Nigeria":"United States");
-  var METHODS={stripe:{i:"S",n:"Stripe",s:"Cards, Apple Pay and Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Card",s:"Visa, Mastercard, Verve"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"}};
+  var METHODS={stripe:{i:"S",n:"Stripe",s:"Visa, Mastercard, Apple Pay, Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Card",s:"Visa, Mastercard, Verve"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"}};
   var LIVE=(D.pay&&D.pay.live)||{usdt:true};
   function isLive(k){return !!LIVE[k]}
   var method=null;
@@ -1141,7 +1141,7 @@ $$("[data-checkout]").forEach(function(root){
     $q("[data-ck-pay]").textContent=method?METHODS[method].n:"Not selected";
     $q("[data-ck-info]").innerHTML="<b>"+esc(cs.value)+"</b>Preferred currency: "+pbCur(cs.value);
     $q("[data-ck-psub]").textContent="Payment options available for "+cs.value+".";
-    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'><i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:(k==="stripe"?"Coming soon":"Temporarily unavailable"))+'</small></span></button>'}).join("");
+    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'><i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:(k==="stripe"?m.s:"Temporarily unavailable"))+'</small></span></button>'}).join("");
     $$("[data-m]:not([disabled])",root).forEach(function(b){b.addEventListener("click",function(){method=b.dataset.m;var bx=$q("[data-ck-pay-box]");if(bx){bx.hidden=true;bx.innerHTML=""}draw()})});
     $q(".ck-sum").className="ckcard ck-sum tier-"+plan.tier;
   }

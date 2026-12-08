@@ -1526,5 +1526,7 @@ html[data-theme="light"] .curtg button[aria-pressed=true]{background:#2563EB;col
 .ck-m[data-m="bank"] i,.pm-list i.bank{background:linear-gradient(135deg,#3B82F6,#1D4ED8)!important}
 .ck-m[data-m="usdt"] i,.pm-list i.usdt{background:linear-gradient(135deg,#34D399,#0E9F78)!important;color:#fff!important;font:800 21px var(--body)}
 .pm-list i.stripe,.pm-list i.bank,.pm-list i.usdt{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px}
-.ck-m.off[data-m="stripe"]{opacity:.85;filter:none}.ck-m.off[data-m="stripe"] small{color:#B45309;font-weight:700}
-html[data-theme="light"] .ck-m.off[data-m="stripe"] small{color:#B45309}
+.ck-m.off[data-m="stripe"]{opacity:.85;filter:none}.ck-m.off[data-m="stripe"] small{color:var(--muted)}
+html[data-theme="light"] .pm-list>span{color:var(--text)}
+.pm-list em{color:var(--muted)}
+html[data-theme="light"] .pm-head h2{color:var(--text)}
