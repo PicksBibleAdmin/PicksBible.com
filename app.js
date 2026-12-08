@@ -844,20 +844,33 @@ $$("[data-cat]").forEach(function(el){
   };
   function ouLabel2(m){return m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):""}
   var C=CATS[cat];
+  var customDate=null;
   function draw(){
-    window.__pbDay=wat({yesterday:-1,today:0,tomorrow:1}[day]);document.dispatchEvent(new CustomEvent("pb:day",{detail:window.__pbDay}));
-    $$(".tabs button",el).forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.day===day))});
+    var ymd0=customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day]);
+    window.__pbDay=ymd0;document.dispatchEvent(new CustomEvent("pb:day",{detail:window.__pbDay}));
+    $$(".tabs button",el).forEach(function(b){b.setAttribute("aria-pressed",String(!customDate&&b.dataset.day===day))});
+    var bc=$("[data-bcal]",el);if(bc)bc.value=customDate?ymd0:"";
     var ttl=$("[data-slot=title]",el);if(ttl){if(!ttl.dataset.base)ttl.dataset.base=ttl.textContent.replace(/\s*\u2014.*$/,"").replace(/\s*Today\s*$/i,"");ttl.textContent=ttl.dataset.base+" \u2014 "+pbDate(window.__pbDay)}
     var box=$("[data-slot=table]",el);
+    if(customDate&&dayGate(ymd0,draw)!=="ready"){if(C)box.innerHTML='<p class="note center" style="padding:28px 10px">Loading that day\u2026</p>';return}
     if(!C){return}
-    var list=((D[sport]&&D[sport][day])||[]).filter(C.ok);
+    var list=(customDate?((D.byDate&&D.byDate[sport]&&D.byDate[sport][ymd0])||[]):((D[sport]&&D[sport][day])||[])).filter(C.ok);
     if(!list.length){box.innerHTML='<p class="note center" style="padding:28px 10px">Our hand-picked selections for this day are not posted yet. Check back soon or try another day.</p>';return}
     var last=null;
     box.innerHTML='<div class="tscroll bwwrap"><table class="pt bw lgbars cat"><tbody>'+sortByLeague(list).map(function(m){
       var bar="",k=lgName(m.lg);if(k!==last){last=k;bar=lgBar(k,C.h,lgFlag(m.lg))}
       return bar+'<tr>'+dMatch(m)+C.row(m)+'</tr>'}).join("")+'</tbody></table></div>';
   }
-  $$(".tabs button",el).forEach(function(b){b.addEventListener("click",function(){day=b.dataset.day;draw()})});
+  $$(".tabs button",el).forEach(function(b){b.addEventListener("click",function(){day=b.dataset.day;customDate=null;draw()})});
+  /* date picker: pick any date, not just yesterday/today/tomorrow */
+  var bcal=$("[data-bcal]",el);
+  if(bcal){bcal.min="2024-01-01";bcal.max=wat(30);bcal.addEventListener("change",function(){
+    if(!bcal.value){customDate=null;draw();return}
+    var v=bcal.value,p=v.split("-");
+    if(v===wat(-1)){day="yesterday";customDate=null}else if(v===wat(0)){day="today";customDate=null}else if(v===wat(1)){day="tomorrow";customDate=null}
+    else customDate=new Date(+p[0],+p[1]-1,+p[2]);
+    draw();
+  })}
   REDRAW.push(draw);draw();
 });
 
@@ -1107,12 +1120,12 @@ $$("[data-checkout]").forEach(function(root){
   Object.keys(D.countryFlags||{}).forEach(function(n){names[n]=1});
   cs.innerHTML=Object.keys(names).sort(function(x,y){return x.localeCompare(y)}).map(function(n){return '<option>'+esc(n)+'</option>'}).join("");
   var start=store("premCountry");cs.value=(start&&names[start])?start:(detectCountry()==="Nigeria"?"Nigeria":"United States");
-  var METHODS={bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Card",s:"Visa, Mastercard, Verve"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"}};
+  var METHODS={stripe:{i:"S",n:"Stripe",s:"Cards, Apple Pay and Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Card",s:"Visa, Mastercard, Verve"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"}};
   var LIVE=(D.pay&&D.pay.live)||{usdt:true};
   function isLive(k){return !!LIVE[k]}
   var method=null;
   function ng(){return cs.value==="Nigeria"}
-  function methodsFor(){return ng()?["usdt","bank","card"]:["usdt","card"]}
+  function methodsFor(){return ng()?["stripe","bank","usdt"]:["stripe","usdt"]}
   function total(){return pbPrice(cs.value,dur,pbUseLocal(cs.value))}
   function usdAmt(){return "$"+DURS[dur].usd}
   function orderText(name,email,wa){return "Name: "+(name||"-")+"\nEmail: "+(email||"-")+(wa?"\nWhatsApp: "+wa:"")+"\nCountry: "+cs.value+"\nPlan: "+plan.name+" ("+DURS[dur].label+", "+total()+")\nPayment method: "+METHODS[method].n}
@@ -1120,7 +1133,7 @@ $$("[data-checkout]").forEach(function(root){
   function draw(){
     var ms=methodsFor();
     if(ms.indexOf(method)<0||!isLive(method))method=null;
-    if(!method&&isLive("usdt"))method="usdt";
+    if(!method){for(var mi=0;mi<ms.length;mi++)if(isLive(ms[mi])){method=ms[mi];break}}
     $q("[data-ck-chip]").textContent=(TIER_ICON[plan.tier]||"")+" "+plan.name;
     $q("[data-ck-plan]").textContent=plan.name; $q("[data-ck-c]").textContent=cs.value; $q("[data-ck-total]").textContent=total();
     var ds=$q("[data-ck-dur]");ds.innerHTML=Object.keys(DURS).map(function(k){return '<option value="'+k+'"'+(+k===dur?' selected':'')+'>'+esc(DURS[k].label)+'</option>'}).join("");ds.onchange=function(){dur=+ds.value;store("premDur",dur);draw()};
@@ -1128,7 +1141,7 @@ $$("[data-checkout]").forEach(function(root){
     $q("[data-ck-pay]").textContent=method?METHODS[method].n:"Not selected";
     $q("[data-ck-info]").innerHTML="<b>"+esc(cs.value)+"</b>Preferred currency: "+pbCur(cs.value);
     $q("[data-ck-psub]").textContent="Payment options available for "+cs.value+".";
-    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'><i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:"Temporarily unavailable")+'</small></span></button>'}).join("");
+    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'><i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:(k==="stripe"?"Coming soon":"Temporarily unavailable"))+'</small></span></button>'}).join("");
     $$("[data-m]:not([disabled])",root).forEach(function(b){b.addEventListener("click",function(){method=b.dataset.m;var bx=$q("[data-ck-pay-box]");if(bx){bx.hidden=true;bx.innerHTML=""}draw()})});
     $q(".ck-sum").className="ckcard ck-sum tier-"+plan.tier;
   }
@@ -1155,7 +1168,7 @@ $$("[data-checkout]").forEach(function(root){
     if(method==="usdt"){location.href="usdt-payment.html?"+common;return}
     if(method==="bank"){location.href="bank-payment.html?"+common;return}
     var link="";
-    if(method==="card"){var ps=(cfg.paystack&&cfg.paystack[plan.tier])||{};link=((ng()?ps.ng:ps.intl)||{})[dur]||""}
+    if(method==="stripe"){var sp2=(cfg.stripe&&cfg.stripe[plan.tier])||{};link=sp2[dur]||""}
     if(link){var w=window.open(link,"_blank");if(!w){location.href=link;return}showReceiptStep(link,order);return}
     location.href=waLink("Hi PicksBible, I want to join "+plan.name+" ("+DURS[dur].label+", "+total()+") with "+METHODS[method].n+". Please send me the payment details.\n"+order);
   });
