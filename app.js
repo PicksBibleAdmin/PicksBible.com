@@ -705,15 +705,18 @@ $$("[data-home]").forEach(function(hero){
   function selYmd(){return customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day])}
   function setSport(sp){sport=sp;store("pb.sport",sp);if(etMode!=="both")etMode=sp;drawAll()}
 
+  function mcCard(o){ /* canvas match card: teams left, pick right, footer line */
+    return '<div class="mc'+(o.cls?" "+o.cls:"")+'"><div class="mc-top"><div class="mc-tm">'+pcCrest(o.h,o.hc)+'<b>'+esc(o.h)+'</b></div><div class="mc-tm">'+pcCrest(o.a,o.ac)+'<b>'+esc(o.a)+'</b></div></div><div class="mc-r">'+o.right+'</div>'+
+      '<div class="mc-ft"><span>'+o.foot+'</span>'+(o.chip?'<em class="'+(o.chipCls||"")+'">'+o.chip+'</em>':'')+'</div></div>';
+  }
   function etHalf(sp,keep){
     var v=getET(sp,selYmd());
     var head='<div class="ethalf"><h3>'+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</h3>';
     if(!v)return head+'<div class="empty">No matches available.</div></div>';
-    return head+
-      '<div class="vb-lg"><span class="fl">'+flagByLabel(v.lg)+'</span>'+esc(v.lg)+'</div><div class="vb-main"><div class="vb-t">'+teamCrest(v.h,v.hl,v.sp,v.hc)+'<div class="vb-team">'+esc(v.h)+'</div></div><div class="vb-mid"><strong>'+esc(v.t)+'</strong><span class="vs">VS</span></div><div class="vb-t">'+teamCrest(v.a,v.al,v.sp,v.ac)+'<div class="vb-team">'+esc(v.a)+'</div></div></div>'+
-      '<div class="ftrow ftslot">'+etFT(v)+'</div>'+
+    var st=v.st==="won"?"won":v.st==="lost"?"lost":"";
+    return head+mcCard({h:v.h,hc:v.hc,a:v.a,ac:v.ac,cls:"bk",right:'<div class="mc-pick'+(st?" "+st:"")+'">'+(etFT(v)||'<span class="mc-vs">VS</span>')+'</div>',foot:esc(v.t)+' &middot; '+esc(v.lg),chip:st==="won"?"WON":st==="lost"?"LOST":"BANKER",chipCls:st})+
       (affFor("banker",v.ax).length?'<div class="affslot">'+affHtml("banker",v.ax,"Bet this pick on")+'</div>':keep?'<div class="affslot"></div>':'')+
-      '<a class="etlock'+(v.st==="won"?" won":v.st==="lost"?" lost":"")+'" href="expert-tips.html?s='+sp+'&d='+selYmd()+'" aria-label="Open the reasoning for this Banker Bet of the Day"><span class="lockico" aria-hidden="true">'+(v.st==="won"?"&#10003;":"&#128274;")+'</span><span class="locktxt">View Banker Bet</span></a>'+
+      '<a class="etlock gold'+(st?" "+st:"")+'" href="expert-tips.html?s='+sp+'&d='+selYmd()+'" aria-label="Open the reasoning for this Banker Bet of the Day"><span class="lockico" aria-hidden="true">'+(v.st==="won"?"&#10003;":"&#128274;")+'</span><span class="locktxt">View Banker Bet</span></a>'+
       '<div class="vb-by"><span>BANKER BET OF THE DAY BY: <b>'+esc(v.by)+'</b></span><span>'+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</span></div>'+
       '</div>';
   }
@@ -734,8 +737,8 @@ $$("[data-home]").forEach(function(hero){
     $$("[data-bsport]",botd).forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.bsport===sport))});
     var rows=getBO(sport,selYmd()).slice(0,5);
     $("[data-botdlist]",botd).innerHTML=rows.length?rows.map(function(r){
-      var pk=esc(r.pick), st=r.st==="won"?"won":r.st==="lost"?"lost":"";
-      return '<div class="bdrow'+(affFor("bets",r.ax).length?' hasaff':'')+'"><div class="bdt">'+esc(r.t)+'</div><div class="bdc"><div class="bdlg"><span class="fl">'+flagByLabel(r.lg)+'</span>'+esc(r.lg)+'</div><div class="bdm"><b>'+esc(r.h)+'</b><i>'+(r.sc?esc(r.sc):'VS')+'</i><b>'+esc(r.a)+'</b></div></div>'+affHtml("bets",r.ax,"Bet on")+'<div class="bdpk"><small>'+(st==="won"?"WON":st==="lost"?"LOST":"TIP")+'</small><span class="bdpick '+st+'">'+pk+'</span></div></div>';
+      var st=r.st==="won"?"won":r.st==="lost"?"lost":"";
+      return mcCard({h:r.h,hc:r.hc,a:r.a,ac:r.ac,right:'<div class="mc-pick'+(st?" "+st:"")+'"><small>'+(st==="won"?"WON":st==="lost"?"LOST":"TIP")+'</small>'+esc(r.pick)+'</div>',foot:(r.sc?'Full time &middot; '+esc(r.sc)+' &middot; ':esc(r.t)+' &middot; ')+esc(r.lg),chip:st==="won"?"WON":st==="lost"?"LOST":"",chipCls:st})+(affFor("bets",r.ax).length?'<div class="affslot">'+affHtml("bets",r.ax,"Bet on")+'</div>':'');
     }).join(""):'<div class="empty">No matches available.</div>';
   }
   $$("[data-bsport]",botd).forEach(function(b){b.addEventListener("click",function(){setSport(b.dataset.bsport)})});
