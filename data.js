@@ -332,7 +332,7 @@ window.PB = {
      bank:        Nigerian bank account details shown for Bank Transfer (leave empty to use the Flutterwave link). */
   pay: {
     /* WHICH METHODS ARE LIVE. true = customers can pick it. false = shown greyed as "Temporarily unavailable". */
-    live: { stripe:false, bank:true, usdt:true },   /* stripe: set to true the day the Stripe account is active, then paste the Stripe payment links into stripe below */
+    live: { card:true, stripe:false, bank:true, usdt:true },   /* stripe: set to true the day the Stripe account is active, then paste the Stripe payment links into stripe below */
     bankNgOnly: true,
     /* Card (Visa, Mastercard, Verve) opens your Paystack payment page. One page per duration.
        ng   = pages priced in naira for Nigerian customers (N10,000 for 2 weeks, N20,000 for 30 days)

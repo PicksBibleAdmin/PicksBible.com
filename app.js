@@ -1125,7 +1125,7 @@ $$("[data-checkout]").forEach(function(root){
   function isLive(k){return !!LIVE[k]}
   var method=null;
   function ng(){return cs.value==="Nigeria"}
-  function methodsFor(){return ng()?["stripe","bank","usdt"]:["stripe","usdt"]}
+  function methodsFor(){return ng()?["card","bank","usdt"]:["card","usdt"]}
   function total(){return pbPrice(cs.value,dur,pbUseLocal(cs.value))}
   function usdAmt(){return "$"+DURS[dur].usd}
   function orderText(name,email,wa){return "Name: "+(name||"-")+"\nEmail: "+(email||"-")+(wa?"\nWhatsApp: "+wa:"")+"\nCountry: "+cs.value+"\nPlan: "+plan.name+" ("+DURS[dur].label+", "+total()+")\nPayment method: "+METHODS[method].n}
@@ -1168,6 +1168,7 @@ $$("[data-checkout]").forEach(function(root){
     if(method==="usdt"){location.href="usdt-payment.html?"+common;return}
     if(method==="bank"){location.href="bank-payment.html?"+common;return}
     var link="";
+    if(method==="card"){var ps=(cfg.paystack&&cfg.paystack[plan.tier])||{};link=((ng()?ps.ng:ps.intl)||{})[dur]||""}
     if(method==="stripe"){var sp2=(cfg.stripe&&cfg.stripe[plan.tier])||{};link=sp2[dur]||""}
     if(link){var w=window.open(link,"_blank");if(!w){location.href=link;return}showReceiptStep(link,order);return}
     location.href=waLink("Hi PicksBible, I want to join "+plan.name+" ("+DURS[dur].label+", "+total()+") with "+METHODS[method].n+". Please send me the payment details.\n"+order);
