@@ -1753,3 +1753,14 @@ html[data-theme="light"] .bnav a[aria-current]{color:#1c1c1e}
   body.pp-on{padding-bottom:210px}
   body.pp-on .chatus{display:none}
 }
+
+/* ===== phone polish (from the design canvas): 2-line menu, 16px page padding, edge-to-edge hero, smaller date pills, roomier header buttons ===== */
+@media(max-width:700px){
+  .top .wrap{padding-left:16px;padding-right:16px}
+  .top .menu-toggle{width:28px;justify-content:flex-start;padding:0;margin-left:0}
+  .authbtns .lgn,.authbtns .sgn{padding-left:16px;padding-right:16px}
+  .hero{border-radius:0;border-left:0;border-right:0}
+  .hero>.wrap{padding-left:0;padding-right:0}
+  .hdates>button,.hdates .hprem{font-size:10.5px;padding:10px 2px}
+  .hdates{padding:4px;gap:4px}
+}
