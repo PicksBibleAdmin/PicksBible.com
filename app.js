@@ -1348,3 +1348,18 @@ document.addEventListener("click",function(e){
     document.body.appendChild(s);document.body.classList.add("sb-on");
   }catch(e){}
 })();
+
+/* ===== v2: phone bottom menu bar (shown by CSS on phones only) ===== */
+(function(){
+  try{
+    if(!document.querySelector("header.top")||document.querySelector(".bnav"))return;
+    var p=location.pathname.split("/").pop()||"index.html";if(p==="")p="index.html";
+    var cur=function(h){return h===p||(h==="index.html"&&p==="index.html")?' aria-current="page"':''};
+    var ic={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',fb:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',bb:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5.5c3 3 3 10 0 13M18 5.5c-3 3-3 10 0 13"/>',vip:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+    var s=function(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>'};
+    var n=document.createElement("nav");n.className="bnav";n.setAttribute("aria-label","Quick menu");
+    n.innerHTML='<a href="/"'+cur("index.html")+'>'+s("home")+'Home</a><a href="football-predictions.html"'+cur("football-predictions.html")+'>'+s("fb")+'Football</a><a href="basketball-predictions.html"'+cur("basketball-predictions.html")+'>'+s("bb")+'Basketball</a><a href="premium.html"'+cur("premium.html")+'>'+s("vip")+'VIP</a><button type="button" aria-label="More">'+s("more")+'More</button>';
+    var mb=n.querySelector("button");mb.addEventListener("click",function(){var t=document.querySelector(".menu-toggle");if(t)t.click()});
+    document.body.appendChild(n);document.body.classList.add("bn-on");
+  }catch(e){}
+})();

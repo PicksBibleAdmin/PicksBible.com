@@ -1648,3 +1648,44 @@ html[data-theme="light"] .trust b{color:var(--text)}
   .sbar .sb-gold span{display:block;font:500 12.5px var(--body);color:#9a9aa0;margin:4px 0 10px}
   .sbar .sb-gold a{display:block;text-align:center;border-radius:10px;padding:10px;font:800 14px var(--body);text-decoration:none;background:linear-gradient(#fbbf50,#f9a01b);color:#2a1500}
 }
+
+/* ===== v2 tables: dark cards instead of the old white table (dark theme only) ===== */
+html:not([data-theme="light"]) .tscroll.bwwrap,html:not([data-theme="light"]) .mtwrap{background:#1c1c1e;border:1px solid #2a2a2c;border-radius:14px;overflow:hidden}
+html:not([data-theme="light"]) table.pt.bw,html:not([data-theme="light"]) table.pt.mt{background:#1c1c1e;color:#f5f5f7}
+html:not([data-theme="light"]) .pt.bw td,html:not([data-theme="light"]) .pt.mt td{background:#1c1c1e;color:#f5f5f7;border-top:1px solid #27272a}
+html:not([data-theme="light"]) .pt.bw tr:hover td,html:not([data-theme="light"]) .pt.mt tr:hover td{background:#232325}
+html:not([data-theme="light"]) .pt.bw th{background:#161618;color:#7a7a80}
+html:not([data-theme="light"]) .pt.bw tr.lgb td,html:not([data-theme="light"]) table.pt.bw.lgbars tr.lgb td,html:not([data-theme="light"]) .pt.mt tr.lgr td{background:#161618;color:#9a9aa0;border-top:1px solid #2a2a2c}
+html:not([data-theme="light"]) .pt.bw tr.lgb td.n,html:not([data-theme="light"]) table.pt.bw.lgbars tr.lgb td.n{color:#f5f5f7}
+html:not([data-theme="light"]) .pt.bw td.lgn{color:#8da4f3}
+html:not([data-theme="light"]) .pt.bw .dmi .t{color:#ececf0}
+html:not([data-theme="light"]) .pt.bw .odd,html:not([data-theme="light"]) table.pt.bw.lgbars .odd{background:#0f0f10;border:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.043);color:#f5f5f7}
+html:not([data-theme="light"]) .pt.bw .odd.pk,html:not([data-theme="light"]) table.pt.bw.lgbars .odd.pk{background:rgba(34,197,94,.14);box-shadow:inset 0 0 0 1.5px #22c55e;color:#4ade80}
+html:not([data-theme="light"]) .pt.bw .conf,html:not([data-theme="light"]) .pt.bw .conf.hi,html:not([data-theme="light"]) .pt.mt .conf{background:rgba(34,197,94,.14);border:1px solid #22c55e;color:#4ade80}
+html:not([data-theme="light"]) .pt.bw .conf.mid,html:not([data-theme="light"]) .pt.mt .conf.mid{background:rgba(234,179,8,.14);border-color:#eab308;color:#fbbf50}
+html:not([data-theme="light"]) .pt.bw .conf.lo,html:not([data-theme="light"]) .pt.mt .conf.lo{background:rgba(239,68,68,.14);border-color:#ef4444;color:#f87171}
+html:not([data-theme="light"]) .pt.bw .xp b{background:#0f0f10;border:1px solid #3a3a3d;color:#f5f5f7}
+html:not([data-theme="light"]) .pt.bw .xp i{color:#9a9aa0}
+html:not([data-theme="light"]) .pt.bw .dmi .bx{background:#0f0f10;border:1.5px dashed #4a4a4e;color:#9a9aa0}
+html:not([data-theme="light"]) .pt.bw .dmi .bx.f{background:#0f0f10;border:1.5px solid #3a3a3d;color:#f5f5f7}
+html:not([data-theme="light"]) .pt.bw .dmi .bx.f.l{background:transparent;border-color:#2a2a2c;color:#7a7a80}
+html:not([data-theme="light"]) .pt.mt .bx{background:#0f0f10;border-color:#3a3a3d;color:#f5f5f7}
+
+/* ===== v2 phone: bottom menu bar ===== */
+.bnav{display:none}
+@media(max-width:700px){
+  body.bn-on{padding-bottom:72px}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8500;height:64px;background:#161618;border-top:1px solid #2a2a2c;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box}
+  .bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#9a9aa0;text-decoration:none;font:600 11px var(--body);background:none;border:0;cursor:pointer;padding:0}
+  .bnav a[aria-current],.bnav a:hover,.bnav button:hover{color:#fff}
+  .bnav svg{width:24px;height:24px}
+  .chatus{bottom:calc(var(--pb-catfish-h) + 78px)!important}
+  .pbad-catfish{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  body.pbad-has-catfish{padding-bottom:calc(var(--pb-catfish-h) + 72px)}
+  .themebtn.float{display:none}
+  .hdates{overflow-x:auto;scrollbar-width:none}.hdates::-webkit-scrollbar{display:none}
+  .vipscroll,.tscroll{scrollbar-width:none}.vipscroll::-webkit-scrollbar,.tscroll::-webkit-scrollbar{display:none}
+}
+html[data-theme="light"] .bnav{background:#F3F5F9;border-top-color:#c7c7cc}
+html[data-theme="light"] .bnav a,html[data-theme="light"] .bnav button{color:#4a4a4e}
+html[data-theme="light"] .bnav a[aria-current]{color:#1c1c1e}
