@@ -26,6 +26,7 @@ function wire(host){
   });
   Array.prototype.forEach.call(host.querySelectorAll("svg path"),function(p){var dd=p.getAttribute("d")||"";
     if(/^M(4 7h16|1 9h16|3 9h16)/.test(dd)){var b=p.closest("div");if(b&&!b.__m){b.__m=1;b.style.cursor="pointer";b.addEventListener("click",function(){var m=document.querySelector(".menu-toggle");if(m)m.click()})}}});
+  Array.prototype.forEach.call(host.querySelectorAll("footer div"),function(g){var k=g.children;if(k.length===5&&k[0].querySelector("svg")&&/(46|50)px/.test(k[0].getAttribute("style")||"")&&!g.__s){g.__s=1;var U=["https://t.me/picksbiblefreetips","https://youtube.com/","https://instagram.com/","https://x.com/","https://facebook.com/"];Array.prototype.forEach.call(k,function(c,i){c.style.cursor="pointer";c.addEventListener("click",function(){window.open(U[i],"_blank","noopener")})})}});
   /* active nav item */
   var nav=host.querySelector("nav");
   if(nav){Array.prototype.forEach.call(nav.querySelectorAll("a"),function(a){
@@ -47,7 +48,7 @@ function apply(html,size){
 function go(){
   var size=bp();if(size===cur)return;
   if(cache[size])return apply(cache[size],size);
-  fetch("chrome-"+size+".html?v=1").then(function(r){return r.text()}).then(function(t){cache[size]=t;apply(t,size)});
+  fetch("chrome-"+size+".html?v=3").then(function(r){return r.text()}).then(function(t){cache[size]=t;apply(t,size)});
 }
 var st=document.createElement("style");
 st.textContent="body.pb-chrome>header.top,body.pb-chrome header.top:not([data-ch]),body.pb-chrome footer:not([data-ch]),body.pb-chrome .sbar{display:none!important}body.pb-chrome[data-chs=phone]{padding-top:56px}body.pb-chrome>[data-ch=f]{margin:0}@media(min-width:1100px){body.pb-chrome>[data-ch]{zoom:.9}}";

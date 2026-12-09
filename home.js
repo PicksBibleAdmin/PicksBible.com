@@ -35,7 +35,7 @@ function expand(node,scope,out){
   if(tag==="sc-if"){
     var vm=/\{\{([\s\S]*?)\}\}/.exec(node.getAttribute("value")||""),v=vm?ev(vm[1],scope):true;
     if(!v)return;Array.prototype.forEach.call(node.childNodes,function(c){expand(c,scope,out)});return}
-  var el=document.createElement(tag),htmlAttr=null;
+  var el=(node.namespaceURI&&node.namespaceURI!=="http://www.w3.org/1999/xhtml")?document.createElementNS(node.namespaceURI,node.localName):document.createElement(tag),htmlAttr=null;
   Array.prototype.forEach.call(node.attributes,function(a){
     if(/^on/i.test(a.name)||a.name==="hint-placeholder-count"||a.name==="hint-placeholder-val")return;
     if(a.name==="data-html"){htmlAttr=sub(a.value,scope);return}
@@ -164,6 +164,7 @@ function wire(host,size){
 }
 var LINKS={"home":"/","predictions":"predictions.html","football":"football-predictions.html","basketball":"basketball-predictions.html","expert tips":"expert-tips.html","bet forum":"https://t.me/picksbiblefreetips","blog":"blog.html","vip":"premium.html","join vip":"premium.html","about us":"about.html","contact us":"contact.html","login":"account.html#login","sign up":"account.html#signup","faq":"legal.html#faq","results":"results.html","vip results":"results.html","premium":"premium.html","terms":"legal.html","privacy":"legal.html#privacy","telegram":"https://t.me/picksbiblefreetips","google":"account.html#signup"};
 function fixLinks(host){
+  Array.prototype.forEach.call(host.querySelectorAll("footer div"),function(g){var k=g.children;if(k.length===5&&k[0].querySelector("svg")&&/(46|50)px/.test(k[0].getAttribute("style")||"")&&!g.__s){g.__s=1;var U=["https://t.me/picksbiblefreetips","https://youtube.com/","https://instagram.com/","https://x.com/","https://facebook.com/"];Array.prototype.forEach.call(k,function(c,i){c.style.cursor="pointer";c.addEventListener("click",function(){window.open(U[i],"_blank","noopener")})})}});
   Array.prototype.forEach.call(host.querySelectorAll("a"),function(a){
     if(a.getAttribute("href")!=="#"||a.dataset.sport||a.dataset.day)return;
     var t=a.textContent.replace(/[^A-Za-z ]/g," ").replace(/\s+/g," ").trim().toLowerCase();
@@ -193,7 +194,7 @@ function render(){
     if(!render.done){render.done=1;document.dispatchEvent(new Event("pb:homeready"))}
   }
   if(shells[size])return go(shells[size]);
-  fetch("home-"+size+".html?v=3").then(function(r){return r.text()}).then(function(h){shells[size]=h;go(h)}).catch(function(){document.dispatchEvent(new Event("pb:homeready"))});
+  fetch("home-"+size+".html?v=4").then(function(r){return r.text()}).then(function(h){shells[size]=h;go(h)}).catch(function(){document.dispatchEvent(new Event("pb:homeready"))});
 }
 var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(bp()!==cur)render()},150)});
 window.__pbHomeRender=render;render();
