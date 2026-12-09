@@ -194,7 +194,7 @@ function render(){
     if(!render.done){render.done=1;document.dispatchEvent(new Event("pb:homeready"))}
   }
   if(shells[size])return go(shells[size]);
-  fetch("home-"+size+".html?v=13").then(function(r){return r.text()}).then(function(h){shells[size]=h;go(h)}).catch(function(){document.dispatchEvent(new Event("pb:homeready"))});
+  fetch("home-"+size+".html?v=14").then(function(r){return r.text()}).then(function(h){shells[size]=h;go(h)}).catch(function(){document.dispatchEvent(new Event("pb:homeready"))});
 }
 var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(bp()!==cur)render()},150)});
 window.__pbHomeRender=render;render();
