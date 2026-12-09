@@ -1326,3 +1326,25 @@ document.addEventListener("click",function(e){
   if(mq){if(mq.addEventListener)mq.addEventListener("change",place);else if(mq.addListener)mq.addListener(place)}
   var ab0=document.querySelector(".authbtns");if(ab0&&window.MutationObserver)new MutationObserver(place).observe(ab0,{childList:true});
 })();
+
+/* ===== v2: VIP carousel buttons + desktop sidebar ===== */
+(function(){
+  try{
+    $$("[data-vipdays]").forEach(function(w){
+      if(w.parentNode.classList.contains("vip-car"))return;
+      var car=document.createElement("div");car.className="vip-car";w.parentNode.insertBefore(car,w);car.appendChild(w);
+      [["l","‹",-1],["r","›",1]].forEach(function(b){var el=document.createElement("button");el.type="button";el.className="vbtn "+b[0];el.setAttribute("aria-label",b[2]<0?"Earlier days":"Later days");el.textContent=b[1];el.addEventListener("click",function(){w.scrollBy({left:b[2]*(w.clientWidth*.7),behavior:"smooth"})});car.appendChild(el)});
+    });
+    if(!document.querySelector("header.top")||document.querySelector(".sbar"))return;
+    var p=location.pathname.split("/").pop()||"index.html";if(p==="")p="index.html";
+    var cur=function(h){var f=h.split("#")[0].split("?")[0];return (f===p||(f==="/"&&p==="index.html"))?' aria-current="page"':''};
+    var it=function(l,h,ext){return '<a class="sb" href="'+h+'"'+(ext?' target="_blank" rel="noopener noreferrer"':'')+cur(h)+'>'+l+'</a>'};
+    var s=document.createElement("aside");s.className="sbar";s.setAttribute("aria-label","Site menu");
+    s.innerHTML='<div class="sb-promo"><b>Get PicksBible tips on Telegram</b><span>Free picks and booking codes every day.</span><a href="https://t.me/picksbiblefreetips" target="_blank" rel="noopener noreferrer">Join Telegram</a></div>'+
+      '<h5>Predictions</h5>'+it("Home","/")+it("Football","football-predictions.html")+it("Basketball","basketball-predictions.html")+it("Expert tips","expert-tips.html")+
+      '<h5>Community</h5>'+it("Bet forum","https://t.me/picksbibleforum",1)+it("Blog","blog.html")+it("Results &amp; tracker","results.html")+
+      '<h5>Account</h5>'+it("PicksBible Gold","premium.html")+it("Settings","account.html")+
+      '<div class="sb-gold"><b>PicksBible Gold</b><span>2.00 to 5.00 packages every day.</span><a href="premium.html">Join VIP</a></div>';
+    document.body.appendChild(s);document.body.classList.add("sb-on");
+  }catch(e){}
+})();
