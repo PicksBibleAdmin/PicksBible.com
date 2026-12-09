@@ -1899,3 +1899,10 @@ html.pl-done::before{opacity:0;visibility:hidden;pointer-events:none;animation:n
 .etbody .ethalf h3{font:700 13px var(--body);letter-spacing:.1em;color:#9a9aa0;text-transform:uppercase;margin:0 0 8px}
 .etlock.gold{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#fbbf50,#f9a01b 55%,#d9850a);color:#2a1500;border:1px solid #d9850a;border-radius:8px;padding:12px;margin:8px 0;font:700 15px var(--body);text-transform:uppercase;text-decoration:none}
 .vb-by{display:flex;justify-content:space-between;color:#9a9aa0;font:500 12px var(--body);padding:2px 2px 12px}
+
+/* ===== v3 date pills (design canvas) ===== */
+.hdates{background:none;border:0;padding:4px 0;gap:10px;max-width:none;overflow-x:auto;scrollbar-width:none}.hdates::-webkit-scrollbar{display:none}
+.hdates>button,.hdates .hprem,.hdates .hcal{flex:none;height:42px;padding:0 20px;border-radius:11px;border:0;background:rgba(255,255,255,.035);color:#c7c7cc;font:500 15px var(--body);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);display:flex;align-items:center}
+.hdates>button[aria-pressed=true]{background:#25283a;color:#fff;box-shadow:inset 0 0 0 1.5px #8fa8f5}
+.hdates .hprem{background:linear-gradient(#fbbf50,#f9a01b);color:#2a1500;font-weight:800;box-shadow:none}
+@media(max-width:700px){.hdates>button,.hdates .hprem,.hdates .hcal{height:34px;font-size:12px;padding:0 16px;border-radius:9px}}
