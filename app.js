@@ -1045,13 +1045,40 @@ function pbCurToggle(country){
 }
 function pbDurSelect(attr,dur){return '<select class="dur-sel" '+attr+' aria-label="Duration">'+Object.keys(DURS).map(function(k){return '<option value="'+k+'"'+(+k===dur?' selected':'')+'>'+esc(DURS[k].label)+'</option>'}).join("")+'</select>'}
 $$("[data-plans]").forEach(function(el){
-  function drawPlans(){var country=pbCountry(),dur=pbDur(),price=pbPrice(country,dur,pbUseLocal(country));
-    el.innerHTML=D.plans.filter(function(p){return p.tier!=="free"}).map(function(p){
-    return '<div class="pcard tier-'+esc(p.tier)+'"><div class="pc-head"><span class="pc-chip">'+(TIER_ICON[p.tier]||"")+' '+esc(p.name)+'</span>'+pbDurSelect('data-pdur',dur)+'</div>'+
-      '<div class="pc-price"><b>'+esc(price)+'</b><span>/ '+esc(DURS[dur].label)+'</span></div><div class="pc-cur">'+pbCurToggle(country)+'</div>'+
-      '<ul class="pc-list">'+p.perks.map(function(k){var no=k.charAt(0)==="!";return '<li class="'+(no?'no':'')+'"><b>'+(no?'&#10005;':'&#10003;')+'</b><span>'+esc(no?k.slice(1):k)+'</span></li>'}).join("")+'</ul>'+
-      '<a class="btn wide" href="checkout.html?plan='+esc(p.tier)+'&dur='+dur+'">Join '+esc(p.name)+'</a></div>'}).join("");
-    var ds=$("[data-pdur]",el);if(ds)ds.addEventListener("change",function(){store("premDur",ds.value);drawPlans()});
+  /* v3 pricing: three glass cards on desktop (Free / 2 weeks / 30 days), tabbed plan view + bottom buy bar on phones */
+  var tab=null;
+  var EMB={free:'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e8ee"/><stop offset="1" stop-color="#8a8a92"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#eg0)"/><path d="M32 14l5 11 12 1.5-9 8 2.6 12L32 40.5 21.4 46.5 24 34.5l-9-8L27 25z" fill="#1c1c1e" opacity=".75"/></svg>',
+    14:'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9c8ff"/><stop offset="1" stop-color="#5a74e0"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#eg1)"/><path d="M14 44l4-20 10 11 4-15 4 15 10-11 4 20z" fill="#0f1430" opacity=".8"/></svg>',
+    30:'<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#f08a12"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#eg2)"/><path d="M14 44l4-20 10 11 4-15 4 15 10-11 4 20z" fill="#3a2200" opacity=".85"/></svg>'};
+  function perks(list){return list.map(function(k){var no=k.charAt(0)==="!";return '<li class="'+(no?'no':'')+'"><b>'+(no?'&#10005;':'&#10003;')+'</b><span>'+esc(no?k.slice(1):k)+'</span></li>'}).join("")}
+  function drawPlans(){
+    var country=pbCountry(),loc=pbUseLocal(country);
+    var free=D.plans.filter(function(p){return p.tier==="free"})[0]||{name:"Free",perks:[]};
+    var gold=D.plans.filter(function(p){return p.tier!=="free"})[0]||{name:"PicksBible Gold",perks:[]};
+    var keys=Object.keys(DURS);
+    var lowK=keys[0],hiK=keys[keys.length-1];
+    if(tab===null){tab=String(pbDur()===+lowK?lowK:hiK)}
+    var pr=function(k){return pbPrice(country,+k,loc)};
+    var cur=pbCurToggle(country);
+    /* desktop cards */
+    var cards='<div class="pp-card pp-free"><div class="pp-emb">'+EMB.free+'</div><h3>Free</h3><p class="pp-sub">Daily free predictions and match previews.</p><div class="pp-price"><b>$0</b><span>forever</span></div><a class="pp-btn ghost" href="predictions.html">Get free picks</a><ul class="pp-list">'+perks(free.perks)+'</ul></div>';
+    [lowK,hiK].forEach(function(k,i){
+      var hot=i===1&&keys.length>1,d=DURS[k];
+      cards+='<div class="pp-card '+(hot?'pp-hot':'pp-mid')+'">'+(hot?'<span class="pp-badge">Most popular</span>':'')+'<div class="pp-emb">'+EMB[k]+'</div><h3>'+esc(gold.name)+' <em>'+esc(d.label)+'</em></h3><p class="pp-sub">'+(hot?'Best value. VIP tips every day for a full month.':'A short run of VIP tips to try us out.')+'</p><div class="pp-price"><b>'+esc(pr(k))+'</b><span>/ '+esc(d.label)+'</span></div><a class="pp-btn'+(hot?' hot':'')+'" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+k+'" data-pdur="'+k+'">Choose this plan</a><ul class="pp-list">'+perks(gold.perks)+'</ul></div>';
+    });
+    /* phone view */
+    var isFree=tab==="free",dd=isFree?null:DURS[tab];
+    var tabs='<div class="pm-tabs" role="tablist"><button type="button" role="tab" data-tab="free"'+(isFree?' class="on"':'')+'>Free</button>'+[lowK,hiK].map(function(k){return '<button type="button" role="tab" data-tab="'+k+'"'+(tab===k?' class="on"':'')+'>'+esc(DURS[k].label)+'</button>'}).join("")+'</div>';
+    var hero='<div class="pm-hero"><div class="pm-emb">'+EMB[isFree?"free":tab]+'</div><div class="pm-most">'+(tab===hiK&&keys.length>1?'Most people buy':isFree?'Start here':'Quick start')+'</div></div>';
+    var tiles='<div class="pm-tiles"><div><span>VIP tips</span><b>'+(isFree?'0':'2-6')+'<i>/day</i></b></div><div><span>Duration</span><b>'+(isFree?'Free':esc(dd.label))+'</b></div></div>';
+    var box='<div class="pm-perks"><h4>'+(isFree?'What you get':'VIP privileges')+'</h4><ul class="pp-list">'+perks(isFree?free.perks:gold.perks)+'</ul></div>';
+    var bar=isFree?'<div class="pm-bar"><a class="pp-btn hot" href="predictions.html">Get free picks</a></div>':
+      '<div class="pm-bar"><div class="pm-opts">'+[lowK,hiK].map(function(k){return '<button type="button" data-opt="'+k+'"'+(tab===k?' class="on"':'')+'>'+(k===hiK&&keys.length>1?'<u>Best value</u>':'')+'<span>'+esc(DURS[k].label)+'</span><b>'+esc(pr(k))+'</b></button>'}).join("")+'</div><div class="pm-row"><span>'+cur+'</span><a class="pp-btn hot" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+tab+'">Buy</a></div></div>';
+    el.className="pp sec";
+    el.innerHTML='<div class="pp-top"><div class="pp-cur">'+cur+'</div></div><div class="pp-desk">'+cards+'</div><div class="pp-mob">'+tabs+hero+tiles+box+'</div>'+bar;
+    document.body.classList.add("pp-on");
+    $$("[data-tab]",el).forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;if(tab!=="free")store("premDur",tab);drawPlans()})});
+    $$("[data-opt]",el).forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.opt;store("premDur",tab);drawPlans()})});
     $$("[data-cur]",el).forEach(function(b){b.addEventListener("click",function(){store("premCur",b.dataset.cur);drawPlans()})});
   }
   drawPlans(); window.PB_DRAWPLANS=drawPlans;
