@@ -50,7 +50,7 @@ function go(){
   fetch("chrome-"+size+".html?v=1").then(function(r){return r.text()}).then(function(t){cache[size]=t;apply(t,size)});
 }
 var st=document.createElement("style");
-st.textContent="body.pb-chrome>header.top,body.pb-chrome header.top:not([data-ch]),body.pb-chrome footer:not([data-ch]),body.pb-chrome .sbar{display:none!important}body.pb-chrome[data-chs=phone]{padding-top:56px}body.pb-chrome>[data-ch=f]{margin:0}";
+st.textContent="body.pb-chrome>header.top,body.pb-chrome header.top:not([data-ch]),body.pb-chrome footer:not([data-ch]),body.pb-chrome .sbar{display:none!important}body.pb-chrome[data-chs=phone]{padding-top:56px}body.pb-chrome>[data-ch=f]{margin:0}@media(min-width:1100px){body.pb-chrome>[data-ch]{zoom:.9}}";
 document.head.appendChild(st);
 go();
 var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(go,150)});
