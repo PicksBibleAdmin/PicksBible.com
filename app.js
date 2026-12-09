@@ -458,29 +458,40 @@ function mX(label,odds){return label?'<td class="x">'+esc(label)+(odds?'<small>(
 /* ---------- prediction tables: traditional table, flat (no sideways scroll), same on every screen ---------- */
 function dMatch(m,aff){var p=String(m.score||'').split(/[-:]/),h=p[0]&&p[0].trim(),a=p[1]&&p[1].trim(),hl=h&&a&&+h<+a,al=h&&a&&+a<+h;return '<td class="l dm"><div class="dmi"><span class="t">'+esc(m.t)+'</span><span class="tn"><b>'+esc(m.h)+'</b>'+scoreBox(h,hl)+'</span><span class="tn"><b>'+esc(m.a)+'</b>'+scoreBox(a,al)+'</span>'+(aff?'<span class="affm">'+aff+'</span>':'')+'</div></td>'}
 function lgBar(name,labels,flag,ex){return '<tr class="lgb"><td class="n">'+(flag?'<span class="fl">'+flag+'</span>':'')+esc(name)+'</td>'+(ex?'<td class="affh">Bet</td>':'')+labels.map(function(l){return '<td>'+esc(l)+'</td>'}).join("")+'</tr>'}
-function footballTable(list){
-  if(!list.length)return '<div class="empty">No football \u26bd predictions for this day yet.</div>';
-  var ph=PHONE.matches, lbl=ph?["1","X","2","Tip / Conf","O/U 2.5","BTTS","CS"]:["1","X","2","Tip","Conf","O/U 2.5","BTTS","CS"], lastL=null;
-  var AF=list.some(function(m){return affFor("table",m.ax).length>0});
-  return '<div class="tscroll bwwrap"><table class="pt bw lgbars'+(AF?' haff':'')+(ph?' ph':'')+'"><tbody>'+
-    sortByLeague(list).map(function(m){
-      var bar="",k=lgName(m.lg); if(k!==lastL){lastL=k;bar=lgBar(k,lbl,lgFlag(m.lg),AF&&!ph)}
-      return bar+'<tr>'+dMatch(m,AF&&ph?affHtml("table",m.ax):"")+(AF&&!ph?'<td class="affc">'+affHtml("table",m.ax)+'</td>':'')+oddCell(m,0,"1")+oddCell(m,1,"X")+oddCell(m,2,"2")+'<td class="kv" data-l="Tip">'+pkBadge(m)+(ph?confSpan(m):'')+'</td>'+(ph?'':confCell(m))+
-        extraPick(m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):"","","Over/Under 2.5")+extraPick(m.gg,"","BTTS")+
-        '<td class="cs kv'+(m.cs?'':' na')+'" data-l="CS Tip">'+esc(m.cs||"-")+'</td></tr>';
-    }).join("")+'</tbody></table></div>';
+/* ===== v3 prediction rows (design canvas): one card per match, same markup on every screen, CSS makes it a table-like row on desktop and a compact card on phones ===== */
+function pcCrest(name,color){var col=(typeof crestColor==="function"&&crestColor(name,color))||"#3a3a3d",ink=(typeof crestInk==="function"?crestInk(col):"#fff");return '<i class="pc-cr" style="background:'+col+';color:'+ink+'" aria-hidden="true">'+esc(typeof crestInitials==="function"?crestInitials(name):String(name).slice(0,2).toUpperCase())+'</i>'}
+function pcScore(m){var p=String(m.score||"").split(/[-:]/),h=p[0]&&p[0].trim(),a=p[1]&&p[1].trim();return h&&a?[h,a,+h<+a,+a<+h]:null}
+function pcTeam(name,color,sc,i,lose){return '<span class="pc-tm">'+pcCrest(name,color)+'<b>'+esc(name)+'</b>'+(sc?'<u class="pc-sc'+(lose?' l':'')+'">'+esc(sc[i])+'</u>':'')+'</span>'}
+function pcOdd(m,i,k){var v=m.o&&m.o[i]?m.o[i]:"-";return '<span class="pc-o'+(m.pk===k?' pk':'')+(m.pk===k&&m.st==="won"?' won':m.pk===k&&m.st==="lost"?' lost':'')+'">'+esc(v)+'</span>'}
+function pcTip(m){var c=m.st==="won"?" won":m.st==="lost"?" lost":m.st==="postponed"?" pp":"",o=tipOdd(m),t=esc(m.pk||m.tip||"-");return '<span class="pc-tip'+c+'">'+t+(o?'<small>'+esc(o)+'</small>':'')+'</span>'}
+function pcConf(m){var n=parseFloat(String(m.conf).replace("%","")),lv=isNaN(n)?"":n<45?" lo":n<=55?" mid":" hi";return m.conf?'<span class="pc-conf'+lv+'">'+esc(String(m.conf).replace("%",""))+'%</span>':'<span class="pc-na">-</span>'}
+function pcChip(t){return t?'<span class="pc-chip">'+esc(t)+'</span>':'<span class="pc-na">-</span>'}
+function pcList(list,sport,AF){
+  var bb=sport==="basketball",lastL=null,out="";
+  var head=bb?["Time","Match","1","2","Tip","Conf","Point total"]:["Time","Match","1","X","2","Tip","Conf","O/U 2.5","BTTS","CS"];
+  out+='<div class="pc-head">'+head.map(function(h){return '<span>'+h+'</span>'}).join("")+(AF?'<span>Bet</span>':'')+'</div>';
+  sortByLeague(list).forEach(function(m){
+    var k=lgName(m.lg);if(k!==lastL){lastL=k;out+='<div class="pc-lg"><span class="fl">'+lgFlag(m.lg)+'</span>'+esc(k)+'</div>'}
+    var sc=pcScore(m),aff=AF?affHtml("table",m.ax):"";
+    var odds=bb?pcOdd(m,0,"1")+pcOdd(m,1,"2"):pcOdd(m,0,"1")+pcOdd(m,1,"X")+pcOdd(m,2,"2");
+    var tot=m.ts?esc(m.ts)+(m.tl?" "+esc(m.tl):""):"";
+    var extras=bb?pcChip(tot):pcChip(m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):"")+pcChip(m.gg?("BTTS "+m.gg):"")+'<span class="pc-cs">'+esc(m.cs||"-")+'</span>';
+    out+='<div class="pc-row'+(bb?' bb':'')+'"><span class="pc-time"><b>'+esc(m.t)+'</b></span>'+
+      '<div class="pc-teams">'+pcTeam(m.h,m.hc,sc,0,sc&&sc[2])+pcTeam(m.a,m.ac,sc,1,sc&&sc[3])+'</div>'+
+      '<div class="pc-odds">'+odds+'</div>'+
+      '<div class="pc-meta"><span class="pc-ph">'+esc(m.t)+'</span>'+pcTip(m)+pcConf(m)+'<span class="pc-ex">'+extras+'</span>'+(aff?'<span class="pc-bet">'+aff+'</span>':'')+'</div></div>';
+  });
+  return out;
 }
-function bbOdd(m,i,k){var v=m.o&&m.o[i]?m.o[i]:"-";return '<td class="od"><span class="odd'+(m.pk===k?" pk":"")+'">'+esc(v)+'</span></td>'}
-function basketballTable(list){
-  if(!list.length)return '<div class="empty">No basketball \ud83c\udfc0 predictions for this day yet.</div>';
-  var ph=PHONE.matches, lbl=ph?["1","2","Tip / Conf","Point Total"]:["1","2","Tip","Conf","Point Total"], lastL=null;
+function footballTable(list){
+  if(!list.length)return '<div class="empty">No football ⚽ predictions for this day yet.</div>';
   var AF=list.some(function(m){return affFor("table",m.ax).length>0});
-  return '<div class="tscroll bwwrap"><table class="pt bw bk lgbars'+(AF?' haff':'')+(ph?' ph':'')+'"><tbody>'+
-    sortByLeague(list).map(function(m){
-      var bar="",k=lgName(m.lg); if(k!==lastL){lastL=k;bar=lgBar(k,lbl,lgFlag(m.lg),AF&&!ph)}
-      var tot=m.ts?'<span class="xp"><b>'+esc(m.ts)+(m.tl?' '+esc(m.tl):'')+'</b></span>':'-';
-      return bar+'<tr>'+dMatch(m,AF&&ph?affHtml("table",m.ax):"")+(AF&&!ph?'<td class="affc">'+affHtml("table",m.ax)+'</td>':'')+bbOdd(m,0,"1")+bbOdd(m,1,"2")+'<td>'+pkBadge(m)+(ph?confSpan(m):'')+'</td>'+(ph?'':confCell(m))+'<td>'+tot+'</td></tr>';
-    }).join("")+'</tbody></table></div>';
+  return '<div class="pc-list'+(AF?' haff':'')+'">'+pcList(list,"football",AF)+'</div>';
+}
+function basketballTable(list){
+  if(!list.length)return '<div class="empty">No basketball 🏀 predictions for this day yet.</div>';
+  var AF=list.some(function(m){return affFor("table",m.ax).length>0});
+  return '<div class="pc-list bbl'+(AF?' haff':'')+'">'+pcList(list,"basketball",AF)+'</div>';
 }
 function compactTable(list,sport){
   if(!list.length)return '<div class="empty">Picks for this day are coming soon.</div>';
