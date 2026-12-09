@@ -1390,3 +1390,10 @@ document.addEventListener("click",function(e){
     document.body.appendChild(n);document.body.classList.add("bn-on");
   }catch(e){}
 })();
+
+/* ===== preloader: hide the black logo screen once the page has loaded (CSS hides it by itself after 4s as a fallback) ===== */
+(function(){
+  var t0=Date.now(),r=document.documentElement;
+  function done(){var w=Math.max(0,450-(Date.now()-t0));setTimeout(function(){r.classList.add("pl-done")},w)}
+  if(document.readyState==="complete")done();else window.addEventListener("load",done);
+})();

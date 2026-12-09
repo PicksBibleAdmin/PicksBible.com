@@ -1763,3 +1763,9 @@ html[data-theme="light"] .bnav a[aria-current]{color:#1c1c1e}
   .hdates>button,.hdates .hprem{font-size:10.5px;padding:10px 2px}
   .hdates{padding:4px;gap:4px}
 }
+
+/* ===== preloader: black screen with the logo in the middle (all screen sizes) ===== */
+html::before{content:"";position:fixed;inset:0;z-index:2147483000;background:#000 url(img/pb-logo-full.png) center center/min(260px,62vw) auto no-repeat;opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s linear .45s;animation:pbPlFail .45s ease 4s forwards;pointer-events:all}
+html.pl-done::before{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+@keyframes pbPlFail{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){html::before{transition:none}}
