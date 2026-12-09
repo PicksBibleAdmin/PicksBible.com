@@ -1760,7 +1760,6 @@ html[data-theme="light"] .bnav a[aria-current]{color:#1c1c1e}
   .top .menu-toggle{width:28px;justify-content:flex-start;padding:0;margin-left:0}
   .authbtns .lgn,.authbtns .sgn{padding-left:16px;padding-right:16px}
   .hero{border-radius:0;border-left:0;border-right:0}
-  .hero>.wrap{padding-left:0;padding-right:0}
   .hdates>button,.hdates .hprem{font-size:10.5px;padding:10px 2px}
   .hdates{padding:4px;gap:4px}
 }
