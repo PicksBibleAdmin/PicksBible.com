@@ -671,8 +671,14 @@ function makeVIP(vipbox,getSel){
     wrap.innerHTML=data.map(function(x){
       if(x.st==="won")won++; if(x.st==="lost")lost++;
       var mark=x.st==="locked"?'<span class="vmark lock" aria-label="Picks locked. Tap to see the matches"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7zm4 10.7V19h-2v-1.3a2 2 0 112 0z"/></svg></span>':x.st==="won"?'<span class="vmark won" aria-label="Won">&#10003;</span>':x.st==="lost"?'<span class="vmark lost" aria-label="Lost">&#10005;</span>':'<span class="vmark none" aria-label="No result yet">&ndash;</span>';
-      var dow=new Date(Y,M,x.d).toLocaleDateString("en-GB",{weekday:"short"});
-      return '<div class="vcol'+(x.legs?" has":"")+(x.ymd===sel?" sel":"")+(x.ymd===today?" today":"")+'" data-ymd="'+x.ymd+'"'+(x.legs?' role="button" tabindex="0" title="See the picks for this day" aria-label="See the picks for '+x.d+' '+MON[M]+'"':'')+'><span class="vdow">'+dow+'</span><b class="vday">'+x.d+'</b><span class="vodds">'+(x.odds?esc(x.odds):'&ndash;')+'</span><span class="voddsl">odds</span>'+mark+'</div>';
+      var dow=new Date(Y,M,x.d).toLocaleDateString("en-GB",{weekday:"long"}), mon=MON[M].slice(0,3);
+      var res=x.st==="won"?'<div class="vk-res win">WIN</div>':x.st==="lost"?'<div class="vk-res loss">LOSS</div>':x.st==="locked"?'<div class="vk-res lk">LOCKED</div>':'<div class="vk-res none">&ndash;</div>';
+      var od=parseFloat(x.odds), ret=x.st==="won"&&od?'<span class="g">+'+(od-1).toFixed(2)+'u</span>':x.st==="lost"?'<span class="r">-1.00u</span>':'<span>&ndash;</span>';
+      var circ=x.st==="won"?'<span class="vk-c win"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':x.st==="lost"?'<span class="vk-c loss"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>':x.st==="locked"?'<span class="vk-c lk"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7z"/></svg></span>':'';
+      return '<div class="vcol vtk'+(x.legs?" has":"")+(x.ymd===sel?" sel":"")+(x.ymd===today?" today":"")+'" data-ymd="'+x.ymd+'"'+(x.legs?' role="button" tabindex="0" title="See the picks for this day" aria-label="See the picks for '+x.d+' '+MON[M]+'"':'')+'>'+
+        '<div class="vk-top"><div><small>Date</small><b>'+x.d+' '+mon+'</b><span>'+dow+'</span></div><div class="vk-mid"><i></i>'+circ+'<i></i></div><div class="vk-r"><small>Result</small>'+res+'<span>'+(x.st==="won"||x.st==="lost"?"Settled":x.st==="locked"?"Gold picks":"Pending")+'</span></div></div>'+
+        '<div class="vk-cut"><em></em><em></em></div>'+
+        '<div class="vk-bot"><div><small>Total odds</small><b>'+(x.odds?esc(x.odds):'&ndash;')+'</b></div><div><small>Package</small><b>Gold</b></div><div><small>Return</small><b>'+ret+'</b></div></div></div>';
     }).join("");
     $("[data-vipmonth]",vipbox).textContent=MON[M]+" "+Y;
     $("[data-vipstat]",vipbox).innerHTML='';
