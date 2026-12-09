@@ -211,7 +211,6 @@ function dayGate(ymd,redraw){
 function main(){
 "use strict";
 var D = window.PB, S = D.site;
-window.PBX={D:D,wat:wat,esc:esc,lgName:lgName,sortByLeague:sortByLeague,tipOdd:tipOdd,affHtml:affHtml,affFor:affFor,getVIP:getVIP,getET:getET,getBO:getBO,showVipDay:showVipDay,pbDateW:pbDateW,store:store,urlSport:urlSport};try{document.dispatchEvent(new Event("pb:ready"))}catch(e){}
 var $ = function(s,r){return (r||document).querySelector(s)};
 var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -459,40 +458,29 @@ function mX(label,odds){return label?'<td class="x">'+esc(label)+(odds?'<small>(
 /* ---------- prediction tables: traditional table, flat (no sideways scroll), same on every screen ---------- */
 function dMatch(m,aff){var p=String(m.score||'').split(/[-:]/),h=p[0]&&p[0].trim(),a=p[1]&&p[1].trim(),hl=h&&a&&+h<+a,al=h&&a&&+a<+h;return '<td class="l dm"><div class="dmi"><span class="t">'+esc(m.t)+'</span><span class="tn"><b>'+esc(m.h)+'</b>'+scoreBox(h,hl)+'</span><span class="tn"><b>'+esc(m.a)+'</b>'+scoreBox(a,al)+'</span>'+(aff?'<span class="affm">'+aff+'</span>':'')+'</div></td>'}
 function lgBar(name,labels,flag,ex){return '<tr class="lgb"><td class="n">'+(flag?'<span class="fl">'+flag+'</span>':'')+esc(name)+'</td>'+(ex?'<td class="affh">Bet</td>':'')+labels.map(function(l){return '<td>'+esc(l)+'</td>'}).join("")+'</tr>'}
-/* ===== v3 prediction rows (design canvas): one card per match, same markup on every screen, CSS makes it a table-like row on desktop and a compact card on phones ===== */
-function pcCrest(name,color){var col=(typeof crestColor==="function"&&crestColor(name,color))||"#3a3a3d",ink=(typeof crestInk==="function"?crestInk(col):"#fff");return '<i class="pc-cr" style="background:'+col+';color:'+ink+'" aria-hidden="true">'+esc(typeof crestInitials==="function"?crestInitials(name):String(name).slice(0,2).toUpperCase())+'</i>'}
-function pcScore(m){var p=String(m.score||"").split(/[-:]/),h=p[0]&&p[0].trim(),a=p[1]&&p[1].trim();return h&&a?[h,a,+h<+a,+a<+h]:null}
-function pcTeam(name,color,sc,i,lose){return '<span class="pc-tm">'+pcCrest(name,color)+'<b>'+esc(name)+'</b>'+(sc?'<u class="pc-sc'+(lose?' l':'')+'">'+esc(sc[i])+'</u>':'')+'</span>'}
-function pcOdd(m,i,k){var v=m.o&&m.o[i]?m.o[i]:"-";return '<span class="pc-o'+(m.pk===k?' pk':'')+(m.pk===k&&m.st==="won"?' won':m.pk===k&&m.st==="lost"?' lost':'')+'">'+esc(v)+'</span>'}
-function pcTip(m){var c=m.st==="won"?" won":m.st==="lost"?" lost":m.st==="postponed"?" pp":"",o=tipOdd(m),t=esc(m.pk||m.tip||"-");return '<span class="pc-tip'+c+'">'+t+(o?'<small>'+esc(o)+'</small>':'')+'</span>'}
-function pcConf(m){var n=parseFloat(String(m.conf).replace("%","")),lv=isNaN(n)?"":n<45?" lo":n<=55?" mid":" hi";return m.conf?'<span class="pc-conf'+lv+'">'+esc(String(m.conf).replace("%",""))+'%</span>':'<span class="pc-na">-</span>'}
-function pcChip(t){return t?'<span class="pc-chip">'+esc(t)+'</span>':'<span class="pc-na">-</span>'}
-function pcList(list,sport,AF){
-  var bb=sport==="basketball",lastL=null,out="";
-  var head=bb?["Time","Match","1","2","Tip","Conf","Point total"]:["Time","Match","1","X","2","Tip","Conf","O/U 2.5","BTTS","CS"];
-  out+='<div class="pc-head">'+head.map(function(h){return '<span>'+h+'</span>'}).join("")+(AF?'<span>Bet</span>':'')+'</div>';
-  sortByLeague(list).forEach(function(m){
-    var k=lgName(m.lg);if(k!==lastL){lastL=k;out+='<div class="pc-lg"><span class="fl">'+lgFlag(m.lg)+'</span>'+esc(k)+'</div>'}
-    var sc=pcScore(m),aff=AF?affHtml("table",m.ax):"";
-    var odds=bb?pcOdd(m,0,"1")+pcOdd(m,1,"2"):pcOdd(m,0,"1")+pcOdd(m,1,"X")+pcOdd(m,2,"2");
-    var tot=m.ts?esc(m.ts)+(m.tl?" "+esc(m.tl):""):"";
-    var extras=bb?pcChip(tot):pcChip(m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):"")+pcChip(m.gg?("BTTS "+m.gg):"")+'<span class="pc-cs">'+esc(m.cs||"-")+'</span>';
-    out+='<div class="pc-row'+(bb?' bb':'')+'"><span class="pc-time"><b>'+esc(m.t)+'</b></span>'+
-      '<div class="pc-teams">'+pcTeam(m.h,m.hc,sc,0,sc&&sc[2])+pcTeam(m.a,m.ac,sc,1,sc&&sc[3])+'</div>'+
-      '<div class="pc-odds">'+odds+'</div>'+
-      '<div class="pc-meta"><span class="pc-ph">'+esc(m.t)+'</span>'+pcTip(m)+pcConf(m)+'<span class="pc-ex">'+extras+'</span>'+(aff?'<span class="pc-bet">'+aff+'</span>':'')+'</div></div>';
-  });
-  return out;
-}
 function footballTable(list){
-  if(!list.length)return '<div class="empty">No football ⚽ predictions for this day yet.</div>';
+  if(!list.length)return '<div class="empty">No football \u26bd predictions for this day yet.</div>';
+  var ph=PHONE.matches, lbl=ph?["1","X","2","Tip / Conf","O/U 2.5","BTTS","CS"]:["1","X","2","Tip","Conf","O/U 2.5","BTTS","CS"], lastL=null;
   var AF=list.some(function(m){return affFor("table",m.ax).length>0});
-  return '<div class="pc-list'+(AF?' haff':'')+'">'+pcList(list,"football",AF)+'</div>';
+  return '<div class="tscroll bwwrap"><table class="pt bw lgbars'+(AF?' haff':'')+(ph?' ph':'')+'"><tbody>'+
+    sortByLeague(list).map(function(m){
+      var bar="",k=lgName(m.lg); if(k!==lastL){lastL=k;bar=lgBar(k,lbl,lgFlag(m.lg),AF&&!ph)}
+      return bar+'<tr>'+dMatch(m,AF&&ph?affHtml("table",m.ax):"")+(AF&&!ph?'<td class="affc">'+affHtml("table",m.ax)+'</td>':'')+oddCell(m,0,"1")+oddCell(m,1,"X")+oddCell(m,2,"2")+'<td class="kv" data-l="Tip">'+pkBadge(m)+(ph?confSpan(m):'')+'</td>'+(ph?'':confCell(m))+
+        extraPick(m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):"","","Over/Under 2.5")+extraPick(m.gg,"","BTTS")+
+        '<td class="cs kv'+(m.cs?'':' na')+'" data-l="CS Tip">'+esc(m.cs||"-")+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
 }
+function bbOdd(m,i,k){var v=m.o&&m.o[i]?m.o[i]:"-";return '<td class="od"><span class="odd'+(m.pk===k?" pk":"")+'">'+esc(v)+'</span></td>'}
 function basketballTable(list){
-  if(!list.length)return '<div class="empty">No basketball 🏀 predictions for this day yet.</div>';
+  if(!list.length)return '<div class="empty">No basketball \ud83c\udfc0 predictions for this day yet.</div>';
+  var ph=PHONE.matches, lbl=ph?["1","2","Tip / Conf","Point Total"]:["1","2","Tip","Conf","Point Total"], lastL=null;
   var AF=list.some(function(m){return affFor("table",m.ax).length>0});
-  return '<div class="pc-list bbl'+(AF?' haff':'')+'">'+pcList(list,"basketball",AF)+'</div>';
+  return '<div class="tscroll bwwrap"><table class="pt bw bk lgbars'+(AF?' haff':'')+(ph?' ph':'')+'"><tbody>'+
+    sortByLeague(list).map(function(m){
+      var bar="",k=lgName(m.lg); if(k!==lastL){lastL=k;bar=lgBar(k,lbl,lgFlag(m.lg),AF&&!ph)}
+      var tot=m.ts?'<span class="xp"><b>'+esc(m.ts)+(m.tl?' '+esc(m.tl):'')+'</b></span>':'-';
+      return bar+'<tr>'+dMatch(m,AF&&ph?affHtml("table",m.ax):"")+(AF&&!ph?'<td class="affc">'+affHtml("table",m.ax)+'</td>':'')+bbOdd(m,0,"1")+bbOdd(m,1,"2")+'<td>'+pkBadge(m)+(ph?confSpan(m):'')+'</td>'+(ph?'':confCell(m))+'<td>'+tot+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
 }
 function compactTable(list,sport){
   if(!list.length)return '<div class="empty">Picks for this day are coming soon.</div>';
@@ -672,14 +660,8 @@ function makeVIP(vipbox,getSel){
     wrap.innerHTML=data.map(function(x){
       if(x.st==="won")won++; if(x.st==="lost")lost++;
       var mark=x.st==="locked"?'<span class="vmark lock" aria-label="Picks locked. Tap to see the matches"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7zm4 10.7V19h-2v-1.3a2 2 0 112 0z"/></svg></span>':x.st==="won"?'<span class="vmark won" aria-label="Won">&#10003;</span>':x.st==="lost"?'<span class="vmark lost" aria-label="Lost">&#10005;</span>':'<span class="vmark none" aria-label="No result yet">&ndash;</span>';
-      var dow=new Date(Y,M,x.d).toLocaleDateString("en-GB",{weekday:"long"}), mon=MON[M].slice(0,3);
-      var res=x.st==="won"?'<div class="vk-res win">WIN</div>':x.st==="lost"?'<div class="vk-res loss">LOSS</div>':x.st==="locked"?'<div class="vk-res lk">LOCKED</div>':'<div class="vk-res none">&ndash;</div>';
-      var od=parseFloat(x.odds), ret=x.st==="won"&&od?'<span class="g">+'+(od-1).toFixed(2)+'u</span>':x.st==="lost"?'<span class="r">-1.00u</span>':'<span>&ndash;</span>';
-      var circ=x.st==="won"?'<span class="vk-c win"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':x.st==="lost"?'<span class="vk-c loss"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>':x.st==="locked"?'<span class="vk-c lk"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7z"/></svg></span>':'';
-      return '<div class="vcol vtk'+(x.legs?" has":"")+(x.ymd===sel?" sel":"")+(x.ymd===today?" today":"")+'" data-ymd="'+x.ymd+'"'+(x.legs?' role="button" tabindex="0" title="See the picks for this day" aria-label="See the picks for '+x.d+' '+MON[M]+'"':'')+'>'+
-        '<div class="vk-top"><div><small>Date</small><b>'+x.d+' '+mon+'</b><span>'+dow+'</span></div><div class="vk-mid"><i></i>'+circ+'<i></i></div><div class="vk-r"><small>Result</small>'+res+'<span>'+(x.st==="won"||x.st==="lost"?"Settled":x.st==="locked"?"Gold picks":"Pending")+'</span></div></div>'+
-        '<div class="vk-cut"><em></em><em></em></div>'+
-        '<div class="vk-bot"><div><small>Total odds</small><b>'+(x.odds?esc(x.odds):'&ndash;')+'</b></div><div><small>Package</small><b>Gold</b></div><div><small>Return</small><b>'+ret+'</b></div></div></div>';
+      var dow=new Date(Y,M,x.d).toLocaleDateString("en-GB",{weekday:"short"});
+      return '<div class="vcol'+(x.legs?" has":"")+(x.ymd===sel?" sel":"")+(x.ymd===today?" today":"")+'" data-ymd="'+x.ymd+'"'+(x.legs?' role="button" tabindex="0" title="See the picks for this day" aria-label="See the picks for '+x.d+' '+MON[M]+'"':'')+'><span class="vdow">'+dow+'</span><b class="vday">'+x.d+'</b><span class="vodds">'+(x.odds?esc(x.odds):'&ndash;')+'</span><span class="voddsl">odds</span>'+mark+'</div>';
     }).join("");
     $("[data-vipmonth]",vipbox).textContent=MON[M]+" "+Y;
     $("[data-vipstat]",vipbox).innerHTML='';
@@ -706,18 +688,15 @@ $$("[data-home]").forEach(function(hero){
   function selYmd(){return customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day])}
   function setSport(sp){sport=sp;store("pb.sport",sp);if(etMode!=="both")etMode=sp;drawAll()}
 
-  function mcCard(o){ /* canvas match card: teams left, pick right, footer line */
-    return '<div class="mc'+(o.cls?" "+o.cls:"")+'"><div class="mc-top"><div class="mc-tm">'+pcCrest(o.h,o.hc)+'<b>'+esc(o.h)+'</b></div><div class="mc-tm">'+pcCrest(o.a,o.ac)+'<b>'+esc(o.a)+'</b></div></div><div class="mc-r">'+o.right+'</div>'+
-      '<div class="mc-ft"><span>'+o.foot+'</span>'+(o.chip?'<em class="'+(o.chipCls||"")+'">'+o.chip+'</em>':'')+'</div></div>';
-  }
   function etHalf(sp,keep){
     var v=getET(sp,selYmd());
     var head='<div class="ethalf"><h3>'+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</h3>';
     if(!v)return head+'<div class="empty">No matches available.</div></div>';
-    var st=v.st==="won"?"won":v.st==="lost"?"lost":"";
-    return head+mcCard({h:v.h,hc:v.hc,a:v.a,ac:v.ac,cls:"bk",right:'<div class="mc-pick'+(st?" "+st:"")+'">'+(etFT(v)||'<span class="mc-vs">VS</span>')+'</div>',foot:esc(v.t)+' &middot; '+esc(v.lg),chip:st==="won"?"WON":st==="lost"?"LOST":"BANKER",chipCls:st})+
+    return head+
+      '<div class="vb-lg"><span class="fl">'+flagByLabel(v.lg)+'</span>'+esc(v.lg)+'</div><div class="vb-main"><div class="vb-t">'+teamCrest(v.h,v.hl,v.sp,v.hc)+'<div class="vb-team">'+esc(v.h)+'</div></div><div class="vb-mid"><strong>'+esc(v.t)+'</strong><span class="vs">VS</span></div><div class="vb-t">'+teamCrest(v.a,v.al,v.sp,v.ac)+'<div class="vb-team">'+esc(v.a)+'</div></div></div>'+
+      '<div class="ftrow ftslot">'+etFT(v)+'</div>'+
       (affFor("banker",v.ax).length?'<div class="affslot">'+affHtml("banker",v.ax,"Bet this pick on")+'</div>':keep?'<div class="affslot"></div>':'')+
-      '<a class="etlock gold'+(st?" "+st:"")+'" href="expert-tips.html?s='+sp+'&d='+selYmd()+'" aria-label="Open the reasoning for this Banker Bet of the Day"><span class="lockico" aria-hidden="true">'+(v.st==="won"?"&#10003;":"&#128274;")+'</span><span class="locktxt">View Banker Bet</span></a>'+
+      '<a class="etlock'+(v.st==="won"?" won":v.st==="lost"?" lost":"")+'" href="expert-tips.html?s='+sp+'&d='+selYmd()+'" aria-label="Open the reasoning for this Banker Bet of the Day"><span class="lockico" aria-hidden="true">'+(v.st==="won"?"&#10003;":"&#128274;")+'</span><span class="locktxt">View Banker Bet</span></a>'+
       '<div class="vb-by"><span>BANKER BET OF THE DAY BY: <b>'+esc(v.by)+'</b></span><span>'+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</span></div>'+
       '</div>';
   }
@@ -738,8 +717,8 @@ $$("[data-home]").forEach(function(hero){
     $$("[data-bsport]",botd).forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.bsport===sport))});
     var rows=getBO(sport,selYmd()).slice(0,5);
     $("[data-botdlist]",botd).innerHTML=rows.length?rows.map(function(r){
-      var st=r.st==="won"?"won":r.st==="lost"?"lost":"";
-      return mcCard({h:r.h,hc:r.hc,a:r.a,ac:r.ac,right:'<div class="mc-pick'+(st?" "+st:"")+'"><small>'+(st==="won"?"WON":st==="lost"?"LOST":"TIP")+'</small>'+esc(r.pick)+'</div>',foot:(r.sc?'Full time &middot; '+esc(r.sc)+' &middot; ':esc(r.t)+' &middot; ')+esc(r.lg),chip:st==="won"?"WON":st==="lost"?"LOST":"",chipCls:st})+(affFor("bets",r.ax).length?'<div class="affslot">'+affHtml("bets",r.ax,"Bet on")+'</div>':'');
+      var pk=esc(r.pick), st=r.st==="won"?"won":r.st==="lost"?"lost":"";
+      return '<div class="bdrow'+(affFor("bets",r.ax).length?' hasaff':'')+'"><div class="bdt">'+esc(r.t)+'</div><div class="bdc"><div class="bdlg"><span class="fl">'+flagByLabel(r.lg)+'</span>'+esc(r.lg)+'</div><div class="bdm"><b>'+esc(r.h)+'</b><i>'+(r.sc?esc(r.sc):'VS')+'</i><b>'+esc(r.a)+'</b></div></div>'+affHtml("bets",r.ax,"Bet on")+'<div class="bdpk"><small>'+(st==="won"?"WON":st==="lost"?"LOST":"TIP")+'</small><span class="bdpick '+st+'">'+pk+'</span></div></div>';
     }).join(""):'<div class="empty">No matches available.</div>';
   }
   $$("[data-bsport]",botd).forEach(function(b){b.addEventListener("click",function(){setSport(b.dataset.bsport)})});
@@ -1416,5 +1395,5 @@ document.addEventListener("click",function(e){
 (function(){
   var t0=Date.now(),r=document.documentElement;
   function done(){var w=Math.max(0,450-(Date.now()-t0));setTimeout(function(){r.classList.add("pl-done")},w)}
-  if(window.__plHold)document.addEventListener("pb:homeready",done);else if(document.readyState==="complete")done();else window.addEventListener("load",done);
+  if(document.readyState==="complete")done();else window.addEventListener("load",done);
 })();
