@@ -211,6 +211,7 @@ function dayGate(ymd,redraw){
 function main(){
 "use strict";
 var D = window.PB, S = D.site;
+window.PBX={D:D,wat:wat,esc:esc,lgName:lgName,sortByLeague:sortByLeague,tipOdd:tipOdd,affHtml:affHtml,affFor:affFor,getVIP:getVIP,getET:getET,getBO:getBO,showVipDay:showVipDay,pbDateW:pbDateW,store:store,urlSport:urlSport};try{document.dispatchEvent(new Event("pb:ready"))}catch(e){}
 var $ = function(s,r){return (r||document).querySelector(s)};
 var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -1415,5 +1416,5 @@ document.addEventListener("click",function(e){
 (function(){
   var t0=Date.now(),r=document.documentElement;
   function done(){var w=Math.max(0,450-(Date.now()-t0));setTimeout(function(){r.classList.add("pl-done")},w)}
-  if(document.readyState==="complete")done();else window.addEventListener("load",done);
+  if(window.__plHold)document.addEventListener("pb:homeready",done);else if(document.readyState==="complete")done();else window.addEventListener("load",done);
 })();
