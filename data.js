@@ -332,14 +332,14 @@ window.PB = {
      bank:        Nigerian bank account details shown for Bank Transfer (leave empty to use the Flutterwave link). */
   pay: {
     /* WHICH METHODS ARE LIVE. true = customers can pick it. false = shown greyed as "Temporarily unavailable". */
-    live: { card:true, stripe:false, bank:true, usdt:true },   /* stripe: set to true the day the Stripe account is active, then paste the Stripe payment links into stripe below */
+    live: { card:true, stripe:true, bank:true, usdt:true },   /* stripe: set to true the day the Stripe account is active, then paste the Stripe payment links into stripe below */
     bankNgOnly: true,
     /* Card (Visa, Mastercard, Verve) opens your Paystack payment page. One page per duration.
        ng   = pages priced in naira for Nigerian customers (N10,000 for 2 weeks, N20,000 for 30 days)
        intl = pages priced in naira for everyone else, equal to the dollar price ($10 and $20)
        Leave a link empty and the order is sent to WhatsApp instead. */
     paystack:    { gold:{ ng:{14:"https://paystack.shop/pay/frou50sg2l",30:"https://paystack.shop/pay/99ci8dzzs7"}, intl:{14:"https://paystack.shop/pay/9fn575g1c1",30:"https://paystack.shop/pay/3jkywl1rf7"} } },
-    stripe:      { gold:{ 14:"", 30:"" } },
+    stripe:      { gold:{ 14:"https://buy.stripe.com/8x24gyamK6F47BLazB4Rq03", 30:"https://buy.stripe.com/6oU9AS9iG3sSg8h8rt4Rq05" } },
     usdt:        { address:"TXoTZTaddtj7JJNNiMict6nQsbWUquJ6nW", network:"TRC20" },
     bank:        { name:"OCHE PETER EJIGA", number:"8141285371", bank:"Moniepoint" }
   },
