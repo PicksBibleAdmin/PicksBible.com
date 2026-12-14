@@ -32,21 +32,30 @@
     "#pbLead .lm{margin:12px 0 0;font-size:15px;min-height:18px;text-align:right}#pbLead .lm.e{color:#d93025}#pbLead .lm.o{color:#188038}" +
     "@media(max-width:480px),(max-height:700px){#pbLead{padding:10px}#pbLead .lb{padding:40px 16px 16px;border-radius:18px}#pbLead .logo{height:32px;margin-bottom:6px}#pbLead h2{font-size:22px;margin-bottom:14px}#pbLead .g{gap:10px;margin-bottom:10px}#pbLead label{font-size:15px;margin-bottom:5px}#pbLead input{padding:11px 14px;font-size:16px}#pbLead .fw{margin-bottom:10px}#pbLead hr{margin:12px 0 10px}#pbLead .tx{font-size:15px}#pbLead .ft{margin-top:12px}#pbLead button.lg{width:100%;padding:14px 16px;font-size:16px}#pbLead .lm{margin-top:8px;font-size:14px}}" +
     "@media(max-height:480px){#pbLead .logo,#pbLead .tx,#pbLead hr{display:none}#pbLead .lb{padding-top:34px}}";
+  css.textContent += "#pbLead .sb{margin:-14px 0 20px;text-align:center;color:#444;font-size:17px;line-height:1.4}#pbLead .wa{display:block;margin:0 0 14px;padding:6px 0;border:0;background:none;color:#4338ca;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}#pbLead .wa em{font-style:normal;font-weight:400;color:#777}#pbLead .ft{justify-content:stretch}#pbLead button.lg{width:100%}" +
+    "@media(max-width:480px),(max-height:700px){#pbLead .sb{margin:-8px 0 10px;font-size:14px}#pbLead .wa{margin-bottom:8px;font-size:14px}}@media(max-height:480px){#pbLead .sb{display:none}}";
   document.head.appendChild(css);
 
   var el = document.createElement("div");
   el.id = "pbLead"; el.hidden = true;
-  el.innerHTML = '<div class="lb" role="dialog" aria-modal="true" aria-label="Hello! Nice to meet you"><div class="bar"></div><button class="lx" type="button" aria-label="Close">&times;</button>' +
+  /* the offer changes so it does not go stale: by page topic, and it rotates on each new showing */
+  var VAR = [
+    ["Never miss a winning tip", "Be the first to know when winning tips are published.", "Get free tips"],
+    [/basket|nba/i.test(P) ? "Get tonight's NBA picks before tip-off" : "Get tomorrow's football tips before kick-off", "Free picks straight to your inbox, before the games start.", "Send me the tips"],
+    ["Join the PicksBible list", "Free tips, results and VIP offers. Unsubscribe any time.", "Join free"]
+  ];
+  var lv = +get("pb.lv") || 0, V = VAR[lv % VAR.length];
+  el.innerHTML = '<div class="lb" role="dialog" aria-modal="true" aria-label="' + V[0] + '"><div class="bar"></div><button class="lx" type="button" aria-label="Close">&times;</button>' +
     '<img class="logo" src="img/pb-logo.png" alt="PicksBible" width="61" height="44">' +
-    '<h2>Hello! Nice to meet you</h2>' +
-    '<form novalidate><div class="g"><div><label for="pbF">First name <i>*</i></label><input id="pbF" name="f" autocomplete="given-name" maxlength="50"></div>' +
-    '<div><label for="pbL">Last name <i>*</i></label><input id="pbL" name="l" autocomplete="family-name" maxlength="50"></div></div>' +
-    '<div class="fw"><label for="pbE">Email <i>*</i></label><input id="pbE" name="e" type="email" autocomplete="email"></div>' +
-    '<div class="fw"><label for="pbW">WhatsApp number <em>(optional)</em></label><div class="pw"><select id="pbC" name="c" aria-label="Country code"></select><input id="pbW" name="w" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="801 234 5678" maxlength="16"></div></div>' +
-    '<hr><p class="tx">Be the first to know when winning tips are published.</p>' +
-    '<div class="ft"><button class="lg" type="submit">Create your PicksBible account</button></div><div class="lm" role="status"></div></form></div>';
+    '<h2>' + V[0] + '</h2><p class="sb">' + V[1] + '</p>' +
+    '<form novalidate><div class="fw"><label for="pbF">First name <i>*</i></label><input id="pbF" name="f" autocomplete="given-name" maxlength="50"></div>' +
+    '<div class="fw"><label for="pbE">Email <i>*</i></label><input id="pbE" name="e" type="email" autocomplete="email" inputmode="email"></div>' +
+    '<button type="button" class="wa">+ Add WhatsApp for instant alerts <em>(optional)</em></button>' +
+    '<div class="fw" id="pbWW" hidden><label for="pbW">WhatsApp number</label><div class="pw"><select id="pbC" name="c" aria-label="Country code"></select><input id="pbW" name="w" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="801 234 5678" maxlength="16"></div></div>' +
+    '<div class="ft"><button class="lg" type="submit">' + V[2] + '</button></div><div class="lm" role="status"></div></form></div>';
   document.body.appendChild(el);
   var msg = el.querySelector(".lm"), form = el.querySelector("form");
+  el.querySelector(".wa").onclick = function () { this.hidden = true; el.querySelector("#pbWW").hidden = false; var w = el.querySelector("#pbW"); if (!coarse && w) w.focus(); };
   /* country code picker: [name, ISO, dialling code]. Default comes from the visitor's language/time zone, else Nigeria. */
   var CC = [["Nigeria","NG","234"],["Ghana","GH","233"],["Kenya","KE","254"],["South Africa","ZA","27"],["Uganda","UG","256"],["Tanzania","TZ","255"],["Cameroon","CM","237"],["Ivory Coast","CI","225"],["Senegal","SN","221"],["Ethiopia","ET","251"],["Zambia","ZM","260"],["Zimbabwe","ZW","263"],["Rwanda","RW","250"],["Egypt","EG","20"],["Morocco","MA","212"],["Algeria","DZ","213"],["Tunisia","TN","216"],["Sierra Leone","SL","232"],["Liberia","LR","231"],["Gambia","GM","220"],["Benin","BJ","229"],["Togo","TG","228"],["Botswana","BW","267"],["Namibia","NA","264"],["Malawi","MW","265"],["Mozambique","MZ","258"],["Angola","AO","244"],["DR Congo","CD","243"],["United Kingdom","GB","44"],["Ireland","IE","353"],["United States","US","1"],["Canada","CA","1"],["Australia","AU","61"],["New Zealand","NZ","64"],["Germany","DE","49"],["France","FR","33"],["Spain","ES","34"],["Italy","IT","39"],["Portugal","PT","351"],["Netherlands","NL","31"],["Belgium","BE","32"],["Switzerland","CH","41"],["Sweden","SE","46"],["Norway","NO","47"],["Denmark","DK","45"],["Finland","FI","358"],["Poland","PL","48"],["Turkey","TR","90"],["Greece","GR","30"],["Russia","RU","7"],["Ukraine","UA","380"],["India","IN","91"],["Pakistan","PK","92"],["Bangladesh","BD","880"],["Sri Lanka","LK","94"],["Indonesia","ID","62"],["Malaysia","MY","60"],["Singapore","SG","65"],["Philippines","PH","63"],["Thailand","TH","66"],["Vietnam","VN","84"],["China","CN","86"],["Japan","JP","81"],["South Korea","KR","82"],["United Arab Emirates","AE","971"],["Saudi Arabia","SA","966"],["Qatar","QA","974"],["Kuwait","KW","965"],["Israel","IL","972"],["Brazil","BR","55"],["Mexico","MX","52"],["Argentina","AR","54"],["Colombia","CO","57"],["Chile","CL","56"],["Jamaica","JM","1876"],["Trinidad and Tobago","TT","1868"]], sel = el.querySelector("#pbC"), guess = "NG";
   try { var rg = ((navigator.language || "").split("-")[1] || "").toUpperCase(); if (rg && CC.some(function (x) { return x[1] === rg; })) guess = rg; } catch (_) {}
@@ -56,10 +65,10 @@
 
   function open(why) {
     if (get(KEY)) return;
-    el.hidden = false; el.dataset.why = why;
+    el.hidden = false; el.dataset.why = why; set("pb.lv", String(lv + 1)); try { sessionStorage.setItem("pb.leadShown", "1"); } catch (_) {}
     if (!coarse) setTimeout(function () { var i = el.querySelector("#pbF"); i && i.focus && i.focus({ preventScroll: true }); }, 50); /* on phones the keyboard would hide the form */
   }
-  function close() { el.hidden = true; if (!get(KEY)) set(DIS, String(Date.now())); }
+  function close() { el.hidden = true; if (!get(KEY)) { set(DIS, String(Date.now())); set("pb.dn", String((+get("pb.dn") || 0) + 1)); } }
   el.querySelector(".lx").onclick = close;
   el.addEventListener("click", function (e) { if (e.target === el) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden) close(); });
@@ -67,9 +76,9 @@
   form.onsubmit = function (e) {
     e.preventDefault();
     var q = function (i) { return el.querySelector("#" + i).value.trim(); };
-    var fn = q("pbF"), ln = q("pbL"), em = q("pbE").toLowerCase(), wa = q("pbW");
+    var fn = q("pbF"), ln = "", em = q("pbE").toLowerCase(), wa = q("pbW");
     var bad = function (t) { msg.className = "lm e"; msg.textContent = t; };
-    if (!fn || !ln) return bad("Please enter your first and last name.");
+    if (!fn) return bad("Please enter your first name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return bad("Enter a valid email address.");
     if (wa) {
       var plus = wa.charAt(0) === "+", dg = wa.replace(/\D/g, "");
@@ -88,8 +97,8 @@
         throw new Error("status " + r.status);
       })
       .then(function () {
-        set(KEY, "1"); msg.className = "lm o"; msg.textContent = "Great! One last step: create your password to finish your free account.";
-        try { sessionStorage.setItem("pb.prefill", JSON.stringify({ n: fn + " " + ln, e: em, w: wa })); } catch (_) {}
+        set(KEY, "1"); msg.className = "lm o"; msg.textContent = "You are in! Last step: choose a password for your free account.";
+        try { sessionStorage.setItem("pb.prefill", JSON.stringify({ n: fn, e: em, w: wa })); } catch (_) {}
         try { if (window.gtag) gtag("event", "generate_lead", { method: el.dataset.why || "popup" }); } catch (_) {}
         setTimeout(function () { location.href = "account.html#signup"; }, 1200);
       })
@@ -103,19 +112,20 @@
   var visits = +get("pb.visits") || 0;
   try { if (!sessionStorage.getItem("pb.vs")) { visits++; set("pb.visits", String(visits)); sessionStorage.setItem("pb.vs", "1"); } } catch (_) {}
   var repeat = visits > 1;
-  var dis = +get(DIS) || 0, quiet = dis && Date.now() - dis < 7 * 864e5;
+  var dis = +get(DIS) || 0, quiet = dis && Date.now() - dis < ((+get("pb.dn") || 0) > 1 ? 14 : 7) * 864e5;
+  try { if (sessionStorage.getItem("pb.leadShown")) quiet = true; } catch (_) {}
   var active = 0, lastTick = Date.now();
   function first() { if (!shown && el.hidden && !quiet && !get(KEY)) { shown = true; open("popup"); } }
   var ticker = setInterval(function () {
     var n = Date.now(), dt = n - lastTick; lastTick = n;
     if (document.visibilityState === "visible" && dt < 2000) active += dt;
-    if (active > 10000) { clearInterval(ticker); first(); }
+    if (active > 15000) { clearInterval(ticker); first(); }
   }, 500);
   /* leaving. Desktop: the mouse leaves through the top of the window. Phones: a quick scroll back up towards the address bar */
   function leave() {
     if (leaving || Date.now() - lastTouch < 1500) return; /* a tap on a link or menu is not a visitor leaving */
     if (exitShown || !el.hidden || quiet || get(KEY)) return;
-    if (!(active > 10000 || repeat)) return;
+    if (!(active > 15000 || repeat)) return;
     var d = +get(DIS) || 0; if (d && Date.now() - d < 864e5) return;
     exitShown = true; open("exit");
   }

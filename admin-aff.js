@@ -206,6 +206,7 @@ ${mode === "cus" ? `<div class="pk">${partners.filter(live).map(p => `<label><in
       box.innerHTML = `<h2 style="margin:0 0 10px">${editId ? "Edit partner" : "Add partner"}</h2>
 <div class="grid"><div><label>Partner name</label><input id="fName" maxlength="40" placeholder="e.g. Stake"></div>
 <div style="grid-column:span 2"><label>Tracking link (the one link the partner gave you, must start with https://)</label><input id="fUrl" placeholder="https://..."></div></div>
+<div class="grid"><div><label>Ad big text (optional, e.g. 100%)</label><input id="fBig" maxlength="14" placeholder="only if the partner confirmed the offer"></div><div style="grid-column:span 2"><label>Ad line (optional, e.g. welcome bonus on your first deposit)</label><input id="fAdT" maxlength="70" placeholder="leave empty for: Check today's welcome offer"></div></div>
 <div class="grid" style="margin-top:10px"><div><label>Logo (square app icon is best)</label><input type="file" id="fLogo" accept="image/png,image/svg+xml,image/jpeg,image/webp"></div>
 <div><label>Button background colour</label><div class="row"><input type="color" id="fBg" style="width:60px;padding:2px"><button class="btn ghost sm" id="fBgW" type="button">White</button><button class="btn ghost sm" id="fBgD" type="button">Dark</button></div></div></div>
 <div style="margin-top:10px"><label>Countries where this partner works</label><div class="row"><label style="display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;color:var(--text)"><input type="checkbox" id="fAll" style="width:auto"> All countries</label><input id="fCc" list="affCl" placeholder="Type a country, press Enter" style="max-width:260px"><datalist id="affCl">${COUNTRIES.map(c => `<option value="${esc(c[1])}">`).join("")}</datalist></div><div id="fChips" style="margin-top:6px"></div></div>
@@ -214,6 +215,8 @@ ${mode === "cus" ? `<div class="pk">${partners.filter(live).map(p => `<label><in
 <div class="row end"><button class="btn ghost" id="fCancel">Cancel</button><button class="btn" id="fSave">${editId ? "Save changes" : "Add partner"}</button></div><div id="fErr" class="note" style="color:#fca5a5"></div>`;
       $("#fName").oninput = e => { f.name = e.target.value; refreshPv(); };
       $("#fUrl").oninput = e => { f.url = e.target.value.trim(); };
+      $("#fBig").oninput = e => { f.adBig = e.target.value.trim(); };
+      $("#fAdT").oninput = e => { f.adText = e.target.value.trim(); };
       $("#fBg").oninput = e => { f.bg = e.target.value; refreshPv(); };
       $("#fBgW").onclick = () => { f.bg = "#ffffff"; $("#fBg").value = f.bg; refreshPv(); };
       $("#fBgD").onclick = () => { f.bg = "#1f2937"; $("#fBg").value = f.bg; refreshPv(); };
@@ -228,7 +231,7 @@ ${mode === "cus" ? `<div class="pk">${partners.filter(live).map(p => `<label><in
       };
       $("#fCancel").onclick = () => { form = null; box.hidden = true; box.dataset.built = ""; };
       $("#fSave").onclick = saveForm;
-      $("#fName").value = f.name; $("#fUrl").value = f.url; $("#fBg").value = f.bg || "#ffffff";
+      $("#fName").value = f.name; $("#fUrl").value = f.url; $("#fBig").value = f.adBig || ""; $("#fAdT").value = f.adText || ""; $("#fBg").value = f.bg || "#ffffff";
     }
     refreshCc(); refreshPv();
   }
@@ -245,7 +248,7 @@ ${mode === "cus" ? `<div class="pk">${partners.filter(live).map(p => `<label><in
     if (!hasLogo(f)) return err("Upload a logo first. A partner without a logo is never shown.");
     const bl = logoChecks(f).find(c => c[0] === "bad"); if (bl) return err(bl[1]);
     const old = partners.find(p => p.id === f.id);
-    const next = Object.assign({}, old || {}, { id: f.id, name: f.name.trim(), url: f.url, logo: f.logo, bg: f.bg || "#ffffff", cc: f.cc.slice(), on: old ? old.on : true, pl: old ? old.pl : {} });
+    const next = Object.assign({}, old || {}, { id: f.id, name: f.name.trim(), url: f.url, logo: f.logo, bg: f.bg || "#ffffff", cc: f.cc.slice(), adBig: f.adBig || "", adText: f.adText || "", on: old ? old.on : true, pl: old ? old.pl : {} });
     const trial = old ? partners.map(p => p.id === f.id ? next : p) : partners.concat(next);
     for (const pl of PLS) if (next.pl[pl] && usage(pl, trial) > CAP[pl]) return err("Those countries would put too many partners in " + PLNAME[pl] + " (limit " + CAP[pl] + "). Untick that place for this partner or another one first.");
     delete next.meta; partners = trial; form = null; $("#affForm").hidden = true; $("#affForm").dataset.built = ""; touch();

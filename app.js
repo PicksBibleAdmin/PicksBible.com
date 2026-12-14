@@ -86,7 +86,7 @@ function applyLive(P,live){
    Each place has a fixed number of slots [desktop, phone], so buttons never overflow. Partners are matched to the visitor's country,
    ordered by priority, and only partners with a logo and an https link are ever shown. */
 var AFF_URL="https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/aff?key=AIzaSyBBnSFHx_z1YWwOXz6sdKOSzelTIuvusa8";
-var AFF={list:[],cc:""}, AFFCAP={bets:[3,2],table:[2,2],props:[3,2],banker:[4,3]};
+var AFF={list:[],cc:""}; window.PB_AFF=AFF; var AFFCAP={bets:[3,2],table:[2,2],props:[3,2],banker:[4,3]};
 function affBlob(d){try{var m=/^data:([^;]+);base64,(.*)$/.exec(d);if(!m)return"";var b=atob(m[2]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:m[1]}))}catch(e){return""}}
 function loadAff(done){
   var fin=false,n=2;
@@ -1360,3 +1360,16 @@ document.addEventListener("click",function(e){
   function done(){var w=Math.max(0,450-(Date.now()-t0));setTimeout(function(){r.classList.add("pl-done")},w)}
   if(document.readyState==="complete")done();else window.addEventListener("load",done);
 })();
+
+/* ---------- 2026-12-14: touch tablets open the menus on first tap; expert-tip tabs scroll the current one into view ---------- */
+(function(){
+  var coarse=false;try{coarse=window.matchMedia("(hover:none)").matches}catch(e){}
+  var dds=[].slice.call(document.querySelectorAll(".desk-nav .dd"));
+  if(coarse)dds.forEach(function(d){
+    var t=d.querySelector(".ddt");if(!t)return;
+    t.addEventListener("click",function(e){if(!d.classList.contains("open")){e.preventDefault();dds.forEach(function(o){o.classList.remove("open")});d.classList.add("open")}});
+  });
+  document.addEventListener("click",function(e){dds.forEach(function(d){if(!d.contains(e.target))d.classList.remove("open")})});
+  [].forEach.call(document.querySelectorAll(".xtabs"),function(x){var a=x.querySelector("[aria-current]");if(a&&x.scrollWidth>x.clientWidth)x.scrollLeft=Math.max(0,a.offsetLeft-16)});
+})();
+(function(){var x=[].slice.call(document.querySelectorAll("[data-xsp]"));if(!x.length)return;function s(sp){x.forEach(function(e){e.hidden=e.getAttribute("data-xsp")!==sp})}s((window.__pbSport==="basketball")?"basketball":"football");document.addEventListener("pb:sport",function(e){s(e.detail==="basketball"?"basketball":"football")})})();
