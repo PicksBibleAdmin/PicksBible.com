@@ -1373,36 +1373,3 @@ document.addEventListener("click",function(e){
   [].forEach.call(document.querySelectorAll(".xtabs"),function(x){var a=x.querySelector("[aria-current]");if(a&&x.scrollWidth>x.clientWidth)x.scrollLeft=Math.max(0,a.offsetLeft-16)});
 })();
 (function(){var x=[].slice.call(document.querySelectorAll("[data-xsp]"));if(!x.length)return;function s(sp){x.forEach(function(e){e.hidden=e.getAttribute("data-xsp")!==sp})}s((window.__pbSport==="basketball")?"basketball":"football");document.addEventListener("pb:sport",function(e){s(e.detail==="basketball"?"basketball":"football")})})();
-
-/* ---- TEMPORARY maintenance notice (centre-screen popup, page behind is blurred).
-   To switch it OFF: set MAINT_ON to false (or delete this block). Add ?nomaint=1 to any URL to preview the site without it. ---- */
-(function(){
-  var MAINT_ON = true;
-  if(!MAINT_ON) return;
-  try{ if(/[?&]nomaint=1/.test(location.search)) sessionStorage.setItem("pb.nomaint","1"); if(sessionStorage.getItem("pb.nomaint")==="1") return; }catch(e){}
-  function show(){
-    if(document.getElementById("pb-maint")) return;
-    var st=document.createElement("style");
-    st.textContent=
-      "#pb-maint{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(2,6,23,.80);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}"+
-      "@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){#pb-maint{background:rgba(2,6,23,.96)}}"+
-      "#pb-maint .pbm-card{position:relative;width:min(440px,100%);box-sizing:border-box;text-align:center;background:linear-gradient(180deg,#3a2606 0%,#1f1606 100%);color:#fff7e6;border:2px solid #f59e0b;border-radius:16px;padding:28px 24px 26px;box-shadow:0 0 0 6px rgba(245,158,11,.14),0 24px 70px rgba(0,0,0,.6)}"+
-      "#pb-maint .pbm-logo{width:64px;height:auto;border-radius:12px;display:block;margin:0 auto 14px}"+
-      "#pb-maint .pbm-ico{width:38px;height:38px;margin:0 auto 10px;display:block;width:46px;height:46px;color:#fbbf24;animation:pbmpulse 2s ease-in-out infinite}"+
-      "#pb-maint h2{margin:0 0 8px;font-size:22px;line-height:1.25;font-weight:700;color:#fbbf24}"+
-      "#pb-maint p{margin:0;font-size:15px;line-height:1.5;color:#fde7b8}"+
-      "#pb-maint .pbm-bar{height:6px;border-radius:3px;background:rgba(245,158,11,.22);margin:20px auto 0;overflow:hidden;width:78%}"+
-      "#pb-maint .pbm-bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#f59e0b,#fcd34d);animation:pbmbar 1.6s ease-in-out infinite}"+
-      "@keyframes pbmbar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}"+
-      "@keyframes pbmpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}"+
-      "@media (prefers-reduced-motion:reduce){#pb-maint .pbm-ico,#pb-maint .pbm-bar i{animation:none}}"+
-      "html.pb-maint-on,html.pb-maint-on body{overflow:hidden!important}";
-    document.head.appendChild(st);
-    var d=document.createElement("div"); d.id="pb-maint"; d.setAttribute("role","alertdialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","pbm-t");
-    d.innerHTML='<div class="pbm-card"><img class="pbm-logo" src="/img/pb-logo.png" alt="PicksBible" width="64" height="64">'+
-      '<svg class="pbm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'+
-      '<h2 id="pbm-t">Technical updates in progress</h2><p>We are making improvements to PicksBible. Please check back shortly.</p><div class="pbm-bar"><i></i></div></div>';
-    document.body.appendChild(d); document.documentElement.classList.add("pb-maint-on");
-  }
-  if(document.body) show(); else document.addEventListener("DOMContentLoaded",show);
-})();
