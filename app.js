@@ -788,6 +788,7 @@ function affPills(txt){
 $$("[data-analysis]").forEach(function(el){
   if(!new URLSearchParams(location.search).get("s"))return;
   $$("[data-tipslist],[data-hub]").forEach(function(x){x.hidden=true});
+  $$(".xtabs").forEach(function(x){x.parentNode.removeChild(x)});
   var q=new URLSearchParams(location.search), sp=q.get("s")==="basketball"?"basketball":"football", ymd=q.get("d")||wat(0);
   var v=getET(sp,ymd);
   if(!v){el.innerHTML='<div class="panel"><h2>Reasoning not available</h2><p>There is no published Banker Bet of the Day for this date yet.</p><a class="btn" href="/">Back to home</a></div>';return}

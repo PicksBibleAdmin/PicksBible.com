@@ -561,7 +561,7 @@ async function onSignedIn(user){
 /* ============ TABS ============ */
 function showTab(name){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===name));
-  ["fixtures","fbtable","bbtable","bbprops","home","results","vip","aff","hub","gifts","live","blog","xtips","picks","published","data"].forEach(t=>{ const el=$("#tab-"+t); if(el) el.hidden = t!==name; });
+  ["fixtures","fbtable","bbtable","bbprops","home","results","vip","aff","hub","gifts","live","slips","blog","xtips","picks","published","data"].forEach(t=>{ const el=$("#tab-"+t); if(el) el.hidden = t!==name; });
   { const vb=document.querySelector(".viewbar"); if(vb) vb.style.display = ["fixtures","fbtable","bbtable","bbprops"].includes(name) ? "" : "none"; }   /* the Showing / search bar does not apply to the Results tab */
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{ if(b.dataset.tab==="picks") resetPick(); showTab(b.dataset.tab); });
@@ -1229,6 +1229,7 @@ b.onclick=function(){var l=r.getAttribute("data-theme")!=="light";if(l)r.setAttr
 <script src="admin-live.js"></script>
 <script src="admin-props-import.js"></script>
 <script src="admin-expert.js"></script>
+<script src="admin-slips.js"></script>
 <script src="admin-blog-tools.js"></script>
 <script src="admin-blog.js"></script>
 <script src="admin-settle.js">
