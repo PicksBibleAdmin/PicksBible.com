@@ -75,6 +75,7 @@
 #vipPop[hidden]{display:none}
 #vipPop .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}
 #vipPop h2{margin:0 0 14px;font-size:18px}
+#vpkLegs .lgt{display:flex;gap:6px;flex-wrap:wrap}#vpkLegs .lgt button{flex:1;min-width:90px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:700 14px var(--body);cursor:pointer}#vpkLegs .lgt button.on{background:var(--panel-2);border-color:var(--cyan)}#vpkLegs .lgt button.won.on{background:var(--won);border-color:var(--won);color:#04220f}#vpkLegs .lgt button.lost.on{background:var(--lost);border-color:var(--lost);color:#fff}
 #vipPop .res{border-left:4px solid var(--won);background:var(--panel-2);padding:12px;border-radius:8px;margin:12px 0}
 #vipPop .res.bad{border-color:var(--lost)}
 </style>
@@ -176,7 +177,7 @@
           <div><label>Market</label><select class="lgk"><option value="">Select market</option>${mk}</select></div>
           <div><label>Selection</label><input class="lgs" list="vpkdl${i}" placeholder="${l.market ? "e.g. " + esc(MARKETS[l.market][0]) : "Select market first"}" value="${esc(l.sel)}"><datalist id="vpkdl${i}">${dl}</datalist></div>
         </div>
-        ${(() => { const cur = findEntry(state.pk, state.ymd); const sv = cur && !cur.draft && (cur.legs || []).find(x => x.fid === l.fid && x.market === l.market && x.sel === l.sel.trim()); return sv ? `<div style="margin-top:8px"><label>Result of this pick</label><select class="lgr"><option value="">Automatic${sv.res ? " (now " + sv.res + ")" : ""}</option><option value="won" ${sv.resMan === "won" ? "selected" : ""}>Won</option><option value="lost" ${sv.resMan === "lost" ? "selected" : ""}>Lost</option><option value="dnp" ${sv.resMan === "dnp" ? "selected" : ""}>Did not play (void)</option><option value="injured" ${sv.resMan === "injured" ? "selected" : ""}>Injured (void)</option></select></div><div style="margin-top:8px"><label>${sv.market === "Player Prop" ? "Player's final number (small box on the site)" : "Final score (small box on the site)"}</label><input class="lgf" value="${esc(sv.ftMan || "")}" placeholder="${sv.ft ? "Automatic: " + esc(sv.ft) : sv.market === "Player Prop" ? "Type the player's final number, e.g. 9" : "Automatic from the match score"}" maxlength="24"></div>` : ""; })()}
+        ${(() => { const cur = findEntry(state.pk, state.ymd); const sv = cur && !cur.draft && (cur.legs || []).find(x => x.fid === l.fid && x.market === l.market && x.sel === l.sel.trim()); return sv ? `<div style="margin-top:8px"><label>Tick this pick</label><div class="lgt" role="group" aria-label="Result of this pick"><button type="button" data-r="" class="${!sv.res || sv.res==='push' ? 'on' : ''}">&#128274; Pending</button><button type="button" data-r="won" class="won ${sv.res==='won' ? 'on' : ''}">&#10003; Won</button><button type="button" data-r="lost" class="lost ${sv.res==='lost' ? 'on' : ''}">&#10005; Lost</button></div><div class="muted" style="font-size:12px;margin-top:4px">Pending picks stay locked on the site. Picks you tick are shown with their result.</div></div><div style="margin-top:8px"><label>Result of this pick (more options)</label><select class="lgr"><option value="">Automatic${sv.res ? " (now " + sv.res + ")" : ""}</option><option value="won" ${sv.resMan === "won" ? "selected" : ""}>Won</option><option value="lost" ${sv.resMan === "lost" ? "selected" : ""}>Lost</option><option value="dnp" ${sv.resMan === "dnp" ? "selected" : ""}>Did not play (void)</option><option value="injured" ${sv.resMan === "injured" ? "selected" : ""}>Injured (void)</option></select></div><div style="margin-top:8px"><label>${sv.market === "Player Prop" ? "Player's final number (small box on the site)" : "Final score (small box on the site)"}</label><input class="lgf" value="${esc(sv.ftMan || "")}" placeholder="${sv.ft ? "Automatic: " + esc(sv.ft) : sv.market === "Player Prop" ? "Type the player's final number, e.g. 9" : "Automatic from the match score"}" maxlength="24"></div>` : ""; })()}
         <div class="legfoot"><span class="muted">${f ? esc(f.competition || "") + " · " + esc(String(f.kickoff).slice(0, 16).replace("T", " ")) : ""}</span>${state.legs.length > 1 ? '<button type="button" class="btn danger lgx" style="padding:5px 10px">Remove</button>' : ""}</div>
       </div>`;
     }).join("");
@@ -365,6 +366,12 @@
       }
     });
     legs.addEventListener("click", e => {
+      const tk = e.target.closest(".lgt button");
+      if (tk) {
+        const leg = tk.closest(".leg"), i = +leg.dataset.i, cur = findEntry(state.pk, state.ymd), l = state.legs[i], sv = cur && (cur.legs || []).find(x => x.fid === l.fid && x.market === l.market && x.sel === l.sel.trim());
+        if (sv) { const v = tk.dataset.r; if (v) sv.resMan = v; else { delete sv.resMan; sv.res = ""; } commit(); paint(); toast(v ? "Pick marked " + v : "Pick back to pending (locked on the site)"); }
+        return;
+      }
       if (e.target.id === "vpkAll") { e.preventDefault(); state.allDates = true; const leg = e.target.closest(".leg"); openList(e.target.closest(".cbl"), +leg.dataset.i, leg.querySelector(".lgm").value); return; }
       const opt = e.target.closest(".cbl [data-id]");
       if (opt) { const i = +opt.closest(".leg").dataset.i; state.legs[i].fid = opt.dataset.id; paint(); return; }

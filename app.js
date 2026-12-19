@@ -507,6 +507,29 @@ function urlSport(){var v=new URLSearchParams(location.search).get("sp");return 
 function putUrl(ymd,sp){try{var u=new URL(location.href);if(ymd&&ymd!==wat(0))u.searchParams.set("date",ymd);else u.searchParams.delete("date");if(sp)u.searchParams.set("sp",sp);history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}}
 function applyUrlDay(st){var v=urlDay();if(!v)return;if(v===wat(-1))st.day="yesterday";else if(v===wat(0))st.day="today";else if(v===wat(1))st.day="tomorrow";else{var p=v.split("-");st.custom=new Date(+p[0],+p[1]-1,+p[2])}}
 
+/* Market filter tables: with a market selected the table shows ONLY that tip (same single-tip table as the Expert Tips pages).
+   "All" keeps the original full table. */
+var MKR={
+  "1x2":{h:["1","X","2","Tip"],row:function(m){return oddCell(m,0,"1")+oddCell(m,1,"X")+oddCell(m,2,"2")+'<td class="kv">'+pkBadge(m)+'</td>'}},
+  "btts":{h:["BTTS Tip"],row:function(m){return extraPick(m.gg,"","BTTS")}},
+  "over":{h:["Over 2.5"],row:function(m){return extraPick("Over 2.5","","O/U")}},
+  "under":{h:["Under 2.5"],row:function(m){return extraPick("Under 2.5","","O/U")}},
+  "dc":{h:["Double Chance"],row:function(m){return /^(1X|X2|12)$/.test(String(m.pk||m.tip||""))?'<td class="kv">'+pkBadge(m)+'</td>':extraPick(m.dc,m.dco,"Double Chance")}},
+  "cs":{h:["Correct Score"],row:function(m){return '<td class="cs kv">'+esc(m.cs)+'</td>'}},
+  "ml":{h:["1","2","Tip"],row:function(m){
+    var i=+m.pk-1,c=Object.assign({},m,{pk:m.pk}),sc=String(m.score||"").match(/(\d+)\s*[-:]\s*(\d+)/),st="pending";
+    if(sc){var A=+sc[1],B=+sc[2];if(A!==B)st=((A>B)===(i===0))?"won":"lost"}
+    var t=Object.assign({},m,{pk:i===0?m.h:m.a,tip:i===0?m.h:m.a,to:(m.o&&m.o[i])||"",st:st});
+    return oddCell(c,0,"1")+oddCell(c,1,"2")+'<td class="kv">'+pkBadge(t)+'</td>'}},
+  "spread":{h:["Spread Pick"],row:function(m){return '<td class="kv">'+pkBadge(m)+'</td>'}},
+  "ou":{h:["Point Total"],row:function(m){return '<td class="kv"><span class="xp"><b>'+esc(m.ts+(m.tl?" "+m.tl:""))+'</b></span></td>'}}
+};
+function mkTable(list,mk){
+  var C=MKR[mk],last=null;
+  return '<div class="tscroll bwwrap"><table class="pt bw lgbars cat"><tbody>'+sortByLeague(list).map(function(m){
+    var bar="",k=lgName(m.lg);if(k!==last){last=k;bar=lgBar(k,C.h,lgFlag(m.lg))}
+    return bar+'<tr>'+dMatch(m)+C.row(m)+'</tr>'}).join("")+'</tbody></table></div>';
+}
 /* big table with sport toggle, day switch, calendar date picker and league accordion filter */
 $$("[data-bigtable]").forEach(function(el){
   var fixed=el.dataset.sport||"";
@@ -546,6 +569,7 @@ $$("[data-bigtable]").forEach(function(el){
     return true;
   }
   function mkFilter(l){return l.filter(mkOk)}
+  function tableFor(l){return mk&&MKR[mk]&&!expert?mkTable(l,mk):(sport==="football"?footballTable(l):basketballTable(l))}
   function mkEmpty(){return '<p class="note center" style="padding:28px 10px">No '+esc(MKN[mk]||"")+' tips for this day yet. Try another date or tap All.</p>'}
   function mkSync(){if(!mkBar)return;$$("a[data-mk]",mkBar).forEach(function(a){if((a.dataset.mk||"")===mk)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     var a=mkBar.querySelector("[aria-current]");if(!mk){mkBar.scrollLeft=0;return}if(a&&mkBar.scrollWidth>mkBar.clientWidth)mkBar.scrollLeft=Math.max(0,a.offsetLeft-16)}
@@ -602,7 +626,7 @@ $$("[data-bigtable]").forEach(function(el){
       var ymd=customDate.getFullYear()+"-"+("0"+(customDate.getMonth()+1)).slice(-2)+"-"+("0"+customDate.getDate()).slice(-2);
       var cl=mkFilter(((D.byDate&&D.byDate[sport]&&D.byDate[sport][ymd])||[]).filter(lgMatch).filter(function(m){return !expert||m.xp}));
       if(mk&&!cl.length){$("[data-slot=table]",el).innerHTML=mkEmpty();return}
-      if(cl.length){$("[data-slot=table]",el).innerHTML=sport==="football"?footballTable(cl):basketballTable(cl);return}
+      if(cl.length){$("[data-slot=table]",el).innerHTML=tableFor(cl);return}
       $("[data-slot=table]",el).innerHTML=expert?'<p class="note center" style="padding:28px 10px">No Banker Bet of the Day selected for this day yet. Try another date.</p>':'<p class="note center" style="padding:28px 10px">No published predictions for this date yet. Try Yesterday, Today or Tomorrow above, or pick another date.</p>';
       return;
     }
@@ -610,7 +634,7 @@ $$("[data-bigtable]").forEach(function(el){
     mkSync();
     if(mk&&!list.length){$("[data-slot=table]",el).innerHTML=mkEmpty();return}
     if(expert&&!list.length){$("[data-slot=table]",el).innerHTML='<p class="note center" style="padding:28px 10px">No Banker Bet of the Day selected for this day yet. Try another date.</p>';return}
-    $("[data-slot=table]",el).innerHTML=sport==="football"?footballTable(list):basketballTable(list);
+    $("[data-slot=table]",el).innerHTML=tableFor(list);
   }
   REDRAW.push(draw);
 
@@ -694,9 +718,10 @@ function showVipDay(label,x){
   var d=new Date(x.ymd+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   var el=document.createElement("div");el.id="pbVipDay";
   el.innerHTML='<div class="vd" role="dialog" aria-modal="true" aria-label="'+label+' VIP picks"><button class="vx" type="button" aria-label="Close">&times;</button>'+
-    '<h3>'+label+' VIP picks</h3><div class="vsub">'+esc(d)+'</div><div style="margin:8px 0"><span class="vr '+x.st+'">'+(x.st==="locked"?"&#128274; Picks locked":x.st==="won"?"&#10003; Won":"Lost")+'</span></div>'+
-    (x.st==="locked"?'<table><thead><tr><th>Match</th><th>Pick</th></tr></thead><tbody>'+x.legs.map(function(l){return '<tr><td>'+esc(l.home)+' v '+esc(l.away)+'<br><small>'+esc(l.comp||"")+(l.ko?" &middot; "+esc(lt(l.ko)):"")+'</small></td><td><span class="vlk">&#128274; Locked</span></td></tr>'}).join("")+'</tbody></table><div class="vt">Total odds: '+esc(x.odds)+'</div><a class="vcta" href="premium.html">Unlock premium football and basketball predictions</a></div>':
+    '<h3>'+label+' VIP picks</h3><div class="vsub">'+esc(d)+'</div><div style="margin:8px 0"><span class="vr '+x.st+'">'+(x.st==="locked"?(x.legs.some(function(l){return l.res})?"&#128274; "+x.legs.filter(function(l){return !l.res}).length+" of "+x.legs.length+" picks still locked":"&#128274; Picks locked"):x.st==="won"?"&#10003; Won":"Lost")+'</span></div>'+
+    (x.st==="locked"?'<table><thead><tr><th>Match</th><th>Pick</th></tr></thead><tbody>'+x.legs.map(function(l){return '<tr><td>'+esc(l.home)+' v '+esc(l.away)+'<br><small>'+esc(l.comp||"")+(l.ko?" &middot; "+esc(lt(l.ko)):"")+'</small></td><td>'+(l.res==="won"||l.res==="lost"?'<b>'+esc(l.sel||"")+'</b> '+esc(l.market?"("+l.market+") ":"")+(l.res==="won"?'<span style="color:var(--won)">&#10003; Won</span>':'<span style="color:var(--lost)">&#10005; Lost</span>'):'<span class="vlk">&#128274; Locked</span>')+'</td></tr>'}).join("")+'</tbody></table><div class="vt">Total odds: '+esc(x.odds)+'</div><a class="vcta" href="premium.html">Unlock premium football and basketball predictions</a></div>':
     '<table><thead><tr><th>Match</th><th>Market</th><th>Pick</th><th>FT</th></tr></thead><tbody>'+x.legs.map(function(l){
+      if(l.pend)return '<tr><td>'+esc(l.home)+' v '+esc(l.away)+'<br><small>'+esc(l.comp||"")+(l.ko?" &middot; "+esc(lt(l.ko)):"")+'</small></td><td colspan="3"><span class="vlk">&#128274; Locked</span></td></tr>';
       return '<tr><td>'+esc(l.home)+' v '+esc(l.away)+'<br><small>'+esc(l.comp||"")+(l.ko?" &middot; "+esc(lt(l.ko)):"")+'</small></td><td>'+esc(l.market)+'</td><td><b>'+esc(l.sel)+'</b> '+(l.res==="won"?'<span style="color:var(--won)">&#10003;</span>':l.res==="lost"?'<span style="color:var(--lost)">&#10005;</span>':(l.res==="push"||l.vr)?'<small>('+(l.vr==="dnp"?"did not play, void":l.vr==="injured"?"injured, void":"void")+')</small>':'')+'</td><td>'+(ftBox(l.ft,"")||'<small>&ndash;</small>')+'</td></tr>'}).join("")+
     '</tbody></table><div class="vt">Total odds: '+esc(x.odds)+'</div></div>');
   document.body.appendChild(el);
@@ -1432,3 +1457,4 @@ document.addEventListener("click",function(e){
   [].forEach.call(document.querySelectorAll(".xtabs"),function(x){var a=x.querySelector("[aria-current]");if(a&&x.scrollWidth>x.clientWidth)x.scrollLeft=Math.max(0,a.offsetLeft-16)});
 })();
 (function(){var x=[].slice.call(document.querySelectorAll("[data-xsp]"));if(!x.length)return;function s(sp){x.forEach(function(e){e.hidden=e.getAttribute("data-xsp")!==sp})}s((window.__pbSport==="basketball")?"basketball":"football");document.addEventListener("pb:sport",function(e){s(e.detail==="basketball"?"basketball":"football")})})();
+(function(){try{[].forEach.call(document.querySelectorAll(".fl[data-fc]"),function(e){if(!e.textContent)e.textContent=flagOf(e.getAttribute("data-fc"))})}catch(x){}})();
