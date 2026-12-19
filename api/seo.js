@@ -262,16 +262,29 @@ main.sp{padding-block:18px 44px}
 .sp-tbl .cfm{display:none;margin-top:5px}
 .sp-tbl small.o{color:#6b7488;font-weight:600}
 .sp-tbl.w-f col:nth-child(1){width:24%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7%}.sp-tbl.w-f col:nth-child(5){width:15%}.sp-tbl.w-f col:nth-child(6){width:18%}.sp-tbl.w-f col:nth-child(7){width:12%}.sp-tbl.w-f col:nth-child(8){width:10%}
+.sp-tw.w-f col:nth-child(1){width:24%}.sp-tw.w-f col:nth-child(2),.sp-tw.w-f col:nth-child(3),.sp-tw.w-f col:nth-child(4){width:7%}.sp-tw.w-f col:nth-child(5){width:15%}.sp-tw.w-f col:nth-child(6){width:18%}.sp-tw.w-f col:nth-child(7){width:12%}.sp-tw.w-f col:nth-child(8){width:10%}
 .sp-tbl.w-b col:nth-child(1){width:38%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:10%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:20%}
+.sp-tw.w-b col:nth-child(1){width:38%}.sp-tw.w-b col:nth-child(2),.sp-tw.w-b col:nth-child(3){width:10%}.sp-tw.w-b col:nth-child(4){width:22%}.sp-tw.w-b col:nth-child(5){width:20%}
 .sp-tbl.w-s col:nth-child(1){width:62%}.sp-tbl.w-s col:nth-child(2){width:38%}
+.sp-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp-tw .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp-tw table{table-layout:fixed;width:100%;min-width:0}.sp-tw{margin:0 0 6px}
+a.dmi{color:inherit;text-decoration:none}a.dmi:hover .tn b{color:var(--purple)}
+.sp-tw .sp-sub{display:block;margin:.5em 0 0 4em;font-size:.82em;color:#6b7488;font-weight:600;line-height:1.2}
+.sp-tw tr.lgb td.n a{color:inherit;text-decoration:none}
+.sp-pl b{display:block}.sp-pl small{display:block;color:#6b7488;font-weight:600}
+.sp-tw.w-s col:nth-child(1){width:62%}.sp-tw.w-s col:nth-child(2){width:38%}
 .sp-tbl.w-p col:nth-child(1){width:30%}.sp-tbl.w-p col:nth-child(2){width:28%}.sp-tbl.w-p col:nth-child(3){width:12%}.sp-tbl.w-p col:nth-child(4){width:16%}.sp-tbl.w-p col:nth-child(5){width:14%}
+.sp-tw.w-p col:nth-child(1){width:30%}.sp-tw.w-p col:nth-child(2){width:28%}.sp-tw.w-p col:nth-child(3){width:12%}.sp-tw.w-p col:nth-child(4){width:16%}.sp-tw.w-p col:nth-child(5){width:14%}
 @media(max-width:700px){
   .sp-tbl table{font-size:clamp(10px,2.8vw,12.5px)}
   .sp-tbl td{padding:10px 2px}
   .sp-tbl td.m{padding-left:8px}
   .sp-tbl tr.lgl td{font-size:.72em;padding:5px 1px}.sp-tbl tr.lg td.n{font-size:1.05em;padding:8px}
   .sp-tbl.w-f col:nth-child(1){width:34%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7.5%}.sp-tbl.w-f col:nth-child(5){width:16%}.sp-tbl.w-f col:nth-child(6){width:11%}.sp-tbl.w-f col:nth-child(7){width:9%}.sp-tbl.w-f col:nth-child(8){width:7.5%}
+  .sp-tw.w-f col:nth-child(1){width:34%}.sp-tw.w-f col:nth-child(2),.sp-tw.w-f col:nth-child(3),.sp-tw.w-f col:nth-child(4){width:7.5%}.sp-tw.w-f col:nth-child(5){width:16%}.sp-tw.w-f col:nth-child(6){width:11%}.sp-tw.w-f col:nth-child(7){width:9%}.sp-tw.w-f col:nth-child(8){width:7.5%}
   .sp-tbl.w-b col:nth-child(1){width:37%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:11%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:19%}
+  .sp-tw.w-b col:nth-child(1){width:37%}.sp-tw.w-b col:nth-child(2),.sp-tw.w-b col:nth-child(3){width:11%}.sp-tw.w-b col:nth-child(4){width:22%}.sp-tw.w-b col:nth-child(5){width:19%}
   .sp-tbl .sp-tip b{padding:4px 3px 2px;font-size:1em}.sp-tbl .sp-tip i{font-size:.85em;padding:2px 3px 3px}
   .sp-tbl .sp-conf{padding:3px 5px;font-size:.95em}
 }
@@ -320,23 +333,34 @@ const barRow = (label, href, cols, keep) => `<tr class="lg"><td class="n" colspa
 const colg = n => `<colgroup>${'<col>'.repeat(n)}</colgroup>`;
 const srHead = cols => `<thead class="sr"><tr>${cols.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
 
+/* Tables use the same markup and classes as the site's prediction tables (style.css styles them), so they look identical.
+   The match link text keeps "Home vs Away" (the "vs" is visually hidden) and the league bars keep their links. */
+const sbox = (v, lose) => `<span class="s"><i class="bx${v !== '' && v != null ? ' f' : ''}${lose ? ' l' : ''}">${v == null ? '' : esc(v)}</i></span>`;
+const lgb = (label, href, country, labels) => `<tr class="lgb"><td class="n"><span class="fl" data-fc="${esc(country || '')}"></span>${href ? `<a href="${href}">${esc(label)}</a>` : esc(label)}</td>${labels.map(l => `<td>${l}</td>`).join('')}</tr>`;
+const dmCell = (m, t, sub) => {
+  const g = goals(m.score);
+  return `<td class="l dm"><a class="dmi"${m.url ? ` href="${m.url}"` : ''}><span class="t">${t}</span><span class="tn"><b>${esc(m.home)}</b>${sbox(g ? g[0] : '', g && g[0] < g[1])}</span><span class="sp-vh"> vs </span><span class="tn"><b>${esc(m.away)}</b>${sbox(g ? g[1] : '', g && g[1] < g[0])}</span></a>${sub ? `<span class="sp-sub">${esc(sub)}</span>` : ''}</td>`;
+};
+const oddTd = (v, pk) => `<td class="od"><span class="odd${pk ? ' pk' : ''}">${esc(v || '-')}</span></td>`;
+const tipTd = m => `<td class="kv"><span class="tip${m.tipOdds ? ' tp2' : ''} ${m.st || ''}"${m.st ? ` title="${m.st}"` : ''}>${m.tipOdds ? `<b>${esc(m.tipFull)}</b><i>${esc(m.tipOdds)}</i>` : esc(m.tipFull)}</span></td>`;
+const xpTd = (label, odds) => label ? `<td class="kv"><span class="xp"><b>${esc(label)}</b>${odds ? `<i>(${esc(odds)})</i>` : ''}</span></td>` : '<td class="kv na">-</td>';
+const tblWrap = (cls, cols, labels, rows) => `<div class="sp-tw tscroll bwwrap${cls.split(' ').filter(c => /^w-/.test(c)).map(c => ' ' + c).join('')}"><table class="pt bw lgbars${cls.split(' ').filter(c => c && !/^w-/.test(c)).map(c => ' ' + c).join('')}">${colg(cols)}${srHead(labels)}<tbody>${rows}</tbody></table></div>`;
+
 function matchTable(list, sport, { showDate = false } = {}) {
   if (!list.length) return '';
   const fb = sport === 'football';
-  const labels = fb ? ['1', 'X', '2', 'Tip', 'Over/<wbr>Under 2.5', 'BTTS', 'CS'] : ['1', '2', 'Tip', 'Total'];
+  const labels = fb ? ['1', 'X', '2', 'Tip', 'O/U 2.5', 'BTTS', 'CS'] : ['1', '2', 'Tip', 'Point Total'];
   let last = '', rows = '';
   list.forEach(m => {
-    if (m.league.slug !== last) { last = m.league.slug; rows += barRow(m.league.label, '/leagues/' + m.league.slug, labels); }
-    const g = goals(m.score);
-    const sc = g ? `<small>${g[0]}-${g[1]}</small>` : '';
-    const t = (showDate ? fmtDay(m.date) + ' ' : '') + esc(m.time);
-    rows += `<tr><td class="m"><span class="t">${t}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a>${sc}</td>` +
-      (fb ? `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td><td>${esc(m.o[2] || '-')}</td>` : `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td>`) +
-      `<td>${tipPill(m)}</td>` +
-      (fb ? `<td>${withOdds(m.ou ? m.ou + ' 2.5' : '', m.ouOdds)}</td><td>${withOdds(m.btts, m.bttsOdds)}</td><td>${esc(m.cs || '-')}</td>`
-          : `<td>${m.totalSide ? esc(m.totalSide + ' ' + m.totalLine) : '-'}</td>`) + '</tr>';
+    if (m.league.slug !== last) { last = m.league.slug; rows += lgb(m.league.label, '/leagues/' + m.league.slug, m.league.country, labels); }
+    const t = (showDate ? fmtDay(m.date) + ' ' : '') + esc(m.time), pk = String(m.tip || '');
+    rows += `<tr>${dmCell(m, t)}` +
+      (fb ? oddTd(m.o[0], pk === '1') + oddTd(m.o[1], pk === 'X') + oddTd(m.o[2], pk === '2') : oddTd(m.o[0], pk === '1') + oddTd(m.o[1], pk === '2')) +
+      tipTd(m) +
+      (fb ? xpTd(m.ou ? m.ou + ' 2.5' : '', m.ouOdds) + xpTd(m.btts, m.bttsOdds) + `<td class="cs kv${m.cs ? '' : ' na'}">${esc(m.cs || '-')}</td>`
+          : xpTd(m.totalSide ? m.totalSide + ' ' + m.totalLine : '', '')) + '</tr>';
   });
-  return `<div class="sp-tbl ${fb ? 'w-f' : 'w-b'}"><table>${colg(labels.length + 1)}${srHead(['Time and match'].concat(labels))}<tbody>${rows}</tbody></table></div>`;
+  return tblWrap(fb ? ' w-f' : ' bk w-b', labels.length + 1, ['Time and match'].concat(labels), rows);
 }
 
 const moreLinks = (arr, label) => `<h2>${esc(label)}</h2><ul class="sp-links">${arr.map(a => `<li><a href="${a[0]}">${esc(a[1])}</a></li>`).join('')}</ul>`;
@@ -617,7 +641,7 @@ function slipPage(key, D) {
   const body = crumbs(cr) + `<h1>${target} Odds Predictions Today</h1>` +
     `<p>Today's ${target} odds slip, picked by our analysts from the day's tips. Combined odds multiply across the legs below.</p>` +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a${m.url ? ` href="${m.url}"` : ''}>${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}${m.market ? ' · ' + esc(m.market) : ''}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market ? ' · ' + m.market : ''))}${tipTd(m)}</tr>`).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
       : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
     (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}. Every result is published.</p>` : '') +
     '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' +
@@ -636,8 +660,8 @@ function propsPage(D) {
     ['What does Over 24.5 points mean?', 'The player must score 25 or more points for the over to win. Under wins if he scores 24 or fewer.']];
   let rows = '', last = '';
   list.forEach(x => {
-    if (x.market !== last) { last = x.market; rows += barRow(x.market, '', ['Match', 'Line', 'Pick', 'Result']); }
-    rows += `<tr><td class="m"><strong>${esc(x.player)}</strong>${x.team && x.team !== x.player ? `<small>${esc(x.team)}</small>` : ''}</td><td>${esc(x.home && x.away ? x.home + ' vs ' + x.away : '-')}</td><td>${esc(x.line || '-')}</td><td><span class="sp-tip ${x.st}"><b>${esc(x.side || '-')}</b>${x.odds ? `<i>${esc(x.odds)}</i>` : ''}</span></td><td>${x.st ? `<span class="sp-res ${x.st}">${x.st === 'won' ? 'WON' : 'LOST'}</span>` : '-'}</td></tr>`;
+    if (x.market !== last) { last = x.market; rows += lgb(x.market, '', '', ['Match', 'Line', 'Pick', 'Result']); }
+    rows += `<tr><td class="l dm"><span class="sp-pl"><b>${esc(x.player)}</b>${x.team && x.team !== x.player ? `<small>${esc(x.team)}</small>` : ''}</span></td><td class="kv">${esc(x.home && x.away ? x.home + ' vs ' + x.away : '-')}</td><td class="kv">${esc(x.line || '-')}</td><td class="kv"><span class="tip${x.odds ? ' tp2' : ''} ${x.st || ''}"><b>${esc(x.side || '-')}</b>${x.odds ? `<i>${esc(x.odds)}</i>` : ''}</span></td><td class="kv">${x.st ? `<span class="sp-res ${x.st}">${x.st === 'won' ? 'WON' : 'LOST'}</span>` : '-'}</td></tr>`;
   });
   const stale = date !== today;
   const cr = [['/', 'Home'], ['/' + key, 'NBA player props today']];
@@ -645,7 +669,7 @@ function propsPage(D) {
     '<p>NBA player props today and NBA player props predictions today: our best basketball player prop bets of the day, with player point totals, rebounds, assists and more, each with the line, the pick and the bookmaker odds when we posted it.</p>' +
     (list.length
       ? (stale ? `<p class="sp-card">No props are posted for today yet, so this is the latest list: <strong>${esc(fmtLong(date))}</strong>.</p>` : `<p class="sp-meta">${esc(fmtLong(date))}</p>`) +
-        `<div class="sp-tbl w-p"><table>${colg(5)}${srHead(['Player', 'Match', 'Line', 'Pick', 'Result'])}<tbody>${rows}</tbody></table></div>`
+        tblWrap(' w-p', 5, ['Player', 'Match', 'Line', 'Pick', 'Result'], rows)
       : '<p class="sp-card">No player props are posted yet. Props are added before tip-off, so check back soon.</p>') +
     (settled.length >= 3 ? `<p>In the last ${DAYS_BACK} days our player props landed ${won} of ${settled.length} (${Math.round(won * 100 / settled.length)}%). Every result is published.</p>` : '') +
     '<h2>How player props work</h2><p>A player prop is a bet on a single player\'s stat line. You pick over or under a number set by the bookmaker, for example over 24.5 points. We look at minutes, usage, matchup, pace and injuries before posting a prop.</p>' +
@@ -715,10 +739,10 @@ function dress(body) {
   const plain = ((body.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '');
   body = body.replace(/(<\/h1>\s*<p>[\s\S]*?<\/p>)/, all => all + VIP_BOX);
   const dm = body.match(/<p class="sp-meta">((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,[^<]*)<\/p>/);
-  body = body.replace(/<div class="sp-tbl/, `<div class="bar sp-bar"><span>${plain}${dm ? ' &mdash; ' + dm[1] : ''}</span></div><div class="sp-tbl dressed`);
+  body = body.replace(/<div class="sp-tw/, `<div class="bar sp-bar"><span>${plain}${dm ? ' &mdash; ' + dm[1] : ''}</span></div><div class="sp-tw dressed`);
   return body;
 }
-const DRESS_CSS = '<style>.sp h1 span{color:var(--cyan)}.sp .sp-bar{margin-top:18px}.sp .sp-tbl.dressed{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}.sp .sec{margin-block:18px}</style>';
+const DRESS_CSS = '<style>.sp h1 span{color:var(--cyan)}.sp .sp-bar{margin-top:18px}.sp .sp-tw.dressed{margin-top:0}.sp .sec{margin-block:18px}</style>';
 async function skin(html, wear) {
   try {
     const tpl = await siteShell(); if (!tpl) return html;
