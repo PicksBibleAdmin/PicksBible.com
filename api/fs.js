@@ -21,9 +21,9 @@ function fsMap(f) { const o = {}; Object.keys(f || {}).forEach(k => { o[k] = fsV
 
 module.exports = async function handler(req, res) {
   const d = String((req.query && req.query.d) || "");
-  if (!/^(live|aff|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
+  if (!/^(live|aff|slips|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
   const plain = String((req.query && req.query.f) || "") === "plain", key = d + (plain ? ":p" : "");
-  const fast = d === "live" || /^day-/.test(d), ttl = d === "live" ? 20 : /^day-/.test(d) ? 60 : 600;
+  const fast = d === "live" || /^day-/.test(d) || d === "slips", ttl = d === "live" ? 20 : (/^day-/.test(d) || d === "slips") ? 60 : 600;
   const ok = body => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=" + ttl + (fast ? "" : ", stale-while-revalidate=86400") + ", stale-if-error=86400");

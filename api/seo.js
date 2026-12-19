@@ -145,7 +145,7 @@ async function loadAll() {
   if (MEM.data && Date.now() - MEM.t < 5 * 60 * 1000) return MEM.data;
   const names = ['live'];
   for (let i = 2; i <= DAYS_BACK; i++) names.push('day-' + addDays(watYmd(0), -i));
-  const docs = await Promise.all(names.map((n, i) => getDoc(n).catch(e => { if (i === 0) throw e; return null; })));
+  const [slipsDoc, ...docs] = await Promise.all([getDoc('slips').catch(() => null)].concat(names.map((n, i) => getDoc(n).catch(e => { if (i === 0) throw e; return null; }))));
   if (!docs[0]) throw new Error('live document missing');
   const seen = {}, matches = [];
   docs.forEach(d => ((d && d.fixtures) || []).forEach(f => {
@@ -163,7 +163,7 @@ async function loadAll() {
   ['football', 'basketball'].forEach(sp => ((S.leagues || {})[sp] || []).forEach(g => (g.l || []).forEach(l => {
     const li = leagueInfo(g.c, l, sp); if (!leagues[li.slug]) leagues[li.slug] = li;
   })));
-  MEM = { t: Date.now(), data: { matches, props, leagues, updated: new Date().toISOString() } };
+  MEM = { t: Date.now(), data: { matches, props, leagues, slips: (slipsDoc && slipsDoc.items) || [], autoOff: ((slipsDoc && slipsDoc.autoOff) || []).map(Number), updated: new Date().toISOString() } };
   return MEM.data;
 }
 
@@ -243,6 +243,40 @@ main.sp{padding-block:18px 44px}
 .sp-faq details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0}.sp-faq summary{cursor:pointer;font-weight:700}
 .sp-note{font-size:12.5px;color:var(--muted);margin-top:26px;max-width:80ch}
 .sp-foot{border-top:1px solid var(--line);background:#07051a;padding:22px 0;color:var(--muted);font-size:13.5px}.sp-foot a{color:var(--muted)}
+/* ---- prediction tables: same look as the site tables (white rows, black league bars), fixed layout, never scrolls sideways ---- */
+.sp-tbl{overflow:hidden;background:#fff;border:1px solid #e1e4ea;border-radius:10px;color:#1b2433}
+.sp-tbl table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:14px}
+.sp-tbl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp-tbl td{padding:12px 4px;text-align:center;border-top:1px solid #eef0f4;vertical-align:middle;font-size:1em;color:#1b2433;background:#fff;overflow-wrap:break-word}
+.sp-tbl td.m{text-align:left;min-width:0;padding-left:12px}
+.sp-tbl td.m a{color:#1b2433;font-weight:700;text-decoration:none;display:block;line-height:1.25}.sp-tbl td.m a:hover{color:#552583}
+.sp-tbl td.m .t{display:block;font-weight:700;color:#5b6577;font-size:.86em;margin-bottom:3px}
+.sp-tbl td.m small{display:block;margin:3px 0 0;color:#6b7488;font-weight:600}
+.sp-tbl tr.lg td{background:#0b0b0f;color:#fff;border-top:2px solid #fff;padding:9px 4px;font:700 11px var(--body);letter-spacing:.03em;text-transform:uppercase;text-align:center;overflow-wrap:normal}
+.sp-tbl tr.lg td.n{text-align:left;padding:9px 12px;font:800 13px var(--body);letter-spacing:.04em;overflow-wrap:break-word}
+.sp-tbl tr.lgl td{background:#2a2d38;color:#d6d9e2;border-top:0;padding:6px 1px;font:700 10.5px var(--body);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:normal}
+.sp-tbl tr.lg a{color:#fff;text-decoration:none}
+.sp-tbl .sp-tip{min-width:0;max-width:100%;border-radius:10px}
+.sp-tbl .sp-tip b{padding:5px 8px 3px;overflow-wrap:anywhere}.sp-tbl .sp-tip i{padding:3px 6px 4px}
+.sp-tbl .sp-tip{background:#f9a01b;color:#2a1a00}.sp-tbl .sp-tip.won{background:#16a34a;color:#fff}.sp-tbl .sp-tip.lost{background:#8b90a3;color:#fff}
+.sp-tbl .cfm{display:none;margin-top:5px}
+.sp-tbl small.o{color:#6b7488;font-weight:600}
+.sp-tbl.w-f col:nth-child(1){width:24%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7%}.sp-tbl.w-f col:nth-child(5){width:15%}.sp-tbl.w-f col:nth-child(6){width:18%}.sp-tbl.w-f col:nth-child(7){width:12%}.sp-tbl.w-f col:nth-child(8){width:10%}
+.sp-tbl.w-b col:nth-child(1){width:38%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:10%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:20%}
+.sp-tbl.w-s col:nth-child(1){width:62%}.sp-tbl.w-s col:nth-child(2){width:38%}
+.sp-tbl.w-p col:nth-child(1){width:30%}.sp-tbl.w-p col:nth-child(2){width:28%}.sp-tbl.w-p col:nth-child(3){width:12%}.sp-tbl.w-p col:nth-child(4){width:16%}.sp-tbl.w-p col:nth-child(5){width:14%}
+@media(max-width:700px){
+  .sp-tbl table{font-size:clamp(10px,2.8vw,12.5px)}
+  .sp-tbl td{padding:10px 2px}
+  .sp-tbl td.m{padding-left:8px}
+  .sp-tbl tr.lgl td{font-size:.72em;padding:5px 1px}.sp-tbl tr.lg td.n{font-size:1.05em;padding:8px}
+  .sp-tbl.w-f col:nth-child(1){width:34%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7.5%}.sp-tbl.w-f col:nth-child(5){width:16%}.sp-tbl.w-f col:nth-child(6){width:11%}.sp-tbl.w-f col:nth-child(7){width:9%}.sp-tbl.w-f col:nth-child(8){width:7.5%}
+  .sp-tbl.w-b col:nth-child(1){width:37%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:11%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:19%}
+  .sp-tbl .sp-tip b{padding:4px 3px 2px;font-size:1em}.sp-tbl .sp-tip i{font-size:.85em;padding:2px 3px 3px}
+  .sp-tbl .sp-conf{padding:3px 5px;font-size:.95em}
+}
+.sp-head{background:#552583;border-bottom:0}.sp-head .sp-brand,.sp-head .sp-nav a{color:#fff}.sp-head .sp-brand b{color:#f9a01b}.sp-head .sp-nav a:hover{color:#f9a01b}
+
 `;
 const NAV = [['/', 'Home'], ['/predictions.html', 'Predictions'], ['/football-predictions.html', 'Football'], ['/basketball-predictions.html', 'Basketball'], ['/expert-tips.html', 'Banker Bet of the Day'], ['/blog.html', 'Blog'], ['/premium.html', 'VIP']];
 const POPULAR = [
@@ -279,25 +313,30 @@ const faqHtml = faqs => faqs.length ? `<h2>Frequently asked questions</h2><div c
 
 const tipPill = m => `<span class="sp-tip ${m.st}"${m.st ? ` title="${m.st}"` : ''}><b>${esc(m.tipFull)}</b>${m.tipOdds ? `<i>${esc(m.tipOdds)}</i>` : ''}</span>`;
 const confPill = m => m.conf ? `<span class="sp-conf ${confClass(m.conf)}">${esc(m.conf)}%</span>` : '-';
-const withOdds = (label, odds) => label ? esc(label) + (odds ? ` <small style="color:var(--muted)">(${esc(odds)})</small>` : '') : '-';
+const withOdds = (label, odds) => label ? esc(label) + (odds ? ` <small class="o">(${esc(odds)})</small>` : '') : '-';
+
+const confPillM = m => m.conf ? `<span class="cfm"><span class="sp-conf ${confClass(m.conf)}">${esc(m.conf)}%</span></span>` : '';
+const barRow = (label, href, cols, keep) => `<tr class="lg"><td class="n" colspan="${cols.length + 1}">${href ? `<a href="${href}">${esc(label)}</a>` : esc(label)}</td></tr><tr class="lgl"><td></td>${cols.map(c => `<td${!keep && /Conf/.test(c) ? ' class="cfc"' : ''}>${c}</td>`).join('')}</tr>`;
+const colg = n => `<colgroup>${'<col>'.repeat(n)}</colgroup>`;
+const srHead = cols => `<thead class="sr"><tr>${cols.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
 
 function matchTable(list, sport, { showDate = false } = {}) {
   if (!list.length) return '';
   const fb = sport === 'football';
-  const head = fb ? ['Time', 'Match', '1', 'X', '2', 'Tip', 'Conf.', 'Over/Under 2.5', 'BTTS', 'CS'] : ['Time', 'Match', '1', '2', 'Tip', 'Conf.', 'Total'];
+  const labels = fb ? ['1', 'X', '2', 'Tip', 'Over/<wbr>Under 2.5', 'BTTS', 'CS'] : ['1', '2', 'Tip', 'Total'];
   let last = '', rows = '';
   list.forEach(m => {
-    if (m.league.slug !== last) { last = m.league.slug; rows += `<tr class="lg"><td colspan="${head.length}"><a href="/leagues/${m.league.slug}">${esc(m.league.label)}</a></td></tr>`; }
+    if (m.league.slug !== last) { last = m.league.slug; rows += barRow(m.league.label, '/leagues/' + m.league.slug, labels); }
     const g = goals(m.score);
     const sc = g ? `<small>${g[0]}-${g[1]}</small>` : '';
     const t = (showDate ? fmtDay(m.date) + ' ' : '') + esc(m.time);
-    rows += `<tr><td>${t}</td><td class="m"><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a>${sc}</td>` +
+    rows += `<tr><td class="m"><span class="t">${t}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a>${sc}</td>` +
       (fb ? `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td><td>${esc(m.o[2] || '-')}</td>` : `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td>`) +
-      `<td>${tipPill(m)}</td><td>${confPill(m)}</td>` +
+      `<td>${tipPill(m)}</td>` +
       (fb ? `<td>${withOdds(m.ou ? m.ou + ' 2.5' : '', m.ouOdds)}</td><td>${withOdds(m.btts, m.bttsOdds)}</td><td>${esc(m.cs || '-')}</td>`
           : `<td>${m.totalSide ? esc(m.totalSide + ' ' + m.totalLine) : '-'}</td>`) + '</tr>';
   });
-  return `<div class="sp-tbl"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="sp-tbl ${fb ? 'w-f' : 'w-b'}"><table>${colg(labels.length + 1)}${srHead(['Time and match'].concat(labels))}<tbody>${rows}</tbody></table></div>`;
 }
 
 const moreLinks = (arr, label) => `<h2>${esc(label)}</h2><ul class="sp-links">${arr.map(a => `<li><a href="${a[0]}">${esc(a[1])}</a></li>`).join('')}</ul>`;
@@ -538,25 +577,38 @@ function buildSlip(list, target) {
   const st = legs.every(l => l.st === 'won') ? 'won' : legs.some(l => l.st === 'lost') ? 'lost' : '';
   return { legs, total: prod, st };
 }
+/* Slips picked by hand in the admin (public/slips). A slip only counts if every leg still resolves to a loaded match. */
+function manualSlips(target, D) {
+  return (D.slips || []).filter(x => +x.target === target && Array.isArray(x.ids) && x.ids.length >= 2).map(x => {
+    const legs = x.ids.map(id => D.matches.find(m => m.id === id)).filter(Boolean);
+    if (legs.length !== x.ids.length || legs.some(m => !(parseFloat(m.tipOdds) > 1))) return null;
+    const st = legs.some(l => l.st === 'lost') ? 'lost' : legs.every(l => l.st === 'won') ? 'won' : '';
+    return { date: String(x.date), legs, total: legs.reduce((p, m) => p * parseFloat(m.tipOdds), 1), st, manual: true };
+  }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
+}
+/* What the N odds page shows: the slip made by hand for today, else (unless switched off in the admin) the automatic one. */
+function slipData(target, D) {
+  const today = watYmd(0), manual = manualSlips(target, D);
+  const slip = manual.find(x => x.date === today) || null;
+  /* the record starts on the day the analysts took over: only hand-made slips count, over the days since the first one (at most DAYS_BACK) */
+  const settled = manual.filter(x => x.date <= today && x.st), first = manual.length ? manual[0].date : today;
+  const days = Math.min(DAYS_BACK, Math.max(1, Math.round((Date.parse(today) - Date.parse(first)) / 864e5) + 1));
+  return { slip, date: today, today, w: settled.filter(x => x.st === 'won').length, n: settled.length, minN: 1, days };
+}
 function slipPage(key, D) {
-  const target = SLIPS[key], today = watYmd(0);
-  const pool = D.matches.filter(m => m.sport === 'football' && parseFloat(m.tipOdds) > 1);
-  const date = pickDate(pool, today);
-  const slip = buildSlip(pool.filter(m => m.date === date), target);
-  let w = 0, n = 0;
-  [...new Set(pool.filter(m => m.date < today).map(m => m.date))].forEach(d => { const sl = buildSlip(pool.filter(m => m.date === d), target); if (sl && sl.st) { n++; if (sl.st === 'won') w++; } });
+  const target = SLIPS[key], { slip, date, today, w, n, minN, days } = slipData(SLIPS[key], D);
   const faqs = [[`What are ${target} odds predictions?`, `A ${target} odds prediction is a short accumulator: several tips whose odds multiply to about ${target}. Every leg must win for the slip to win.`],
     [`Are ${target} odds predictions guaranteed?`, 'No. Each extra leg adds risk. We publish whether every slip won or lost.']];
   const cr = [['/', 'Home'], ['/' + key, `${target} odds predictions`]];
   const body = crumbs(cr) + `<h1>${target} Odds Predictions Today</h1>` +
-    `<p>Today's ${target} odds slip, built automatically from our highest-confidence football tips. Combined odds multiply across the legs below.</p>` +
+    `<p>Today's ${target} odds slip, picked by our analysts from the day's tips. Combined odds multiply across the legs below.</p>` +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl"><table><thead><tr><th>Time</th><th>Match</th><th>Tip</th><th>Conf.</th></tr></thead><tbody>${slip.legs.map(m => `<tr><td>${esc(m.time)}</td><td class="m"><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}</small></td><td>${tipPill(m)}</td><td>${confPill(m)}</td></tr>`).join('')}<tr><td colspan="2" class="m"><strong>Total odds</strong></td><td colspan="2"><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
-      : `<p class="sp-card">There are not enough priced tips yet to build a ${target} odds slip. Check back once today's picks are posted, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
-    (n >= 3 ? `<p>In the last ${DAYS_BACK} days our ${target} odds slips won ${w} of ${n}. Every result is published.</p>` : '') +
-    '<h2>How the slip is built</h2><p>We take the day\'s football tips with bookmaker odds, rank them by our confidence rating and add legs until the combined odds reach the target. Higher confidence picks go in first.</p>' +
+      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
+    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}. Every result is published.</p>` : '') +
+    '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' +
     faqHtml(faqs) + moreLinks(POPULAR.filter(p => p[0] !== '/' + key), 'More prediction pages') + updatedLine(D);
-  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator built from our highest-confidence tips, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip });
+  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator picked by our analysts, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip });
 }
 
 /* ───────────── NBA / basketball player props hub ───────────── */
@@ -570,7 +622,7 @@ function propsPage(D) {
     ['What does Over 24.5 points mean?', 'The player must score 25 or more points for the over to win. Under wins if he scores 24 or fewer.']];
   let rows = '', last = '';
   list.forEach(x => {
-    if (x.market !== last) { last = x.market; rows += `<tr class="lg"><td colspan="5">${esc(x.market)}</td></tr>`; }
+    if (x.market !== last) { last = x.market; rows += barRow(x.market, '', ['Match', 'Line', 'Pick', 'Result']); }
     rows += `<tr><td class="m"><strong>${esc(x.player)}</strong>${x.team && x.team !== x.player ? `<small>${esc(x.team)}</small>` : ''}</td><td>${esc(x.home && x.away ? x.home + ' vs ' + x.away : '-')}</td><td>${esc(x.line || '-')}</td><td><span class="sp-tip ${x.st}"><b>${esc(x.side || '-')}</b>${x.odds ? `<i>${esc(x.odds)}</i>` : ''}</span></td><td>${x.st ? `<span class="sp-res ${x.st}">${x.st === 'won' ? 'WON' : 'LOST'}</span>` : '-'}</td></tr>`;
   });
   const stale = date !== today;
@@ -579,7 +631,7 @@ function propsPage(D) {
     '<p>NBA player props today and NBA player props predictions today: our best basketball player prop bets of the day, with player point totals, rebounds, assists and more, each with the line, the pick and the bookmaker odds when we posted it.</p>' +
     (list.length
       ? (stale ? `<p class="sp-card">No props are posted for today yet, so this is the latest list: <strong>${esc(fmtLong(date))}</strong>.</p>` : `<p class="sp-meta">${esc(fmtLong(date))}</p>`) +
-        `<div class="sp-tbl"><table><thead><tr><th style="text-align:left">Player</th><th>Match</th><th>Line</th><th>Pick</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        `<div class="sp-tbl w-p"><table>${colg(5)}${srHead(['Player', 'Match', 'Line', 'Pick', 'Result'])}<tbody>${rows}</tbody></table></div>`
       : '<p class="sp-card">No player props are posted yet. Props are added before tip-off, so check back soon.</p>') +
     (settled.length >= 3 ? `<p>In the last ${DAYS_BACK} days our player props landed ${won} of ${settled.length} (${Math.round(won * 100 / settled.length)}%). Every result is published.</p>` : '') +
     '<h2>How player props work</h2><p>A player prop is a bet on a single player\'s stat line. You pick over or under a number set by the bookmaker, for example over 24.5 points. We look at minutes, usage, matchup, pace and injuries before posting a prop.</p>' +
@@ -608,8 +660,7 @@ function sitemap(D) {
   const add = (loc, lastmod, pr) => urls.push(`<url><loc>${SITE}${esc(loc)}</loc><lastmod>${lastmod}</lastmod>${pr ? `<priority>${pr}</priority>` : ''}</url>`);
   Object.keys(HUBS).forEach(k => { if (D.matches.some(m => m.sport === HUBS[k].sport && HUBS[k].filter(m))) add('/' + k, today, '0.9'); });
   if (D.props.length) add('/nba-player-props-today', today, '0.9');
-  const priced = D.matches.filter(m => m.sport === 'football' && parseFloat(m.tipOdds) > 1), pd = pickDate(priced, today);
-  Object.keys(SLIPS).forEach(k => { if (buildSlip(priced.filter(m => m.date === pd), SLIPS[k])) add('/' + k, today, '0.9'); });
+  Object.keys(SLIPS).forEach(k => { if (slipData(SLIPS[k], D).slip) add('/' + k, today, '0.9'); });
   const bySlug = {};
   D.matches.forEach(m => { (bySlug[m.league.slug] = bySlug[m.league.slug] || []).push(m.date); });
   Object.keys(bySlug).forEach(s => add('/leagues/' + s, bySlug[s].sort().pop(), '0.8'));
@@ -627,6 +678,33 @@ const notFound = () => shell({
 });
 
 /* ───────────── router ───────────── */
+
+/* Real site shell (header, theme toggle, footer, scripts) from /slip-shell.html, so generated pages look like the rest of the site.
+   Falls back to the built-in shell if that file cannot be fetched. Head tags, schema and body markup are kept exactly as built above. */
+let SHELL = null;
+async function siteShell() {
+  if (SHELL && Date.now() - SHELL.t < 600000) return SHELL.h;
+  try {
+    const r = await fetch('https://www.picksbible.com/slip-shell.html');
+    if (!r.ok) throw new Error('shell ' + r.status);
+    const h = await r.text();
+    if (h.indexOf('<!--SEOHEAD-->') < 0 || h.indexOf('<!--SEOBODY-->') < 0) throw new Error('bad shell');
+    SHELL = { t: Date.now(), h };
+    return h;
+  } catch (e) { return SHELL ? SHELL.h : null; }
+}
+async function skin(html) {
+  try {
+    const tpl = await siteShell(); if (!tpl) return html;
+    const a = html.indexOf('<title>'), b = html.indexOf('<link rel="icon"');
+    const st = html.match(/<style>[\s\S]*?<\/style>/), ld = html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+    const mn = html.match(/<main class="sp wrap">([\s\S]*)<\/main>/);
+    if (a < 0 || b < 0 || !st || !mn) return html;
+    const head = html.slice(a, b).replace(/<link rel="preconnect"[^>]*>/g, '');
+    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + ld.join('\n')).replace('<!--SEOBODY-->', () => mn[1]);
+  } catch (e) { return html; }
+}
+
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   const send = (status, type, text, cache) => {
@@ -644,11 +722,11 @@ module.exports = async function handler(req, res) {
     else if (t === 'league') { const L = D.leagues[String(q.slug || '')]; html = L && leaguePage(L, D); }
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
     else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : SLIPS[String(q.slug)] ? slipPage(String(q.slug), D) : hubPage(String(q.slug || ''), D);
-    return html ? send(200, 'text/html; charset=utf-8', html) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
+    return html ? send(200, 'text/html; charset=utf-8', await skin(html)) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
   } catch (e) {
     // never cache an error: crawlers must not see an empty page
     console.error('seo error', e && e.message);
     return send(503, 'text/html; charset=utf-8', '<!doctype html><title>Temporarily unavailable</title><p>Please try again in a minute.</p>', 'no-store');
   }
 };
-module.exports._test = { SLIPS, buildSlip, slug, normalise, leagueInfo, marketResult, record, tipText, HUBS, matchPage, leaguePage, datePage, hubPage, sitemap };
+module.exports._test = { SLIPS, buildSlip, slug, normalise, leagueInfo, marketResult, record, tipText, HUBS, slipData, matchPage, leaguePage, datePage, hubPage, sitemap };
