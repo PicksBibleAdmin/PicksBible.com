@@ -1099,14 +1099,14 @@ $$("[data-plans]").forEach(function(el){
     var pr=function(k){return pbPrice(country,+k,loc)};
     var cur=pbCurToggle(country);
     /* desktop cards */
-    var cards='<div class="pp-card pp-free"><div class="pp-emb">'+EMB.free+'</div><h3>Free</h3><p class="pp-sub">Daily free predictions and match previews.</p><div class="pp-price"><b>$0</b><span>forever</span></div><a class="pp-btn ghost" href="predictions.html">Get free picks</a><ul class="pp-list">'+perks(free.perks)+'</ul></div>';
+    var cards='';
     [lowK,hiK].forEach(function(k,i){
       var hot=i===1&&keys.length>1,d=DURS[k];
-      cards+='<div class="pp-card '+(hot?'pp-hot':'pp-mid')+'">'+(hot?'<span class="pp-badge">Most popular</span>':'')+'<div class="pp-emb">'+EMB[k]+'</div><h3>'+esc(gold.name)+' <em>'+esc(d.label)+'</em></h3><p class="pp-sub">'+(hot?'Best value. VIP tips every day for a full month.':'A short run of VIP tips to try us out.')+'</p><div class="pp-price"><b>'+esc(pr(k))+'</b><span>/ '+esc(d.label)+'</span></div><a class="pp-btn'+(hot?' hot':'')+'" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+k+'" data-pdur="'+k+'">Choose this plan</a><ul class="pp-list">'+perks(gold.perks)+'</ul></div>';
+      cards+='<div class="pp-card '+(hot?'pp-hot':'pp-mid')+'">'+(hot?'<span class="pp-badge">Most popular</span>':'')+'<div class="pp-emb">'+EMB[k]+'</div><h3>'+esc(gold.name)+' <em>'+esc(d.label)+'</em></h3><p class="pp-sub">'+'Win with Premium Football and Basketball Predictions'+'</p><div class="pp-price"><b>'+esc(pr(k))+'</b><span>/ '+esc(d.label)+'</span></div><a class="pp-btn'+(hot?' hot':'')+'" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+k+'" data-pdur="'+k+'">Choose this plan</a><ul class="pp-list">'+perks(gold.perks)+'</ul></div>';
     });
     /* phone view */
-    var isFree=tab==="free",dd=isFree?null:DURS[tab];
-    var tabs='<div class="pm-tabs" role="tablist"><button type="button" role="tab" data-tab="free"'+(isFree?' class="on"':'')+'>Free</button>'+[lowK,hiK].map(function(k){return '<button type="button" role="tab" data-tab="'+k+'"'+(tab===k?' class="on"':'')+'>'+esc(DURS[k].label)+'</button>'}).join("")+'</div>';
+    var isFree=false,dd=isFree?null:DURS[tab];
+    var tabs='<div class="pm-tabs" role="tablist">'+[lowK,hiK].map(function(k){return '<button type="button" role="tab" data-tab="'+k+'"'+(tab===k?' class="on"':'')+'>'+esc(DURS[k].label)+'</button>'}).join("")+'</div>';
     var hero='<div class="pm-hero"><div class="pm-emb">'+EMB[isFree?"free":tab]+'</div><div class="pm-most">'+(tab===hiK&&keys.length>1?'Most people buy':isFree?'Start here':'Quick start')+'</div></div>';
     var tiles='<div class="pm-tiles"><div><span>VIP tips</span><b>'+(isFree?'0':'2-6')+'<i>/day</i></b></div><div><span>Duration</span><b>'+(isFree?'Free':esc(dd.label))+'</b></div></div>';
     var box='<div class="pm-perks"><h4>'+(isFree?'What you get':'VIP privileges')+'</h4><ul class="pp-list">'+perks(isFree?free.perks:gold.perks)+'</ul></div>';
