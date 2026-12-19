@@ -509,8 +509,15 @@
       var kids = Array.prototype.slice.call(main.children);
       var h2 = main.querySelector("h2");
       main.appendChild(cols); cols.appendChild(left); cols.appendChild(rail);
-      kids.forEach(function (k) { if (k === h2) left.appendChild(inl); left.appendChild(k); });
-      if (!inl.parentNode) left.appendChild(inl);
+      var hs2 = hubSpots();
+      kids.forEach(function (k) {
+        if (k === hs2.before) left.appendChild(inl1);
+        if (!hs2.after && k === hs2.beforeH2) left.appendChild(inl2);
+        left.appendChild(k);
+        if (hs2.after && k === hs2.after) left.appendChild(inl2);
+      });
+      if (!inl1.parentNode) left.appendChild(inl1);
+      if (!inl2.parentNode) left.appendChild(inl2);
     }
     rail.appendChild(slot("c", "pb-c"));
     var dwrap = doc.createElement("div"); dwrap.className = "pb-d"; dwrap.appendChild(slot("d"));
@@ -663,20 +670,31 @@
     });
   }
 
+  /* generated pages (hub kind): where the two ads go. Ad 1 sits right above the table, ad 2 right under it (and its note lines).
+     With no table yet (e.g. a 2/5 odds slip that is "incoming") ad 1 sits under the intro and ad 2 before the first heading. */
+  function hubSpots() {
+    var wrap = null, k, kids = main.children;
+    for (k = 0; k < kids.length; k++) if (kids[k].tagName === "DIV" && kids[k].querySelector("table")) { wrap = kids[k]; break; }
+    if (wrap) { var end = wrap; while (end.nextElementSibling && end.nextElementSibling.tagName === "P") end = end.nextElementSibling; return { before: wrap, after: end }; }
+    var h2 = main.querySelector("h2"), p1 = main.querySelector("h1 + p");
+    return { before: p1 ? p1.nextElementSibling || h2 : h2, after: null, beforeH2: h2 };
+  }
   var pbuilt = false;
   function buildPhoneInner() {
     if (pbuilt) return; pbuilt = true;
-    var st = doc.createElement("style"); st.textContent = "@media(max-width:767.98px){.pbp-ad{margin:0 0 18px;text-align:center}.pbp-ad .pbad{margin:0 auto}}"; doc.head.appendChild(st);
+    var st = doc.createElement("style"); st.textContent = "@media(max-width:767.98px){.pbp-ad{margin:12px 0 18px;text-align:center}.pbp-ad .pbad{margin:0 auto}}"; doc.head.appendChild(st);
     function mk(k, x) { var e = doc.createElement("div"); e.className = "pbp-ad"; e.setAttribute("aria-label", "Advertisement"); e.appendChild(slot(k, x)); return e; }
     var anchor = null;
     if (kind === "pred") anchor = main.querySelector("[data-bigtable]");
     else if (kind === "cat") anchor = main.querySelector("[data-cat]");
     else { var h = main.querySelector("h2"); anchor = h || main.firstElementChild; }
     if (!anchor) return;
-    var a1 = mk("m");
-    if (kind === "hub") anchor.parentNode.insertBefore(a1, anchor); else anchor.parentNode.insertBefore(a1, anchor);
-    var a2 = mk("c", "pb-late");
-    if (kind === "hub") main.appendChild(a2); else anchor.parentNode.insertBefore(a2, anchor.nextSibling);
+    var a1 = mk("m"), a2 = mk("c", "pb-late");
+    if (kind === "hub") {
+      var hs = hubSpots();
+      if (hs.after) { hs.before.parentNode.insertBefore(a1, hs.before); hs.after.parentNode.insertBefore(a2, hs.after.nextSibling); }
+      else { var h2x = hs.beforeH2 || anchor; h2x.parentNode.insertBefore(a1, hs.before || h2x); h2x.parentNode.insertBefore(a2, h2x); }
+    } else { anchor.parentNode.insertBefore(a1, anchor); anchor.parentNode.insertBefore(a2, anchor.nextSibling); }
   }
   function buildPhone() {
     if (pbuilt || built) return;
