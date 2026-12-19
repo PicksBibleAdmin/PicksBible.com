@@ -525,8 +525,42 @@ $$("[data-bigtable]").forEach(function(el){
   var propsWrap=el.nextElementSibling;
   if(!propsWrap||!propsWrap.hasAttribute("data-props-wrap"))propsWrap=null;
 
-  var expert=el.hasAttribute("data-expert");   /* Expert Tips page: same switcher / day tabs / date picker, expert-tip rows */
+  var expert=el.hasAttribute("data-expert");
+  /* market tabs (All, 1X2, BTTS ...) filter this table in place; ?m=btts etc. also works as a link */
+  var mkBar=document.querySelector(".xtabs[data-mkbar]"), mk=(new URLSearchParams(location.search).get("m")||"");
+  var MKN={"1x2":"1X2","btts":"BTTS","over":"Over 2.5","under":"Under 2.5","dc":"Double Chance","cs":"Correct Score","ml":"Moneyline","spread":"Spread","ou":"Over/Under"};
+  function mkOk(m){
+    if(!mk||!mkBar)return true;
+    var p=String(m.pk||m.tip||"");
+    switch(mk){
+      case "1x2":return p==="1"||p==="X"||p==="2";
+      case "btts":return !!m.gg;
+      case "over":return m.ou==="Over";
+      case "under":return m.ou==="Under";
+      case "dc":return p==="1X"||p==="X2"||p==="12"||!!m.dc;
+      case "cs":return !!m.cs;
+      case "ml":return p==="1"||p==="2";
+      case "spread":return !!m.spread;
+      case "ou":return !!m.ts;
+    }
+    return true;
+  }
+  function mkFilter(l){return l.filter(mkOk)}
+  function mkEmpty(){return '<p class="note center" style="padding:28px 10px">No '+esc(MKN[mk]||"")+' tips for this day yet. Try another date or tap All.</p>'}
+  function mkSync(){if(!mkBar)return;$$("a[data-mk]",mkBar).forEach(function(a){if((a.dataset.mk||"")===mk)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+    var a=mkBar.querySelector("[aria-current]");if(a&&mkBar.scrollWidth>mkBar.clientWidth)mkBar.scrollLeft=Math.max(0,a.offsetLeft-16)}
+  if(mkBar){
+    if(mk==="props"&&mkBar.dataset.mkbar!=="basketball")mk="";
+    $$("a[data-mk]",mkBar).forEach(function(a){a.addEventListener("click",function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
+      mk=a.dataset.mk||"";
+      try{var u=new URL(location.href);if(mk)u.searchParams.set("m",mk);else u.searchParams.delete("m");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(x){}
+      if(mk==="props"){mkSync();var pw=document.querySelector("[data-props-wrap]");if(pw){pw.hidden=false;pw.scrollIntoView({behavior:"smooth",block:"start"})}return}
+      draw();
+    })});
+  }   /* Expert Tips page: same switcher / day tabs / date picker, expert-tip rows */
   function draw(){
+    mkSync();
     window.__pbSport=sport;document.dispatchEvent(new CustomEvent("pb:sport",{detail:sport}));
     window.__pbDay=customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day]);document.dispatchEvent(new CustomEvent("pb:day",{detail:window.__pbDay}));
     putUrl(window.__pbDay,sport);
@@ -545,12 +579,15 @@ $$("[data-bigtable]").forEach(function(el){
     }
     if(customDate){
       var ymd=customDate.getFullYear()+"-"+("0"+(customDate.getMonth()+1)).slice(-2)+"-"+("0"+customDate.getDate()).slice(-2);
-      var cl=((D.byDate&&D.byDate[sport]&&D.byDate[sport][ymd])||[]).filter(lgMatch).filter(function(m){return !expert||m.xp});
+      var cl=mkFilter(((D.byDate&&D.byDate[sport]&&D.byDate[sport][ymd])||[]).filter(lgMatch).filter(function(m){return !expert||m.xp}));
+      if(mk&&!cl.length){$("[data-slot=table]",el).innerHTML=mkEmpty();return}
       if(cl.length){$("[data-slot=table]",el).innerHTML=sport==="football"?footballTable(cl):basketballTable(cl);return}
       $("[data-slot=table]",el).innerHTML=expert?'<p class="note center" style="padding:28px 10px">No Banker Bet of the Day selected for this day yet. Try another date.</p>':'<p class="note center" style="padding:28px 10px">No published predictions for this date yet. Try Yesterday, Today or Tomorrow above, or pick another date.</p>';
       return;
     }
-    var list=D[sport][day].filter(lgMatch).filter(function(m){return !expert||m.xp});
+    var list=mkFilter(D[sport][day].filter(lgMatch).filter(function(m){return !expert||m.xp}));
+    mkSync();
+    if(mk&&!list.length){$("[data-slot=table]",el).innerHTML=mkEmpty();return}
     if(expert&&!list.length){$("[data-slot=table]",el).innerHTML='<p class="note center" style="padding:28px 10px">No Banker Bet of the Day selected for this day yet. Try another date.</p>';return}
     $("[data-slot=table]",el).innerHTML=sport==="football"?footballTable(list):basketballTable(list);
   }
@@ -599,7 +636,7 @@ $$("[data-bigtable]").forEach(function(el){
 });
 
 
-/* ---------- HOME PAGE: hero filters, Expert Tip, Bets of the Day, VIP, Sure Predictions (10 max) ----------
+/* ---------- HOME PAGE: hero filters, Expert Tip, Bets of the Day, VIP, Sure Predictions (20 max) ----------
    Expert Tip, Bets of the Day and VIP Results come from the admin page ("5. Home boxes" tab) through the public snapshot. */
 function ymdOf(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function getET(sport,ymd){
@@ -743,7 +780,7 @@ $$("[data-home]").forEach(function(hero){
     var t=$("[data-slot=title]",sure);
     t.textContent="Sure "+(sport==="football"?"⚽ Football":"🏀 Basketball")+" Predictions \u2014 "+(pbDateW(ymd)||title);
     var all=$("[data-sureall]",sure.parentNode)||$("[data-sureall]");if(all)all.href=sport==="football"?"football-predictions.html":"basketball-predictions.html";
-    var short=list.filter(function(m){return m.sure}).slice(0,10);
+    var short=list.filter(function(m){return m.sure}).slice(0,20);
     $("[data-slot=table]",sure).innerHTML=short.length?(sport==="football"?footballTable(short):basketballTable(short)):'<p class="note center" style="padding:28px 10px">No sure predictions posted for this day yet.</p>';
     /* Best Player Props are basketball-only: show them on the home page only while Basketball is selected */
     if(!propsWrap||!propsWrap.isConnected)propsWrap=document.querySelector("[data-props-wrap]");if(propsWrap)propsWrap.hidden=(sport!=="basketball");

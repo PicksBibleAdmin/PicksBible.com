@@ -43,6 +43,9 @@
   css.id = "pbAdsCss";
   css.textContent =
     ".pbad{display:block;margin:0 auto;max-width:100%}" +
+    /* no empty ad slots anywhere: a slot with no advertiser (and no partner banner filled in) is not shown at all */
+    ".pb-22s{display:flex!important;align-items:center;gap:16px;height:84px;padding:6px 16px;border-radius:12px;background:#0b1220;color:#fff;text-decoration:none;overflow:hidden}.pb-22t{flex:1;min-width:0;font:700 17px/1.25 var(--body,sans-serif)}.pb-22b{flex:none;background:#f9a01b;color:#2a1a00;border-radius:999px;padding:10px 18px;font:800 14px var(--body,sans-serif)}" +
+    ".pbad[data-vacant]:not([data-pa]),.pb-inl:has(.pbad[data-vacant]:not([data-pa])),.adwide,.ads,section[aria-label=\"Advertising\"]{display:none!important}" +
     ".pbad-lbl{display:block;text-align:center;font:600 10px/1 var(--body,sans-serif);letter-spacing:.14em;color:var(--muted,#94A3B8);text-transform:uppercase;margin:0 0 6px}" +
     ".pbad a.pbad-l{display:block;line-height:0;border-radius:8px;overflow:hidden}" +
     ".pbad img{display:block;width:100%;height:auto;border-radius:8px}" +
@@ -116,6 +119,10 @@
     /* layout: tablet */
     "@media(min-width:768px) and (max-width:1099.98px){" +
     ".pb-inl{display:flex;flex-direction:column;align-items:center;gap:18px;margin:6px 0 22px}" +
+    ".pb-inl .pbad{width:100%!important;max-width:none;height:auto!important}.pb-inl .pbad img{width:100%;height:auto;max-height:110px;object-fit:contain;display:block}" +
+    /* thin strips, not tall boxes */
+    ".pb-inl .pbq-rot,.pb-inl .pbq,.pb-inl .pbad-ph{aspect-ratio:auto!important;height:84px!important;min-height:0!important;max-height:84px!important;width:100%;padding-block:0!important;display:flex;align-items:center;flex-direction:row;justify-content:space-between;gap:14px;overflow:hidden}" +
+    ".pb-inl .pbq-rot{display:block}.pb-inl .pbq{padding-inline:18px}.pb-inl .pbq-t{margin:0;font-size:16px}.pb-inl .pbad-ph small{margin:0}" +
         "}" +
     /* catfish: 320x50 on phones, 728x90 on tablet and desktop */
     ".pb-cf{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:rgba(2,6,23,.97);border-top:1px solid #1E293B;padding:5px 0 calc(5px + env(safe-area-inset-bottom,0px));text-align:center}" +
@@ -423,6 +430,9 @@
     var left = doc.createElement("div"); left.className = "pb-main";
     var rail = doc.createElement("aside"); rail.className = "pb-rail"; rail.setAttribute("aria-label", "Advertising");
     var inl = doc.createElement("div"); inl.className = "pb-inl"; inl.appendChild(slot("c")); inl.appendChild(slot("f"));
+    /* tablet / desktop view on a phone: ad 1 sits above the table (home: above Bets of the Day, other pages: under the VIP banner), ad 2 under the table */
+    var inl1 = doc.createElement("div"); inl1.className = "pb-inl pb-inl1"; inl1.appendChild(slot("m"));
+    var inl2 = doc.createElement("div"); inl2.className = "pb-inl pb-inl2"; inl2.appendChild(slot("f"));
     function mount(anchor) { anchor.parentNode.insertBefore(cols, anchor); cols.appendChild(left); cols.appendChild(rail); }
 
     if (kind === "home") {
@@ -445,7 +455,7 @@
       if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); trk.className += " pbt-in"; }
       else left.appendChild(trk);
       startTracker(trk);
-      left.appendChild(inl); left.appendChild(sure);
+      pair.insertBefore(inl1, botd); left.appendChild(sure); left.appendChild(inl2);
       /* on a wide screen the banker half shows ONE sport at a time: the visitor's own pick (saved sport), football by default */
       function single() {
         if (!window.matchMedia("(min-width:1100px)").matches) return true;
@@ -482,7 +492,8 @@
     } else if (kind === "pred") {
       var big = main.querySelector("[data-bigtable]"); if (!big) return;
       mount(big);
-      left.appendChild(big); left.appendChild(inl);
+      cols.parentNode.insertBefore(inl1, cols);
+      left.appendChild(big); left.appendChild(inl2);
       var pw = main.querySelector("[data-props-wrap]"); if (pw) left.appendChild(pw);
     } else if (kind === "cat") {
       var cat = main.querySelector("[data-cat]"); if (!cat) return;
@@ -491,7 +502,8 @@
       if (pprops && ptbl && cat.getAttribute("data-cat") === "basketball:props") { ptbl.parentNode.insertBefore(pprops, ptbl); ptbl.hidden = true; pprops.classList.add("pb-props-in"); }
       var after = []; for (var nx = cat.nextElementSibling; nx; nx = nx.nextElementSibling) after.push(nx);
       mount(cat);
-      left.appendChild(cat); left.appendChild(inl);
+      cols.parentNode.insertBefore(inl1, cols);
+      left.appendChild(cat); left.appendChild(inl2);
       after.forEach(function (e) { if (e !== pprops) left.appendChild(e); }); /* the table that follows (player props etc.) belongs next to the ads, not under them */
     } else if (kind === "hub") {
       var kids = Array.prototype.slice.call(main.children);
@@ -518,7 +530,6 @@
     var hcss = doc.createElement("style"); hcss.id = "pbhCss";
     hcss.textContent =
       "body.pbh .hero .wrap>h1,body.pbh .hero .wrap>p{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}" +
-      "body.pbh .hero .hdates{display:none}" +
       "body.pbh .hero{padding-top:14px!important;padding-bottom:12px!important}" +
       ".pbp-hero{position:relative;background:#f5b400;border:2px solid #1a1200;border-radius:14px;padding:14px;box-shadow:0 6px 16px rgba(26,18,0,.28);color:#1a1200}" +
       ".pbp-hero small{display:block;font:700 11px var(--body,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#3a1766;margin-bottom:3px}" +
@@ -555,6 +566,8 @@
       ".pbp-chips{margin:0}.pbp-chips button{flex:none;padding:8px 16px}" +
       "}";
     doc.head.appendChild(hcss);
+    /* the gold "Sure predictions platform" card is switched off: the page keeps its own Yesterday / Today / Tomorrow / calendar / VIP buttons */
+    return;
 
     var strip = hw.querySelector(".hdates"), cal = hero.querySelector("[data-hcal]");
     var card = doc.createElement("div"); card.className = "pbp-hero";
@@ -722,18 +735,33 @@
     var A = window.PB_AFF; if (!A || !A.list) return null;
     return A.list.filter(function (p) { var c = p.cc || []; return /22\s*-?\s*bet/i.test(p.name || "") && /^https:\/\//i.test(p.url || "") && (!c.length || (A.cc && c.indexOf(A.cc) >= 0)); })[0] || null;
   }
+  /* every slot with no advertiser: the top-most slot shows the PicksBible Premium / Telegram promo (6s switching),
+     every slot under a table shows 22Bet. If 22Bet is not available to this visitor (no partner link for the country), the
+     slot shows the Premium / Telegram promo instead, so no slot is ever left empty. */
+  var fbAt = Date.now();
   function fillPartners() {
-    var p = ad22Partner(); if (!p) return;
-    var phone = window.matchMedia("(max-width:767.98px)").matches, tab = window.matchMedia("(min-width:768px) and (max-width:1099.98px)").matches;
-    var slots = doc.querySelectorAll(".pbad[data-vacant]");
+    var p = ad22Partner();
+    var slots = doc.querySelectorAll(".pbad[data-vacant]:not([data-pa])");
+    if (!slots.length) return;
+    var A = window.PB_AFF, loaded = !!(A && A.list && A.list.length), wait = Date.now() - fbAt < 6000;
+    if (!p && !loaded && wait) return;
     for (var i = 0; i < slots.length; i++) {
-      var s = slots[i], key = s.getAttribute("data-ad"), late = s.classList.contains("pb-late");
-      if (!(key === "d" || (key === "c" && late && phone) || (key === "f" && tab))) continue;
-      if (s.getAttribute("data-pa") === p.id) continue;
-      var ph = s.querySelector(".pbad-ph"); if (!ph) continue;
+      var s = slots[i], key = s.getAttribute("data-ad"), ph = s.querySelector(".pbad-ph"); if (!ph) continue;
+      if (!p) {
+        var wide = key === "f" || key === "m" || !!s.closest(".pb-inl,.pbp-ad");
+        var hh = house(wide ? "m" : "c"); if (!hh) continue;
+        var tmp = doc.createElement("div"); tmp.innerHTML = hh;
+        ph.replaceWith(tmp.firstChild); s.setAttribute("data-pa", "promo"); s.classList.add("pbad-house"); s.style.minHeight = ""; continue;
+      }
       var a = doc.createElement("a"); a.className = "pbad-l"; a.href = p.url; a.target = "_blank"; a.rel = "sponsored nofollow noopener"; a.setAttribute("data-pl", "ad"); a.setAttribute("data-pn", p.name);
-      var im = doc.createElement("img"); im.src = AD22; im.alt = AD22ALT; im.width = 861; im.height = 667; im.loading = "lazy"; im.style.cssText = key === "f" ? "width:300px;max-width:100%;height:auto;border-radius:8px;margin:0 auto" : "width:100%;height:auto;border-radius:8px";
-      a.appendChild(im); ph.replaceWith(a); s.setAttribute("data-pa", p.id); s.style.minHeight = "";
+      var im = doc.createElement("img"); im.src = AD22; im.alt = AD22ALT; im.width = 861; im.height = 667; im.loading = "lazy"; im.style.cssText = "width:100%;height:auto;border-radius:8px";
+      if (key === "f") {
+        im.style.cssText = "height:72px;width:auto;max-width:30%;object-fit:contain;border-radius:8px;flex:none";
+        a.className += " pb-22s"; a.appendChild(im);
+        var tx = doc.createElement("span"); tx.className = "pb-22t"; tx.textContent = "100% welcome bonus on your first deposit"; a.appendChild(tx);
+        var bt = doc.createElement("span"); bt.className = "pb-22b"; bt.textContent = "Claim bonus"; a.appendChild(bt);
+      } else a.appendChild(im);
+      ph.replaceWith(a); s.setAttribute("data-pa", p.id); s.style.minHeight = "";
     }
   }
   setInterval(fillPartners, 800);

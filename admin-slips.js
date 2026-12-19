@@ -70,15 +70,14 @@
 #tab-slips .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
 @media(max-width:700px){#tab-slips .sr{grid-template-columns:26px minmax(0,1fr) 92px}#tab-slips .sr .tm,#tab-slips .sr .cf{display:none}}
 </style>
-<p class="hint">Pick the matches for the 2 odds or 5 odds slip. Only live matches with a tip and odds are listed. Save it and the public page shows it within a few minutes.</p>
+<p class="hint">Pick the matches for the 2 odds or 5 odds slip. Only live matches with a tip and odds are listed. Save it and the public page shows it within a few minutes. The pages never build a slip by themselves: until you save one they say the selection is incoming.</p>
 <div class="sb">
   <label>Date<br><input type="date" id="slDate"></label>
   <div><span style="display:block;font-size:13px;color:var(--muted)">Slip</span><div class="seg"><button data-t="2">2 odds</button><button data-t="5">5 odds</button></div></div>
 </div>
 <div class="card"><h3>Matches</h3><div id="slList"></div></div>
 <div class="sum"><div id="slSum"></div><div style="display:flex;gap:8px"><button class="btn g" id="slClear">Clear</button><button class="btn" id="slSave">Save slip</button></div></div>
-<div class="card"><h3>Saved slips</h3><div id="slSaved"></div></div>
-<div class="card"><h3>When I have not made a slip</h3><div id="slAuto" style="padding:12px 14px"></div></div>`;
+<div class="card"><h3>Saved slips</h3><div id="slSaved"></div></div>`;
     const anchor = $("#tab-xtips") || $("#tab-live") || $("#tab-hub");
     if (anchor) anchor.insertAdjacentElement("afterend", sec); else document.body.appendChild(sec);
     date = todayStr();
@@ -124,12 +123,6 @@
     }).join("") : '<div style="padding:14px;color:var(--muted)">No slips saved yet.</div>';
     $("#slSaved").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { const x = doc.items.find(i => i.id === b.dataset.edit); if (!x) return; date = x.date; target = +x.target; $("#slDate").value = date; sel = x.ids.slice(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("#slSaved").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Delete this slip?")) return; doc.items = doc.items.filter(i => i.id !== b.dataset.del); try { await save(); toast("Deleted"); } catch (e) { toast("Failed: " + (e.message || e)); } loadSaved(); render(); });
-    // auto fallback
-    $("#slAuto").innerHTML = [2, 5].map(t => `<label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px"><input type="checkbox" data-auto="${t}" ${(doc.autoOff || []).indexOf(t) < 0 ? "checked" : ""}><span><b>${t} odds page: show the automatic slip when I have not made one</b><br><small style="color:var(--muted)">Untick it and the page shows only slips you made, and its win record counts only your slips.</small></span></label>`).join("");
-    $("#slAuto").querySelectorAll("[data-auto]").forEach(c => c.onchange = async () => {
-      const t = +c.dataset.auto; const off = (doc.autoOff || []).filter(x => x !== t); if (!c.checked) off.push(t); doc.autoOff = off;
-      try { await save(); toast("Saved"); } catch (e) { toast("Failed: " + (e.message || e)); }
-    });
   }
 
   const iv = setInterval(() => { if (document.querySelector("nav.tabs") && typeof Store !== "undefined" && Store.fs && typeof db !== "undefined" && (document.querySelector('[data-tab="live"]') || document.querySelector('[data-tab="xtips"]'))) { clearInterval(iv); mount(); loadSaved(); } }, 400);

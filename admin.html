@@ -218,7 +218,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
 <section id="tab-fbtable" hidden>
   <div class="card">
     <h2>Football table <span class="muted" id="fbCount"></span></h2>
-    <p class="note">One row per football fixture (add fixtures in tab 1). Switch <b>Sure</b> on for the matches your analysts hand-pick for the home page "Sure predictions" box (max 10 per day). Enter the odds for 1, X and 2, choose your <b>Tip</b> (1, X, 2, 1X, X2 or 12; for 1X, X2 and 12 type the bookmaker price in the small box that appears under the Tip, for 1, X and 2 the price fills itself in), then your <b>GG/NG</b> and <b>Over/Under 2.5</b> picks with their odds, add a correct-score tip, and switch the match <b>Live</b>. Changes save automatically.</p>
+    <p class="note">One row per football fixture (add fixtures in tab 1). Switch <b>Sure</b> on for the matches your analysts hand-pick for the home page "Sure predictions" box (max 20 per day). Enter the odds for 1, X and 2, choose your <b>Tip</b> (1, X, 2, 1X, X2 or 12; for 1X, X2 and 12 type the bookmaker price in the small box that appears under the Tip, for 1, X and 2 the price fills itself in), then your <b>GG/NG</b> and <b>Over/Under 2.5</b> picks with their odds, add a correct-score tip, and switch the match <b>Live</b>. Changes save automatically.</p>
     <div class="tbl"><table class="ft">
       <thead><tr><th>Time</th><th>Competition</th><th>Home</th><th>Away</th><th>1</th><th>X</th><th>2</th><th>Tip</th><th>Confidence %</th><th>Over / Under 2.5</th><th>BTTS</th><th>CS tip</th><th>Result</th><th>Sure</th><th>⭐ Banker Bet</th><th>Live</th></tr></thead>
       <tbody id="fbBody"></tbody>
@@ -230,7 +230,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
 <section id="tab-bbtable" hidden>
   <div class="card">
     <h2>Basketball table <span class="muted" id="bbCount"></span></h2>
-    <p class="note">One row per basketball fixture (add fixtures in tab 1, choose Basketball). Switch <b>Sure</b> on for the games your analysts hand-pick for the home page "Sure predictions" box (max 10 per day). Enter the odds for Home and Away, choose your <b>Tip</b> (1 or 2) with an optional spread under it (e.g. <b>-6.5</b> or <b>+10.5</b>, so the tip reads "1 -6.5" or "2 +10.5"; leave the spread empty for a straight win) and its odds, then the <b>point total tip</b> (Over/Under and the line), and switch the game <b>Live</b>. Changes save automatically.</p>
+    <p class="note">One row per basketball fixture (add fixtures in tab 1, choose Basketball). Switch <b>Sure</b> on for the games your analysts hand-pick for the home page "Sure predictions" box (max 20 per day). Enter the odds for Home and Away, choose your <b>Tip</b> (1 or 2) with an optional spread under it (e.g. <b>-6.5</b> or <b>+10.5</b>, so the tip reads "1 -6.5" or "2 +10.5"; leave the spread empty for a straight win) and its odds, then the <b>point total tip</b> (Over/Under and the line), and switch the game <b>Live</b>. Changes save automatically.</p>
     <div class="tbl"><table class="ft">
       <thead><tr><th>Time</th><th>Competition</th><th>Home</th><th>Away</th><th>Home win (1)</th><th>Away win (2)</th><th>Tip</th><th>Confidence %</th><th>Point total tip</th><th>Result</th><th>Sure</th><th>⭐ Banker Bet</th><th>Live</th></tr></thead>
       <tbody id="bbBody"></tbody>
@@ -274,7 +274,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
       <thead><tr><th>Time</th><th>Competition</th><th>Match</th><th>Our tip</th><th>Result</th><th>Final score</th></tr></thead>
       <tbody id="rsBody"></tbody>
     </table></div>
-    <p class="note" style="margin-top:12px">The <b>Sure predictions</b> box on the home page is taken from this table (the picks your analysts switch on as <b>Sure</b> in the Football and Basketball table tabs, up to 10 per sport per day), so settling a tip here updates it too.</p>
+    <p class="note" style="margin-top:12px">The <b>Sure predictions</b> box on the home page is taken from this table (the picks your analysts switch on as <b>Sure</b> in the Football and Basketball table tabs, up to 20 per sport per day), so settling a tip here updates it too.</p>
   </div>
   <div class="card">
     <h2>Banker Bet of the Day <span class="muted" id="rsEtCount"></span></h2>
@@ -748,7 +748,7 @@ $("#bbBody").addEventListener("change", e => {
   if(el.dataset.f==="kickoff"){ if(!el.value) return; f.kickoff = el.value; commit(); toast("Date and time updated"); return; }
   if(el.dataset.f==="sure" && el.checked){
     const day=String(f.kickoff).slice(0,10), box=x=>x.sport==="basketball"?(x.bb||{}):(x.fb||{});
-    if(db.fixtures.filter(x=>x.id!==f.id && x.sport===f.sport && String(x.kickoff).slice(0,10)===day && box(x).sure).length>=10){ toast("Maximum 10 Sure predictions per sport per day. Untick one first."); el.checked=false; return; }
+    if(db.fixtures.filter(x=>x.id!==f.id && x.sport===f.sport && String(x.kickoff).slice(0,10)===day && box(x).sure).length>=20){ toast("Maximum 20 Sure predictions per sport per day. Untick one first."); el.checked=false; return; }
   }
   if(el.dataset.f==="xp"){ f.xp = el.checked; Store.save(db); $("#stats").textContent = statsText(); toast(el.checked?"Added to Banker Bet of the Day":"Removed from Banker Bet of the Day"); return; }
   f.bb = bbOf(f);
@@ -761,7 +761,7 @@ $("#fbBody").addEventListener("change", e => {
   if(el.dataset.f==="kickoff"){ if(!el.value) return; f.kickoff = el.value; commit(); toast("Date and time updated"); return; }
   if(el.dataset.f==="sure" && el.checked){
     const day=String(f.kickoff).slice(0,10), box=x=>x.sport==="basketball"?(x.bb||{}):(x.fb||{});
-    if(db.fixtures.filter(x=>x.id!==f.id && x.sport===f.sport && String(x.kickoff).slice(0,10)===day && box(x).sure).length>=10){ toast("Maximum 10 Sure predictions per sport per day. Untick one first."); el.checked=false; return; }
+    if(db.fixtures.filter(x=>x.id!==f.id && x.sport===f.sport && String(x.kickoff).slice(0,10)===day && box(x).sure).length>=20){ toast("Maximum 20 Sure predictions per sport per day. Untick one first."); el.checked=false; return; }
   }
   if(el.dataset.f==="xp"){ f.xp = el.checked; Store.save(db); $("#stats").textContent = statsText(); toast(el.checked?"Added to Banker Bet of the Day":"Removed from Banker Bet of the Day"); return; }
   f.fb = fbOf(f);
