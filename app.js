@@ -548,19 +548,40 @@ $$("[data-bigtable]").forEach(function(el){
   function mkFilter(l){return l.filter(mkOk)}
   function mkEmpty(){return '<p class="note center" style="padding:28px 10px">No '+esc(MKN[mk]||"")+' tips for this day yet. Try another date or tap All.</p>'}
   function mkSync(){if(!mkBar)return;$$("a[data-mk]",mkBar).forEach(function(a){if((a.dataset.mk||"")===mk)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-    var a=mkBar.querySelector("[aria-current]");if(a&&mkBar.scrollWidth>mkBar.clientWidth)mkBar.scrollLeft=Math.max(0,a.offsetLeft-16)}
-  if(mkBar){
+    var a=mkBar.querySelector("[aria-current]");if(!mk){mkBar.scrollLeft=0;return}if(a&&mkBar.scrollWidth>mkBar.clientWidth)mkBar.scrollLeft=Math.max(0,a.offsetLeft-16)}
+  /* Yesterday / Today / Tomorrow / Weekend / All predictions pages have no fixed sport: they get the same filter bar, built here.
+     First button = the other sport (switches in place), then that sport's market filters. */
+  var mkDyn=!fixed&&!expert&&!mkBar;
+  var MKS={football:[["","All"],["1x2","1X2"],["btts","BTTS"],["over","Over 2.5"],["under","Under 2.5"],["dc","Double Chance"],["cs","Correct Score"]],basketball:[["","All"],["ml","Moneyline"],["spread","Spread"],["ou","Over/Under"],["props","Player Props"]]};
+  function mkBuild(){
+    if(!mkDyn)return;
+    if(!mkBar){var mn=el.closest("main")||document.body;mkBar=document.createElement("nav");mkBar.className="xtabs";mkBar.setAttribute("aria-label","Markets");mn.insertBefore(mkBar,mn.firstChild);
+      mkBar.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
+        if(a.hasAttribute("data-swap")){sport=a.dataset.swap;league="";lgBuilt=false;store("pb.sport",sport);draw();return}
+        mkPick(a.dataset.mk||"")})}
+    if(mkBar.dataset.mkbar===sport)return;
+    if(mkBar.dataset.mkbar){mk="";try{var u=new URL(location.href);u.searchParams.delete("m");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(x){}}
+    mkBar.dataset.mkbar=sport;
+    var other=sport==="football"?"basketball":"football";
+    mkBar.setAttribute("aria-label",(sport==="football"?"Football":"Basketball")+" markets");
+    mkBar.innerHTML='<a href="#" data-swap="'+other+'">'+(other==="football"?"Football":"Basketball")+'</a>'+MKS[sport].map(function(x){return '<a href="#" data-mk="'+x[0]+'">'+x[1]+'</a>'}).join("");
+  }
+  function mkPick(v){
+    mk=v;
+    try{var u=new URL(location.href);if(mk)u.searchParams.set("m",mk);else u.searchParams.delete("m");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(x){}
+    if(mk==="props"){mkSync();var pw=document.querySelector("[data-props-wrap]");if(pw){pw.hidden=false;pw.scrollIntoView({behavior:"smooth",block:"start"})}return}
+    draw();
+  }
+  if(mkDyn)mkBuild();
+  if(mkBar&&!mkDyn){
     if(mk==="props"&&mkBar.dataset.mkbar!=="basketball")mk="";
     $$("a[data-mk]",mkBar).forEach(function(a){a.addEventListener("click",function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();
-      mk=a.dataset.mk||"";
-      try{var u=new URL(location.href);if(mk)u.searchParams.set("m",mk);else u.searchParams.delete("m");history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(x){}
-      if(mk==="props"){mkSync();var pw=document.querySelector("[data-props-wrap]");if(pw){pw.hidden=false;pw.scrollIntoView({behavior:"smooth",block:"start"})}return}
-      draw();
+      mkPick(a.dataset.mk||"");
     })});
   }   /* Expert Tips page: same switcher / day tabs / date picker, expert-tip rows */
   function draw(){
-    mkSync();
+    mkBuild();mkSync();
     window.__pbSport=sport;document.dispatchEvent(new CustomEvent("pb:sport",{detail:sport}));
     window.__pbDay=customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day]);document.dispatchEvent(new CustomEvent("pb:day",{detail:window.__pbDay}));
     putUrl(window.__pbDay,sport);

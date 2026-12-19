@@ -1679,7 +1679,7 @@ main.wrap>.xtabs{margin-top:14px}
 .drawer nav details.dg>summary{padding:11px 12px!important;margin:0!important}
 body:has(.drawer:not([hidden])) .pb-cf{display:none!important}
 @media(min-width:1000px) and (max-width:1439px){.desk-nav{gap:0;flex-wrap:nowrap}.top .desk-nav>a,.top .desk-nav>.dd>.ddt{padding:8px 8px;font-size:13.5px;white-space:nowrap}.top .wrap{gap:14px}}
-@media(min-width:1000px) and (max-width:1179px){.top .desk-nav>a[href="about.html"],.top .desk-nav>a[href="contact.html"]{display:none}}
+@media(min-width:1000px) and (max-width:1179px){.top .desk-nav>a[href="about.html"],.top .desk-nav>a[href="contact.html"],.top .desk-nav>a[href="/about.html"],.top .desk-nav>a[href="/contact.html"]{display:none}}
 /* expert-tip tabs: underline style like the reference */
 .xtabs{gap:2px;border-bottom:1px solid var(--line);padding:0;margin:14px 0 14px}
 .xtabs a{background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0;min-height:48px;padding:0 15px;color:var(--muted);font:700 15px var(--body)}
