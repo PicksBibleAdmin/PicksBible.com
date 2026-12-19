@@ -707,7 +707,19 @@ async function siteShell() {
     return h;
   } catch (e) { return SHELL ? SHELL.h : null; }
 }
-async function skin(html) {
+const VIP_BOX = "<section class=\"sec\" aria-label=\"VIP results\" data-vipbox data-tier=\"bronze\"> <div class=\"vipbox\"> <div class=\"viphead\"><div class=\"vh-l\"><img src=\"/img/pb-logo.png\" alt=\"\" width=\"40\" height=\"29\"><div><h3><span class=\"crown\" aria-hidden=\"true\">&#128081;</span> VIP <b>Results</b> <em class=\"vtier bronze\">&#129351; Gold</em></h3><span class=\"vsub\" data-vipmonth></span></div></div><a class=\"vchat\" href=\"https://wa.me/2349129823308\" target=\"_blank\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z\"/></svg>Chat now</a><div class=\"vh-r\"><span class=\"vstat\" data-vipstat></span><label class=\"hcal vcal\" title=\"Pick a date\"><span class=\"ic\" aria-hidden=\"true\"><svg class=\"cal17\" viewBox=\"0 0 34 34\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"28\" height=\"25\" rx=\"5\" fill=\"#fff\"/><path d=\"M3 11a5 5 0 015-5h18a5 5 0 015 5v3H3z\" fill=\"#ef4444\"/><rect x=\"9\" y=\"2\" width=\"3\" height=\"7\" rx=\"1.5\" fill=\"#cbd5e1\"/><rect x=\"22\" y=\"2\" width=\"3\" height=\"7\" rx=\"1.5\" fill=\"#cbd5e1\"/><text x=\"17\" y=\"27\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-weight=\"800\" font-size=\"13\" fill=\"#1f2937\">17</text></svg></span><input type=\"date\" data-vipcal aria-label=\"Pick a date for VIP results\"></label></div></div> <div class=\"vipscroll\" data-vipdays tabindex=\"0\" aria-label=\"VIP results by day\"></div> <div class=\"swipe\">&#128073; Tap to view settled VIP packages</div> </div> </section>";
+/* the footer / hub pages wear the same frame as the site's prediction pages: an accent word in the heading, the VIP results strip,
+   and a purple title bar on the table. Wording, title, meta, schema and the table itself are not changed. */
+function dress(body) {
+  body = body.replace(/<h1>([^<]*?)<\/h1>/, (all, t) => { const i = t.lastIndexOf(' '); return i < 0 ? all : `<h1>${t.slice(0, i)} <span>${t.slice(i + 1)}</span></h1>`; });
+  const plain = ((body.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '');
+  body = body.replace(/(<\/h1>\s*<p>[\s\S]*?<\/p>)/, all => all + VIP_BOX);
+  const dm = body.match(/<p class="sp-meta">((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,[^<]*)<\/p>/);
+  body = body.replace(/<div class="sp-tbl/, `<div class="bar sp-bar"><span>${plain}${dm ? ' &mdash; ' + dm[1] : ''}</span></div><div class="sp-tbl dressed`);
+  return body;
+}
+const DRESS_CSS = '<style>.sp h1 span{color:var(--cyan)}.sp .sp-bar{margin-top:18px}.sp .sp-tbl.dressed{border-top-left-radius:0;border-top-right-radius:0;margin-top:0}.sp .sec{margin-block:18px}</style>';
+async function skin(html, wear) {
   try {
     const tpl = await siteShell(); if (!tpl) return html;
     const a = html.indexOf('<title>'), b = html.indexOf('<link rel="icon"');
@@ -715,7 +727,7 @@ async function skin(html) {
     const mn = html.match(/<main class="sp wrap">([\s\S]*)<\/main>/);
     if (a < 0 || b < 0 || !st || !mn) return html;
     const head = html.slice(a, b).replace(/<link rel="preconnect"[^>]*>/g, '');
-    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + ld.join('\n')).replace('<!--SEOBODY-->', () => mn[1]);
+    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + (wear ? DRESS_CSS : '') + ld.join('\n')).replace('<!--SEOBODY-->', () => wear ? dress(mn[1]) : mn[1]);
   } catch (e) { return html; }
 }
 
@@ -736,7 +748,7 @@ module.exports = async function handler(req, res) {
     else if (t === 'league') { const L = D.leagues[String(q.slug || '')]; html = L && leaguePage(L, D); }
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
     else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : SLIPS[String(q.slug)] ? slipPage(String(q.slug), D) : hubPage(String(q.slug || ''), D);
-    return html ? send(200, 'text/html; charset=utf-8', await skin(html)) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
+    return html ? send(200, 'text/html; charset=utf-8', await skin(html, t === 'hub')) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
   } catch (e) {
     // never cache an error: crawlers must not see an empty page
     console.error('seo error', e && e.message);
