@@ -579,14 +579,28 @@ function buildSlip(list, target) {
 }
 /* Slips picked by hand in the admin (public/slips). A slip only counts if every leg still resolves to a loaded match. */
 function manualSlips(target, D) {
-  return (D.slips || []).filter(x => +x.target === target && Array.isArray(x.ids) && x.ids.length >= 2).map(x => {
-    const legs = x.ids.map(id => D.matches.find(m => m.id === id)).filter(Boolean);
-    if (legs.length !== x.ids.length || legs.some(m => !(parseFloat(m.tipOdds) > 1))) return null;
+  return (D.slips || []).filter(x => +x.target === target).map(x => {
+    let legs;
+    if (Array.isArray(x.legs) && x.legs.length >= 2) {
+      /* legs typed in the admin: any market, any odds. A leg on the match's main tip follows that match's result; the others carry the result the admin set. */
+      legs = x.legs.map(l => {
+        const m = D.matches.find(mm => mm.id === l.id), odds = parseFloat(l.odds);
+        if (!(odds > 1) || !String(l.pick || '').trim()) return null;
+        const st = l.auto ? (m ? m.st : '') : (l.st === 'won' || l.st === 'lost' ? l.st : '');
+        return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
+          league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
+          tipFull: String(l.pick), tipOdds: String(odds), odds, st };
+      });
+      if (legs.some(l => !l)) return null;
+    } else if (Array.isArray(x.ids) && x.ids.length >= 2) {
+      legs = x.ids.map(id => D.matches.find(m => m.id === id)).filter(Boolean);
+      if (legs.length !== x.ids.length || legs.some(m => !(parseFloat(m.tipOdds) > 1))) return null;
+      legs = legs.map(m => Object.assign({}, m, { odds: parseFloat(m.tipOdds), market: '' }));
+    } else return null;
     const st = legs.some(l => l.st === 'lost') ? 'lost' : legs.every(l => l.st === 'won') ? 'won' : '';
-    return { date: String(x.date), legs, total: legs.reduce((p, m) => p * parseFloat(m.tipOdds), 1), st, manual: true };
+    return { date: String(x.date), legs, total: legs.reduce((p, l) => p * l.odds, 1), st, manual: true };
   }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
 }
-/* What the N odds page shows: the slip made by hand for today, else (unless switched off in the admin) the automatic one. */
 function slipData(target, D) {
   const today = watYmd(0), manual = manualSlips(target, D);
   const slip = manual.find(x => x.date === today) || null;
@@ -603,7 +617,7 @@ function slipPage(key, D) {
   const body = crumbs(cr) + `<h1>${target} Odds Predictions Today</h1>` +
     `<p>Today's ${target} odds slip, picked by our analysts from the day's tips. Combined odds multiply across the legs below.</p>` +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a${m.url ? ` href="${m.url}"` : ''}>${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}${m.market ? ' · ' + esc(m.market) : ''}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
       : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
     (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}. Every result is published.</p>` : '') +
     '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' +
