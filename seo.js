@@ -588,31 +588,27 @@ function manualSlips(target, D) {
 }
 /* What the N odds page shows: the slip made by hand for today, else (unless switched off in the admin) the automatic one. */
 function slipData(target, D) {
-  const today = watYmd(0), pool = D.matches.filter(m => m.sport === 'football' && parseFloat(m.tipOdds) > 1);
-  const manual = manualSlips(target, D), autoOff = (D.autoOff || []).indexOf(target) >= 0;
-  const win = x => x.date < today && x.date >= addDays(today, -DAYS_BACK) && x.st;
-  let slip = manual.find(x => x.date === today) || null, date = today;
-  if (!slip && autoOff) { const old = manual.filter(x => x.date <= today).pop(); if (old) { slip = old; date = old.date; } }
-  else if (!slip) { date = pickDate(pool, today); const au = buildSlip(pool.filter(m => m.date === date), target); if (au) slip = au; }
-  let w = 0, n = 0;
-  if (autoOff || manual.some(win)) manual.filter(win).forEach(x => { n++; if (x.st === 'won') w++; });
-  else [...new Set(pool.filter(m => m.date < today).map(m => m.date))].forEach(d => { const sl = buildSlip(pool.filter(m => m.date === d), target); if (sl && sl.st) { n++; if (sl.st === 'won') w++; } });
-  return { slip, date, today, w, n, minN: autoOff || manual.some(win) ? 1 : 3 };
+  const today = watYmd(0), manual = manualSlips(target, D);
+  const slip = manual.find(x => x.date === today) || null;
+  /* the record starts on the day the analysts took over: only hand-made slips count, over the days since the first one (at most DAYS_BACK) */
+  const settled = manual.filter(x => x.date <= today && x.st), first = manual.length ? manual[0].date : today;
+  const days = Math.min(DAYS_BACK, Math.max(1, Math.round((Date.parse(today) - Date.parse(first)) / 864e5) + 1));
+  return { slip, date: today, today, w: settled.filter(x => x.st === 'won').length, n: settled.length, minN: 1, days };
 }
 function slipPage(key, D) {
-  const target = SLIPS[key], { slip, date, today, w, n, minN } = slipData(target, D);
+  const target = SLIPS[key], { slip, date, today, w, n, minN, days } = slipData(SLIPS[key], D);
   const faqs = [[`What are ${target} odds predictions?`, `A ${target} odds prediction is a short accumulator: several tips whose odds multiply to about ${target}. Every leg must win for the slip to win.`],
     [`Are ${target} odds predictions guaranteed?`, 'No. Each extra leg adds risk. We publish whether every slip won or lost.']];
   const cr = [['/', 'Home'], ['/' + key, `${target} odds predictions`]];
   const body = crumbs(cr) + `<h1>${target} Odds Predictions Today</h1>` +
-    `<p>Today's ${target} odds slip, ${slip && slip.manual ? 'picked by our analysts from the day\'s tips' : 'built automatically from our highest-confidence football tips'}. Combined odds multiply across the legs below.</p>` +
+    `<p>Today's ${target} odds slip, picked by our analysts from the day's tips. Combined odds multiply across the legs below.</p>` +
     (slip
       ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
-      : `<p class="sp-card">There are not enough priced tips yet to build a ${target} odds slip. Check back once today's picks are posted, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
-    (n >= minN ? `<p>In the last ${DAYS_BACK} days our ${target} odds slips won ${w} of ${n}. Every result is published.</p>` : '') +
-    (slip && slip.manual ? '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' : '<h2>How the slip is built</h2><p>We take the day\'s football tips with bookmaker odds, rank them by our confidence rating and add legs until the combined odds reach the target. Higher confidence picks go in first.</p>') +
+      : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
+    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}. Every result is published.</p>` : '') +
+    '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' +
     faqHtml(faqs) + moreLinks(POPULAR.filter(p => p[0] !== '/' + key), 'More prediction pages') + updatedLine(D);
-  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator built from our highest-confidence tips, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip });
+  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator picked by our analysts, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip });
 }
 
 /* ───────────── NBA / basketball player props hub ───────────── */
@@ -682,6 +678,33 @@ const notFound = () => shell({
 });
 
 /* ───────────── router ───────────── */
+
+/* Real site shell (header, theme toggle, footer, scripts) from /slip-shell.html, so generated pages look like the rest of the site.
+   Falls back to the built-in shell if that file cannot be fetched. Head tags, schema and body markup are kept exactly as built above. */
+let SHELL = null;
+async function siteShell() {
+  if (SHELL && Date.now() - SHELL.t < 600000) return SHELL.h;
+  try {
+    const r = await fetch('https://www.picksbible.com/slip-shell.html');
+    if (!r.ok) throw new Error('shell ' + r.status);
+    const h = await r.text();
+    if (h.indexOf('<!--SEOHEAD-->') < 0 || h.indexOf('<!--SEOBODY-->') < 0) throw new Error('bad shell');
+    SHELL = { t: Date.now(), h };
+    return h;
+  } catch (e) { return SHELL ? SHELL.h : null; }
+}
+async function skin(html) {
+  try {
+    const tpl = await siteShell(); if (!tpl) return html;
+    const a = html.indexOf('<title>'), b = html.indexOf('<link rel="icon"');
+    const st = html.match(/<style>[\s\S]*?<\/style>/), ld = html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+    const mn = html.match(/<main class="sp wrap">([\s\S]*)<\/main>/);
+    if (a < 0 || b < 0 || !st || !mn) return html;
+    const head = html.slice(a, b).replace(/<link rel="preconnect"[^>]*>/g, '');
+    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + ld.join('\n')).replace('<!--SEOBODY-->', () => mn[1]);
+  } catch (e) { return html; }
+}
+
 module.exports = async function handler(req, res) {
   const q = req.query || {};
   const send = (status, type, text, cache) => {
@@ -699,7 +722,7 @@ module.exports = async function handler(req, res) {
     else if (t === 'league') { const L = D.leagues[String(q.slug || '')]; html = L && leaguePage(L, D); }
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
     else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : SLIPS[String(q.slug)] ? slipPage(String(q.slug), D) : hubPage(String(q.slug || ''), D);
-    return html ? send(200, 'text/html; charset=utf-8', html) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
+    return html ? send(200, 'text/html; charset=utf-8', await skin(html)) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
   } catch (e) {
     // never cache an error: crawlers must not see an empty page
     console.error('seo error', e && e.message);
