@@ -414,12 +414,38 @@ const Store = {
     firebase.initializeApp(CONFIG.FIREBASE);
     this.auth = firebase.auth(); this.fs = firebase.firestore();
   },
-  async load(){
-    const out = EMPTY();
+  /* READS: the admin used to read EVERY document ever saved on each open or refresh. Now it
+     (1) reads only the last 46 days of fixtures and props (that covers everything the public site shows: the home boxes look back 45 days),
+     (2) keeps what it loaded in this browser and reuses it for 30 minutes, so refreshing costs 0 reads,
+     (3) refreshes that copy after every save. Older matches stay in the database untouched.
+     "Reload from server" (top, next to the saving status) forces a fresh read. */
+  CK:"pb.adminCache.v1",
+  winCut(){ return new Date(Date.now()-46*864e5).toISOString().slice(0,10); },
+  readCache(){ try{ const c=JSON.parse(localStorage.getItem(this.CK)); if(c && c.cut===this.winCut() && Date.now()-c.t<30*60e3 && c.rows) return c.rows; }catch(e){} return null; },
+  writeCache(){
+    try{
+      const cut = this.winCut(), inWin = r => String(r.kickoff||"").slice(0,10) >= cut, rows = {};
+      rows.fixtures = db.fixtures.filter(inWin).map(r=>({id:r.id,data:this.docOf("fixtures",r)}));
+      rows.props    = db.props.filter(r=>inWin(this.docOf("props",r))).map(r=>({id:r.id,data:this.docOf("props",r)}));
+      rows.picks    = db.picks.concat(db.vip||[]).map(r=>({id:r.id,data:this.docOf("picks",r)}));
+      localStorage.setItem(this.CK, JSON.stringify({t:Date.now(),cut,rows}));
+    }catch(e){ try{ localStorage.removeItem(this.CK); }catch(_){} }
+  },
+  clearCache(){ try{ localStorage.removeItem(this.CK); }catch(e){} },
+  async load(force){
+    const out = EMPTY(), cut = this.winCut();
+    let rows = force ? null : this.readCache();
+    this.fromCache = !!rows;
+    if(!rows){
+      rows = {};
+      for(const c of COLS){
+        const ref = this.fs.collection(c), snap = await (c==="picks" ? ref : ref.where("kickoff",">=",cut)).get();
+        rows[c] = []; snap.forEach(d => rows[c].push({id:d.id,data:d.data()}));
+      }
+    }
     for(const c of COLS){
-      const snap = await this.fs.collection(c).get();
       this.last[c] = {};
-      snap.forEach(d => { const r = d.data(); if(c!=="props") delete r.live; r.id = r.id || d.id; if(c==="picks"){ if(r.kind==="vip"){ out.vip.push(r); this.last[c][r.id] = JSON.stringify(this.docOf(c,r)); return; } r.status = r.status || "draft"; } out[c].push(r); this.last[c][r.id] = JSON.stringify(this.docOf(c,r)); });
+      rows[c].forEach(x => { const r = x.data; if(c!=="props") delete r.live; r.id = r.id || x.id; if(c==="picks"){ if(r.kind==="vip"){ out.vip.push(r); this.last[c][r.id] = JSON.stringify(this.docOf(c,r)); return; } r.status = r.status || "draft"; } out[c].push(r); this.last[c][r.id] = JSON.stringify(this.docOf(c,r)); });
     }
     return out;
   },
@@ -450,6 +476,7 @@ const Store = {
       }
       await push(); await Promise.all(commits);
       this.last = next;
+      this.writeCache();
       /* public snapshot: ONE document holding everything that is Live. The public site reads only this. */
       const cutoff = new Date(Date.now()-3*864e5).toISOString().slice(0,10), farOut = new Date(Date.now()+30*864e5).toISOString().slice(0,10);
       const cut120 = new Date(Date.now()-120*864e5).toISOString().slice(0,10), cut45 = new Date(Date.now()-45*864e5).toISOString().slice(0,10);
@@ -549,7 +576,8 @@ async function onSignedIn(user){
     if(old && !db.fixtures.length && !db.props.length && confirm("This browser has "+old.fixtures.length+" fixture(s) saved from before the database was connected.\n\nUpload them to the database now?")){
       db = old; db.props = db.props || []; db.picks = db.picks || []; Store.save();
     }
-    Store.lastSnap = null; Store.save(); resetPick(); enter();
+    if(!Store.fromCache){ Store.lastSnap = null; Store.save(); } resetPick(); enter();
+    { const sy=document.getElementById("sync"); if(sy && !document.getElementById("reloadSrv")){ const a=document.createElement("a"); a.id="reloadSrv"; a.href="#"; a.textContent=" ↻ Reload from server"; a.style.cssText="font-size:12px;margin-left:8px"; a.onclick=e=>{ e.preventDefault(); Store.clearCache(); location.reload(); }; sy.parentNode.insertBefore(a, sy.nextSibling); } }
   }catch(e){
     console.error(e);
     loginMsg(e.code==="permission-denied" ? "Signed in, but the database refused access. The security rules do not list this email yet." : "Could not load the database: "+(e.code||e.message));
