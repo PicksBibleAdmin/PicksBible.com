@@ -1112,20 +1112,18 @@ function isAF(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
 function pbCountry(){return store("premCountry")||detectCountry()||"United States"}
 function isNG(){return pbCountry()==="Nigeria"}
 function pbDur(){var d=+store("premDur");return DURS[d]?d:14}
-function pbLocal(country){if(country==="Nigeria")return {code:"NGN",sym:"₦"};if(AFR_ALL[country])return null;var l=LOCAL_CUR[country];return l?{code:l[0],sym:l[1],rate:l[2]}:null}
-function pbUseLocal(country){return !!pbLocal(country)&&store("premCur")!=="usd"}
+function pbLocal(country){return {code:"NGN",sym:"₦"}}   /* USD is the default for every visitor; NGN is the only other choice */
+function pbUseLocal(country){return store("premCur")==="local"}
 function pbCur(country){return pbUseLocal(country)?pbLocal(country).code:"USD"}
 function pbPrice(country,dur,useLocal){
-  var d=DURS[dur]||DURS[14],loc=pbLocal(country);
-  if(country==="Nigeria"&&useLocal)return "₦"+d.ngn.toLocaleString("en-US");
-  if(loc&&loc.rate&&useLocal)return "≈ "+loc.sym+Math.round(d.usd*loc.rate).toLocaleString("en-US");
-  return "$"+d.usd;
+  var d=DURS[dur]||DURS[14];
+  return useLocal?"₦"+d.ngn.toLocaleString("en-US"):"$"+d.usd;
 }
 function pbCurToggle(country){
   var loc=pbLocal(country);
   if(!loc)return '<span class="cur-note">Price in USD. Check your local rate.</span>';
   var on=pbUseLocal(country);
-  return '<span class="curtg" role="group" aria-label="Currency"><button type="button" data-cur="local" aria-pressed="'+on+'">'+loc.code+'</button><button type="button" data-cur="usd" aria-pressed="'+!on+'">USD</button></span>';
+  return '<span class="curtg" role="group" aria-label="Currency"><button type="button" data-cur="usd" aria-pressed="'+!on+'">USD</button><button type="button" data-cur="local" aria-pressed="'+on+'">'+loc.code+'</button></span>';
 }
 function pbDurSelect(attr,dur){return '<select class="dur-sel" '+attr+' aria-label="Duration">'+Object.keys(DURS).map(function(k){return '<option value="'+k+'"'+(+k===dur?' selected':'')+'>'+esc(DURS[k].label)+'</option>'}).join("")+'</select>'}
 $$("[data-plans]").forEach(function(el){
@@ -1141,15 +1139,13 @@ $$("[data-plans]").forEach(function(el){
     var gold=D.plans.filter(function(p){return p.tier!=="free"})[0]||{name:"PicksBible Gold",perks:[]};
     var keys=Object.keys(DURS);
     var lowK=keys[0],hiK=keys[keys.length-1];
-    if(tab===null){tab=String(pbDur()===+lowK?lowK:hiK)}
+    if(tab===null){tab=String(lowK)}   /* always opens on the shortest plan (2 weeks, $10) */
     var pr=function(k){return pbPrice(country,+k,loc)};
     var cur=pbCurToggle(country);
     /* desktop cards */
-    var cards='';
-    [lowK,hiK].forEach(function(k,i){
-      var hot=i===1&&keys.length>1,d=DURS[k];
-      cards+='<div class="pp-card '+(hot?'pp-hot':'pp-mid')+'">'+(hot?'<span class="pp-badge">Most popular</span>':'')+'<div class="pp-emb">'+EMB[k]+'</div><h3>'+esc(gold.name)+' <em>'+esc(d.label)+'</em></h3><p class="pp-sub">'+'Win with Premium Football and Basketball Predictions'+'</p><div class="pp-price"><b>'+esc(pr(k))+'</b><span>/ '+esc(d.label)+'</span></div><a class="pp-btn'+(hot?' hot':'')+'" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+k+'" data-pdur="'+k+'">Choose this plan</a><ul class="pp-list">'+perks(gold.perks)+'</ul></div>';
-    });
+    var gd=DURS[tab]||DURS[lowK];
+    var durBtns='<label class="pp-dsel"><span>Duration</span><select data-dursel aria-label="Duration">'+keys.map(function(k){return '<option value="'+k+'"'+(String(k)===String(tab)?' selected':'')+'>'+esc(DURS[k].label)+'</option>'}).join("")+'</select></label>';
+    var cards='<div class="pp-card pp-hot pp-one"><span class="pp-shine" aria-hidden="true"></span><span class="pp-badge">Most popular</span><div class="pp-emb">'+EMB[30]+'</div><h3>'+esc(gold.name)+'</h3><p class="pp-sub">Win with Premium Football and Basketball Predictions</p>'+durBtns+'<div class="pp-price"><b>'+esc(pr(tab))+'</b><span>/ '+esc(gd.label)+'</span></div><a class="pp-btn hot" href="checkout.html?plan='+esc(gold.tier||"gold")+'&dur='+tab+'" data-pdur="'+tab+'">Choose this plan</a><ul class="pp-list">'+perks(gold.perks)+'</ul></div>';
     /* phone view */
     var isFree=false,dd=isFree?null:DURS[tab];
     var tabs='<div class="pm-tabs" role="tablist">'+[lowK,hiK].map(function(k){return '<button type="button" role="tab" data-tab="'+k+'"'+(tab===k?' class="on"':'')+'>'+esc(DURS[k].label)+'</button>'}).join("")+'</div>';
@@ -1162,6 +1158,7 @@ $$("[data-plans]").forEach(function(el){
     el.innerHTML='<div class="pp-top"><div class="pp-cur">'+cur+'</div></div><div class="pp-desk">'+cards+'</div><div class="pp-mob">'+tabs+hero+tiles+box+'</div>'+bar;
     document.body.classList.add("pp-on");
     $$("[data-tab]",el).forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;if(tab!=="free")store("premDur",tab);drawPlans()})});
+    $$("[data-dursel]",el).forEach(function(s){s.addEventListener("change",function(){tab=s.value;store("premDur",tab);drawPlans()})});
     $$("[data-opt]",el).forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.opt;store("premDur",tab);drawPlans()})});
     $$("[data-cur]",el).forEach(function(b){b.addEventListener("click",function(){store("premCur",b.dataset.cur);drawPlans()})});
   }
@@ -1458,3 +1455,6 @@ document.addEventListener("click",function(e){
 })();
 (function(){var x=[].slice.call(document.querySelectorAll("[data-xsp]"));if(!x.length)return;function s(sp){x.forEach(function(e){e.hidden=e.getAttribute("data-xsp")!==sp})}s((window.__pbSport==="basketball")?"basketball":"football");document.addEventListener("pb:sport",function(e){s(e.detail==="basketball"?"basketball":"football")})})();
 (function(){try{[].forEach.call(document.querySelectorAll(".fl[data-fc]"),function(e){if(!e.textContent)e.textContent=flagOf(e.getAttribute("data-fc"))})}catch(x){}})();
+
+/* 2 / 5 odds pages: the calendar opens that day's slip */
+(function(){try{[].forEach.call(document.querySelectorAll("[data-slipcal]"),function(i){i.addEventListener("change",function(){if(!i.value)return;location.href=location.pathname+(i.value===i.dataset.today?"":"?d="+i.value)})})}catch(e){}})();

@@ -321,7 +321,7 @@ window.PB = {
   durs: { 14:{label:"2 weeks",usd:10,ngn:10000}, 30:{label:"30 days",usd:20,ngn:20000} },
   plans: [
     { tier:"free", name:"Free", price:"$0", ngn:"₦0", per:"Forever", perks:["Daily free predictions","Match previews and analysis","!Premium 2-3 odds tips","!Priority support"], payLink:"" },
-    { tier:"gold", name:"PicksBible Gold", price:"$10", ngn:"₦10,000", per:"2 weeks", perks:["2 to 6 odds VIP tips everyday","Advanced statistics and results","Priority support","Premium membership badge","Premium staff assistance","Exclusive content and special offers","Bet education and strategies"], payLink:"" }
+    { tier:"gold", name:"PicksBible Gold", price:"$10", ngn:"₦10,000", per:"2 weeks", perks:["2 to 6 odds VIP tips everyday","Advanced statistics and results","Priority support","Premium staff assistance","Exclusive offers"], payLink:"" }
   ],
 
   /* ---------- PAYMENT DETAILS ----------
