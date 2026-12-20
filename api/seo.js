@@ -659,7 +659,7 @@ function manualSlips(target, D) {
         const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: m.score }) : '');
         return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
           league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
-          tipFull: String(l.pick), tipOdds: String(odds), odds, st };
+          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: m ? m.score : '' };
       });
       if (legs.some(l => !l)) return null;
     } else if (Array.isArray(x.ids) && x.ids.length >= 2) {
