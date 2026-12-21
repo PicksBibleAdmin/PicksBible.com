@@ -619,7 +619,13 @@ function buildPanel(q){
   q = norm(q.trim()); let html = "";
   const match = (c,l) => !q || norm(c).includes(q) || norm(l).includes(q);
   if(!q && LG.top[sport]?.length) html += groupHtml("__top__","⭐","Top League",LG.top[sport],true);
-  for(const g of [...LG[sport]].sort((x,y)=>String(x.c).localeCompare(String(y.c),undefined,{sensitivity:"base"}))){
+  /* leagues that came in from an upload but are not in leagues.js are listed too, so they can be picked later */
+  const groups = LG[sport].map(g=>({c:g.c, code:g.code, l:g.l.slice()}));
+  try{ (db.fixtures||[]).filter(f=>(f.sport||"football")===sport && f.country && f.competition).forEach(f=>{
+    let g = groups.find(x=>norm(x.c)===norm(f.country)); if(!g){ g={c:f.country, code:"★", l:[]}; groups.push(g); }
+    if(!g.l.some(x=>norm(x)===norm(f.competition))) g.l.push(f.competition);
+  }); }catch(e){}
+  for(const g of groups.sort((x,y)=>String(x.c).localeCompare(String(y.c),undefined,{sensitivity:"base"}))){
     const rows = g.l.filter(l=>match(g.c,l)).map(l=>[g.c,l]);
     if(rows.length) html += groupHtml(g.c, g.code, g.c, rows, false);
   }

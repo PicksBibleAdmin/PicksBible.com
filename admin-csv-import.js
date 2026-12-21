@@ -87,15 +87,23 @@
       });
     }
     if (hits.length === 1) return hits[0];
-    /* "Country: League" where the COUNTRY is known but the league name is new: accept it instead of skipping the match
-       (the website creates the league automatically; add it to leagues.js later if you want it in the picker) */
-    if (!hits.length && c0) {
-      const g = ((leagues || {})[sport] || []).filter(g => norm(g.c) === c0 || norm(g.c).startsWith(c0 + " "));
-      if (g.length === 1) return { country: g[0].c, competition: name.slice(ci + 1).trim().replace(/\s+/g, " ").toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()), isNew: true };
+    /* the same name in several countries and no country written: take the top-league one if there is one (Premier League = England) */
+    if (hits.length > 1 && !c0) {
+      const top = hits.filter(h => (((leagues || {}).top || {})[sport] || []).some(t => norm(t[0]) === norm(h.country) && norm(t[1]) === norm(h.competition)));
+      if (top.length === 1) return top[0];
     }
-    return hits.length
-      ? { err: '"' + name + '" exists in ' + hits.length + ' countries. Write it as "Country: League" in the sheet' }
-      : { err: 'league "' + name + '" is not in the league list (check spelling, or write "Country: League")' };
+    if (hits.length > 1) return { err: '"' + name + '" exists in ' + hits.length + ' countries. Write it as "Country: League" in the sheet' };
+    /* ANY league is accepted: a league that is not in leagues.js is created from the sheet, so no match is ever skipped for its league */
+    const tidy = x => { x = String(x || "").trim().replace(/\s+/g, " "); return x === x.toLowerCase() ? x.replace(/(^|[\s(-])([a-z\u00e0-\u024f])/g, (m, a, b) => a + b.toUpperCase()) : x; };   /* keeps "NPFL" as typed */
+    const known = ((leagues || {})[sport] || []).concat((leagues || {})[sport === "football" ? "basketball" : "football"] || []);
+    if (c0) {
+      const g = known.filter(g => norm(g.c) === c0 || norm(g.c).startsWith(c0 + " "));
+      return { country: g.length ? g[0].c : tidy(name.slice(0, ci)), competition: tidy(name.slice(ci + 1)), isNew: true };
+    }
+    /* no country written: "Kenya Premier League" = Kenya + Premier League; otherwise it goes under International (shown by its own name) */
+    const nn = norm(name), g = known.filter(g => nn.startsWith(norm(g.c) + " ") && nn.length > norm(g.c).length + 1).sort((a, b) => b.c.length - a.c.length)[0];
+    if (g) return { country: g.c, competition: tidy(name.slice(g.c.length)), isNew: true };
+    return { country: "International", competition: tidy(name), isNew: true };
   }
 
   const hhmm = t => { const m = String(t || "").match(/(\d{1,2})\s*[:.h]\s*(\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
