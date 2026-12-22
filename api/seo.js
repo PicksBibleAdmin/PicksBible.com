@@ -834,7 +834,7 @@ module.exports = async function handler(req, res) {
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
     else if (t === 'hub' && SLIPS[String(q.slug)]) {
       /* hand-made slips go live within about a minute of Save: re-read only the small slips doc (1 read, at most every 10 min) and keep the CDN copy short */
-      if (!D._st || Date.now() - D._st > 600000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
+      if (!D._st || Date.now() - D._st > 180000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
       html = slipPage(String(q.slug), D, String(q.d || ''));
       if (html) return send(200, 'text/html; charset=utf-8', await skin(html, true), 'public, s-maxage=60, stale-while-revalidate=60');
     }
