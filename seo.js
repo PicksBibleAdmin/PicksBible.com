@@ -58,8 +58,8 @@ async function getDoc(name) {
   try {
     const ctl0 = new AbortController(); const t0 = setTimeout(() => ctl0.abort(), 5000);
     try {
-      const r0 = await fetch('https://www.picksbible.com/api/fs?d=' + encodeURIComponent(name), { signal: ctl0.signal });
-      if (r0.ok) { const j0 = await r0.json(); return j0 && j0.fields ? fsMap(j0.fields) : null; }
+      const r0 = await fetch('https://www.picksbible.com/api/fs?d=' + encodeURIComponent(name) + (name === 'live' ? '&f=plain' : ''), { signal: ctl0.signal });   /* same cached copy the pages use: one database read serves both */
+      if (r0.ok) { const j0 = await r0.json(); if (name === 'live') return j0 && j0.p ? j0.p : null; return j0 && j0.fields ? fsMap(j0.fields) : null; }
     } finally { clearTimeout(t0); }
   } catch (e) { /* fall through to the direct read */ }
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 7000);
@@ -142,7 +142,7 @@ function normaliseProp(p) {
 }
 
 async function loadAll() {
-  if (MEM.data && Date.now() - MEM.t < 5 * 60 * 1000) return MEM.data;
+  if (MEM.data && Date.now() - MEM.t < 15 * 60 * 1000) return MEM.data;
   const names = ['live'];
   for (let i = 2; i <= DAYS_BACK; i++) names.push('day-' + addDays(watYmd(0), -i));
   const [slipsDoc, ...docs] = await Promise.all([getDoc('slips').catch(() => null)].concat(names.map((n, i) => getDoc(n).catch(e => { if (i === 0) throw e; return null; }))));
@@ -262,16 +262,29 @@ main.sp{padding-block:18px 44px}
 .sp-tbl .cfm{display:none;margin-top:5px}
 .sp-tbl small.o{color:#6b7488;font-weight:600}
 .sp-tbl.w-f col:nth-child(1){width:24%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7%}.sp-tbl.w-f col:nth-child(5){width:15%}.sp-tbl.w-f col:nth-child(6){width:18%}.sp-tbl.w-f col:nth-child(7){width:12%}.sp-tbl.w-f col:nth-child(8){width:10%}
+.sp-tw.w-f col:nth-child(1){width:24%}.sp-tw.w-f col:nth-child(2),.sp-tw.w-f col:nth-child(3),.sp-tw.w-f col:nth-child(4){width:7%}.sp-tw.w-f col:nth-child(5){width:15%}.sp-tw.w-f col:nth-child(6){width:18%}.sp-tw.w-f col:nth-child(7){width:12%}.sp-tw.w-f col:nth-child(8){width:10%}
 .sp-tbl.w-b col:nth-child(1){width:38%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:10%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:20%}
+.sp-tw.w-b col:nth-child(1){width:38%}.sp-tw.w-b col:nth-child(2),.sp-tw.w-b col:nth-child(3){width:10%}.sp-tw.w-b col:nth-child(4){width:22%}.sp-tw.w-b col:nth-child(5){width:20%}
 .sp-tbl.w-s col:nth-child(1){width:62%}.sp-tbl.w-s col:nth-child(2){width:38%}
+.sp-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp-tw .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sp-tw table{table-layout:fixed;width:100%;min-width:0}.sp-tw{margin:0 0 6px}
+a.dmi{color:inherit;text-decoration:none}a.dmi:hover .tn b{color:var(--purple)}
+.sp-tw .sp-sub{display:block;margin:.5em 0 0 4em;font-size:.82em;color:#6b7488;font-weight:600;line-height:1.2}
+.sp-tw tr.lgb td.n a{color:inherit;text-decoration:none}
+.sp-pl b{display:block}.sp-pl small{display:block;color:#6b7488;font-weight:600}
+.sp-tw.w-s col:nth-child(1){width:62%}.sp-tw.w-s col:nth-child(2){width:38%}
 .sp-tbl.w-p col:nth-child(1){width:30%}.sp-tbl.w-p col:nth-child(2){width:28%}.sp-tbl.w-p col:nth-child(3){width:12%}.sp-tbl.w-p col:nth-child(4){width:16%}.sp-tbl.w-p col:nth-child(5){width:14%}
+.sp-tw.w-p col:nth-child(1){width:30%}.sp-tw.w-p col:nth-child(2){width:28%}.sp-tw.w-p col:nth-child(3){width:12%}.sp-tw.w-p col:nth-child(4){width:16%}.sp-tw.w-p col:nth-child(5){width:14%}
 @media(max-width:700px){
   .sp-tbl table{font-size:clamp(10px,2.8vw,12.5px)}
   .sp-tbl td{padding:10px 2px}
   .sp-tbl td.m{padding-left:8px}
   .sp-tbl tr.lgl td{font-size:.72em;padding:5px 1px}.sp-tbl tr.lg td.n{font-size:1.05em;padding:8px}
   .sp-tbl.w-f col:nth-child(1){width:34%}.sp-tbl.w-f col:nth-child(2),.sp-tbl.w-f col:nth-child(3),.sp-tbl.w-f col:nth-child(4){width:7.5%}.sp-tbl.w-f col:nth-child(5){width:16%}.sp-tbl.w-f col:nth-child(6){width:11%}.sp-tbl.w-f col:nth-child(7){width:9%}.sp-tbl.w-f col:nth-child(8){width:7.5%}
+  .sp-tw.w-f col:nth-child(1){width:34%}.sp-tw.w-f col:nth-child(2),.sp-tw.w-f col:nth-child(3),.sp-tw.w-f col:nth-child(4){width:7.5%}.sp-tw.w-f col:nth-child(5){width:16%}.sp-tw.w-f col:nth-child(6){width:11%}.sp-tw.w-f col:nth-child(7){width:9%}.sp-tw.w-f col:nth-child(8){width:7.5%}
   .sp-tbl.w-b col:nth-child(1){width:37%}.sp-tbl.w-b col:nth-child(2),.sp-tbl.w-b col:nth-child(3){width:11%}.sp-tbl.w-b col:nth-child(4){width:22%}.sp-tbl.w-b col:nth-child(5){width:19%}
+  .sp-tw.w-b col:nth-child(1){width:37%}.sp-tw.w-b col:nth-child(2),.sp-tw.w-b col:nth-child(3){width:11%}.sp-tw.w-b col:nth-child(4){width:22%}.sp-tw.w-b col:nth-child(5){width:19%}
   .sp-tbl .sp-tip b{padding:4px 3px 2px;font-size:1em}.sp-tbl .sp-tip i{font-size:.85em;padding:2px 3px 3px}
   .sp-tbl .sp-conf{padding:3px 5px;font-size:.95em}
 }
@@ -320,23 +333,34 @@ const barRow = (label, href, cols, keep) => `<tr class="lg"><td class="n" colspa
 const colg = n => `<colgroup>${'<col>'.repeat(n)}</colgroup>`;
 const srHead = cols => `<thead class="sr"><tr>${cols.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
 
+/* Tables use the same markup and classes as the site's prediction tables (style.css styles them), so they look identical.
+   The match link text keeps "Home vs Away" (the "vs" is visually hidden) and the league bars keep their links. */
+const sbox = (v, lose) => `<span class="s"><i class="bx${v !== '' && v != null ? ' f' : ''}${lose ? ' l' : ''}">${v == null ? '' : esc(v)}</i></span>`;
+const lgb = (label, href, country, labels) => `<tr class="lgb"><td class="n"><span class="fl" data-fc="${esc(country || '')}"></span>${href ? `<a href="${href}">${esc(label)}</a>` : esc(label)}</td>${labels.map(l => `<td>${l}</td>`).join('')}</tr>`;
+const dmCell = (m, t, sub) => {
+  const g = goals(m.score);
+  return `<td class="l dm"><a class="dmi"${m.url ? ` href="${m.url}"` : ''}><span class="t">${t}</span><span class="tn"><b>${esc(m.home)}</b>${sbox(g ? g[0] : '', g && g[0] < g[1])}</span><span class="sp-vh"> vs </span><span class="tn"><b>${esc(m.away)}</b>${sbox(g ? g[1] : '', g && g[1] < g[0])}</span></a>${sub ? `<span class="sp-sub">${esc(sub)}</span>` : ''}</td>`;
+};
+const oddTd = (v, pk) => `<td class="od"><span class="odd${pk ? ' pk' : ''}">${esc(v || '-')}</span></td>`;
+const tipTd = m => `<td class="kv"><span class="tip${m.tipOdds ? ' tp2' : ''} ${m.st || ''}"${m.st ? ` title="${m.st}"` : ''}>${m.tipOdds ? `<b>${esc(m.tipFull)}</b><i>${esc(m.tipOdds)}</i>` : esc(m.tipFull)}</span></td>`;
+const xpTd = (label, odds) => label ? `<td class="kv"><span class="xp"><b>${esc(label)}</b>${odds ? `<i>(${esc(odds)})</i>` : ''}</span></td>` : '<td class="kv na">-</td>';
+const tblWrap = (cls, cols, labels, rows) => `<div class="sp-tw tscroll bwwrap${cls.split(' ').filter(c => /^w-/.test(c)).map(c => ' ' + c).join('')}"><table class="pt bw lgbars${cls.split(' ').filter(c => c && !/^w-/.test(c)).map(c => ' ' + c).join('')}">${colg(cols)}${srHead(labels)}<tbody>${rows}</tbody></table></div>`;
+
 function matchTable(list, sport, { showDate = false } = {}) {
   if (!list.length) return '';
   const fb = sport === 'football';
-  const labels = fb ? ['1', 'X', '2', 'Tip', 'Over/<wbr>Under 2.5', 'BTTS', 'CS'] : ['1', '2', 'Tip', 'Total'];
+  const labels = fb ? ['1', 'X', '2', 'Tip', 'O/U 2.5', 'BTTS', 'CS'] : ['1', '2', 'Tip', 'Point Total'];
   let last = '', rows = '';
   list.forEach(m => {
-    if (m.league.slug !== last) { last = m.league.slug; rows += barRow(m.league.label, '/leagues/' + m.league.slug, labels); }
-    const g = goals(m.score);
-    const sc = g ? `<small>${g[0]}-${g[1]}</small>` : '';
-    const t = (showDate ? fmtDay(m.date) + ' ' : '') + esc(m.time);
-    rows += `<tr><td class="m"><span class="t">${t}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a>${sc}</td>` +
-      (fb ? `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td><td>${esc(m.o[2] || '-')}</td>` : `<td>${esc(m.o[0] || '-')}</td><td>${esc(m.o[1] || '-')}</td>`) +
-      `<td>${tipPill(m)}</td>` +
-      (fb ? `<td>${withOdds(m.ou ? m.ou + ' 2.5' : '', m.ouOdds)}</td><td>${withOdds(m.btts, m.bttsOdds)}</td><td>${esc(m.cs || '-')}</td>`
-          : `<td>${m.totalSide ? esc(m.totalSide + ' ' + m.totalLine) : '-'}</td>`) + '</tr>';
+    if (m.league.slug !== last) { last = m.league.slug; rows += lgb(m.league.label, '/leagues/' + m.league.slug, m.league.country, labels); }
+    const t = (showDate ? fmtDay(m.date) + ' ' : '') + esc(m.time), pk = String(m.tip || '');
+    rows += `<tr>${dmCell(m, t)}` +
+      (fb ? oddTd(m.o[0], pk === '1') + oddTd(m.o[1], pk === 'X') + oddTd(m.o[2], pk === '2') : oddTd(m.o[0], pk === '1') + oddTd(m.o[1], pk === '2')) +
+      tipTd(m) +
+      (fb ? xpTd(m.ou ? m.ou + ' 2.5' : '', m.ouOdds) + xpTd(m.btts, m.bttsOdds) + `<td class="cs kv${m.cs ? '' : ' na'}">${esc(m.cs || '-')}</td>`
+          : xpTd(m.totalSide ? m.totalSide + ' ' + m.totalLine : '', '')) + '</tr>';
   });
-  return `<div class="sp-tbl ${fb ? 'w-f' : 'w-b'}"><table>${colg(labels.length + 1)}${srHead(['Time and match'].concat(labels))}<tbody>${rows}</tbody></table></div>`;
+  return tblWrap(fb ? ' w-f' : ' bk w-b', labels.length + 1, ['Time and match'].concat(labels), rows);
 }
 
 const moreLinks = (arr, label) => `<h2>${esc(label)}</h2><ul class="sp-links">${arr.map(a => `<li><a href="${a[0]}">${esc(a[1])}</a></li>`).join('')}</ul>`;
@@ -578,37 +602,113 @@ function buildSlip(list, target) {
   return { legs, total: prod, st };
 }
 /* Slips picked by hand in the admin (public/slips). A slip only counts if every leg still resolves to a loaded match. */
+/* settleLeg: works out won / lost for ANY market from the final score. Returns "" when it cannot be sure (corners, cards, players, halves, quarter lines, pushes, combos): those stay pending until the admin sets them. */
+function settleLeg(L) {
+  const g = String(L.score || "").match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/); if (!g) return "";
+  const H = +g[1], A = +g[2], T = H + A, W = x => (x ? "won" : "lost");
+  const mk = String(L.market || "").toLowerCase(), pk = String(L.pick || "").toLowerCase().replace(/,/g, ".").trim(), all = mk + " " + pk;
+  if (/corner|card|booking|player|half|1h|2h|minute|offside|shot|assist|scorer|anytime|clean sheet|to nil|margin|first goal|last goal|penalt/.test(all)) return "";
+  if (/&|\band\b|\+\s*(over|under|btts|gg|ng)/.test(pk)) return "";
+  const STOP = { fc: 1, cf: 1, sc: 1, ac: 1, afc: 1, the: 1, and: 1, club: 1, real: 1, city: 1, united: 1, utd: 1, sporting: 1, sv: 1, vfl: 1, vfb: 1, fk: 1, ud: 1, cd: 1, de: 1, la: 1, bk: 1, if: 1 };
+  const toks = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !STOP[w]);
+  const sideOf = s => {
+    if (/\bhome\b/.test(s)) return "h"; if (/\baway\b/.test(s)) return "a";
+    const t = new Set(toks(s)), sc = n => { const k = toks(n); return k.length ? k.filter(w => t.has(w)).length / k.length : 0; }, a = sc(L.home), b = sc(L.away);
+    return a > b ? "h" : b > a ? "a" : "";
+  };
+  const out = H > A ? "1" : H < A ? "2" : "x";
+  let m;
+  if (/correct score/.test(mk) || /^\d+\s*[-:]\s*\d+$/.test(pk)) { m = pk.match(/(\d+)\s*[-:]\s*(\d+)/); return m ? W(+m[1] === H && +m[2] === A) : ""; }
+  if (/both teams|btts/.test(all) || /^(gg|ng)$/.test(pk)) {
+    const no = /\b(no|ng)\b/.test(pk), yes = /\b(yes|gg)\b/.test(pk) || /^(btts|both teams to score)$/.test(pk);
+    return no ? W(!(H > 0 && A > 0)) : yes ? W(H > 0 && A > 0) : "";
+  }
+  if (/draw no bet|dnb/.test(all)) { const s = /^[12]$/.test(pk) ? (pk === "1" ? "h" : "a") : sideOf(pk); return !s || H === A ? "" : W((s === "h") === (H > A)); }
+  const dc = pk.replace(/\s|or|\//g, "");
+  if (/^(1x|x1|x2|2x|12|21)$/.test(dc)) return W(dc.indexOf(out) >= 0);
+  if (/draw/.test(pk) && /\bor\b|\//.test(pk)) { const s = sideOf(pk.replace(/draw/g, "")); return s ? W(out === "x" || out === (s === "h" ? "1" : "2")) : ""; }
+  if (/^(1|x|2)$/.test(pk)) return W(out === pk);
+  if (/^(home win|home)$/.test(pk)) return W(out === "1"); if (/^(away win|away)$/.test(pk)) return W(out === "2"); if (/^draw$/.test(pk)) return W(out === "x");
+  if (/[+-]\s*\d/.test(pk) && (/handicap|spread/.test(mk) || sideOf(pk))) {
+    m = pk.match(/([+-])\s*(\d+(?:\.\d+)?)/); const s = sideOf(pk.replace(m[0], ""));
+    if (!m || !s) return ""; const h = (m[1] === "-" ? -1 : 1) * parseFloat(m[2]); if ((h * 4) % 2 !== 0) return "";
+    const adj = s === "h" ? H + h - A : A + h - H; return adj === 0 ? "" : W(adj > 0);
+  }
+  m = pk.match(/\b(over|under|o|u)\s*(\d+(?:\.\d+)?)/);
+  if (m) {
+    const line = parseFloat(m[2]); if ((line * 4) % 2 !== 0) return "";
+    const s = /home team|home goals/.test(mk) ? "h" : /away team|away goals/.test(mk) ? "a" : sideOf(pk.replace(m[0], "")), v = s === "h" ? H : s === "a" ? A : T;
+    if (v === line) return ""; return W(/^o/.test(m[1]) ? v > line : v < line);
+  }
+  m = pk.match(/(\d+)\s*\+/);
+  if (m) { const s = /home team/.test(mk) ? "h" : /away team/.test(mk) ? "a" : sideOf(pk), v = s === "h" ? H : s === "a" ? A : T; return W(v >= +m[1]); }
+  if (/moneyline|to win|\bwin\b|1x2|match result/.test(all)) { const s = sideOf(pk); return s ? W(out === (s === "h" ? "1" : "2")) : ""; }
+  return "";
+}
+
 function manualSlips(target, D) {
-  return (D.slips || []).filter(x => +x.target === target && Array.isArray(x.ids) && x.ids.length >= 2).map(x => {
-    const legs = x.ids.map(id => D.matches.find(m => m.id === id)).filter(Boolean);
-    if (legs.length !== x.ids.length || legs.some(m => !(parseFloat(m.tipOdds) > 1))) return null;
+  return (D.slips || []).filter(x => +x.target === target).map(x => {
+    let legs;
+    if (Array.isArray(x.legs) && x.legs.length >= 2) {
+      /* legs typed in the admin: any market, any odds. A leg on the match's main tip follows that match's result; the others carry the result the admin set. */
+      legs = x.legs.map(l => {
+        const m = D.matches.find(mm => mm.id === l.id), odds = parseFloat(l.odds);
+        const scoreV = String(l.sc || '').trim() || (m ? m.score : '');
+        if (!(odds > 1) || !String(l.pick || '').trim()) return null;
+        /* result: an admin override wins; otherwise a main-tip leg follows the match result, and any other market is worked out from the final score */
+        const ovr = l.ovr === 'won' || l.ovr === 'lost' || l.ovr === 'pending' ? l.ovr : (l.st === 'won' || l.st === 'lost' ? l.st : '');
+        const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: scoreV }) : '');
+        return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
+          league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
+          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: scoreV, lock: !!l.lock };
+      });
+      if (legs.some(l => !l)) return null;
+    } else if (Array.isArray(x.ids) && x.ids.length >= 2) {
+      legs = x.ids.map(id => D.matches.find(m => m.id === id)).filter(Boolean);
+      if (legs.length !== x.ids.length || legs.some(m => !(parseFloat(m.tipOdds) > 1))) return null;
+      legs = legs.map(m => Object.assign({}, m, { odds: parseFloat(m.tipOdds), market: '' }));
+    } else return null;
     const st = legs.some(l => l.st === 'lost') ? 'lost' : legs.every(l => l.st === 'won') ? 'won' : '';
-    return { date: String(x.date), legs, total: legs.reduce((p, m) => p * parseFloat(m.tipOdds), 1), st, manual: true };
+    return { date: String(x.date), legs, total: legs.reduce((p, l) => p * l.odds, 1), st, manual: true };
   }).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date));
 }
-/* What the N odds page shows: the slip made by hand for today, else (unless switched off in the admin) the automatic one. */
-function slipData(target, D) {
-  const today = watYmd(0), manual = manualSlips(target, D);
-  const slip = manual.find(x => x.date === today) || null;
+function slipData(target, D, want) {
+  const today = watYmd(0), tomorrow = watYmd(1), manual = manualSlips(target, D);
+  /* the calendar starts on the day the first hand-made slip for this page went out: earlier days cannot be opened */
+  const first = manual.length ? manual[0].date : today, lo = first > tomorrow ? tomorrow : first;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(want || '')) && want >= lo && want <= tomorrow ? want : today;
+  const slip = manual.find(x => x.date === date) || null;
   /* the record starts on the day the analysts took over: only hand-made slips count, over the days since the first one (at most DAYS_BACK) */
-  const settled = manual.filter(x => x.date <= today && x.st), first = manual.length ? manual[0].date : today;
+  const settled = manual.filter(x => x.date <= today && x.st);
   const days = Math.min(DAYS_BACK, Math.max(1, Math.round((Date.parse(today) - Date.parse(first)) / 864e5) + 1));
-  return { slip, date: today, today, w: settled.filter(x => x.st === 'won').length, n: settled.length, minN: 1, days };
+  return { slip, date, today, tomorrow, first: lo, w: settled.filter(x => x.st === 'won').length, n: settled.length, minN: 1, days };
 }
-function slipPage(key, D) {
-  const target = SLIPS[key], { slip, date, today, w, n, minN, days } = slipData(SLIPS[key], D);
+
+const WA_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A9.9 9.9 0 1 0 12.04 2zm5.8 14c-.25.7-1.45 1.3-2 1.35-.5.05-1.15.07-1.85-.12-.43-.13-.98-.3-1.7-.6-3-1.3-4.95-4.3-5.1-4.5-.15-.2-1.2-1.6-1.2-3s.75-2.1 1-2.4c.25-.3.55-.35.75-.35h.55c.18 0 .42-.07.65.5l.85 2.1c.07.15.1.3 0 .5l-.3.45-.45.5c-.15.15-.3.3-.13.6.17.3.75 1.25 1.6 2 1.1 1 2 1.3 2.3 1.45.3.15.45.12.63-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15l2 .95c.27.13.45.2.5.3.07.1.07.6-.18 1.3z"/></svg>';
+const slipCta = (target, locked) => `<div class="sp-cta" data-slipcta><h3>Get the full ${target} odds slip</h3><p>${locked ? 'All results are posted at full time.' : 'Get tomorrow\'s slip before kick-off.'}</p><div class="sp-cta-b"><a class="g" href="/premium.html">Get Premium ${target} odds</a><a class="wa" href="https://api.whatsapp.com/send/?phone=2349129823308&amp;text=${encodeURIComponent('Hi PicksBible, I\'m interested in the Premium ' + target + ' odds tips.')}" rel="nofollow noopener" target="_blank">${WA_ICON}<span>Chat now</span></a></div></div>`;
+
+function slipPage(key, D, want) {
+  const target = SLIPS[key], { slip, date, today, tomorrow, first, w, n, minN, days } = slipData(SLIPS[key], D, want);
   const faqs = [[`What are ${target} odds predictions?`, `A ${target} odds prediction is a short accumulator: several tips whose odds multiply to about ${target}. Every leg must win for the slip to win.`],
     [`Are ${target} odds predictions guaranteed?`, 'No. Each extra leg adds risk. We publish whether every slip won or lost.']];
   const cr = [['/', 'Home'], ['/' + key, `${target} odds predictions`]];
-  const body = crumbs(cr) + `<h1>${target} Odds Predictions Today</h1>` +
-    `<p>Today's ${target} odds slip, picked by our analysts from the day's tips. Combined odds multiply across the legs below.</p>` +
+  const yest = addDays(today, -1), isToday = date === today;
+  const dayLink = (ymd, label) => {
+    if (ymd < first) return `<span class="off" aria-disabled="true">${label}</span>`;
+    return `<a href="/${key}${ymd === today ? '' : '?d=' + ymd}"${ymd === date ? ' aria-current="page"' : ''}>${label}</a>`;
+  };
+  const dayRow = `<div class="sp-days"><div class="tabs" role="group" aria-label="Day">${dayLink(yest, 'Yesterday')}${dayLink(today, 'Today')}${dayLink(tomorrow, 'Tomorrow')}</div>` +
+    `<label class="hcal vcal" title="Pick a date"><span class="ic" aria-hidden="true"><svg class="cal17" viewBox="0 0 34 34" width="22" height="22" aria-hidden="true"><rect x="3" y="6" width="28" height="25" rx="5" fill="#fff"/><path d="M3 11a5 5 0 015-5h18a5 5 0 015 5v3H3z" fill="#ef4444"/><rect x="9" y="2" width="3" height="7" rx="1.5" fill="#cbd5e1"/><rect x="22" y="2" width="3" height="7" rx="1.5" fill="#cbd5e1"/><text x="17" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" fill="#1f2937">${+date.slice(8)}</text></svg></span><input type="date" data-slipcal data-today="${today}" min="${first}" max="${tomorrow}" value="${date}" aria-label="Pick a date"></label></div>`;
+  const when = isToday ? 'Today' : date === tomorrow ? 'Tomorrow' : date === yest ? 'Yesterday' : 'Archive';
+  const body = crumbs(cr) + `<h1>${target} Odds Predictions ${when}</h1>` +
+    (isToday ? `<p>Today's ${target} odds. Carefully selected by PicksBible HQ.</p>` : `<p>The ${target} odds for ${esc(fmtLong(date))}. Carefully selected by PicksBible HQ.</p>`) + dayRow +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}${date !== today ? ' (latest slip, today\'s is not ready yet)' : ''}</p><div class="sp-tbl w-s"><table>${colg(2)}${srHead(['Match', 'Tip'])}<tbody>${barRow('Selections', '', ['Tip'], true)}${slip.legs.map(m => `<tr><td class="m"><span class="t">${esc(m.time)}</span><a href="${m.url}">${esc(m.home)} vs ${esc(m.away)}</a><small>${esc(m.league.name)}</small></td><td>${tipPill(m)}</td></tr>`).join('')}<tr><td class="m"><strong>Total odds</strong></td><td><strong>${slip.total.toFixed(2)}</strong>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr></tbody></table></div><p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
-      : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`) +
-    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}. Every result is published.</p>` : '') +
-    '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target. Every leg must win for the slip to win.</p>' +
+      ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => { const lk = m.lock && !m.st; /* a locked tip shows a padlock until the match is settled, and nothing about it (tip, odds, market) is in the page */ return `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market && !lk ? ' · ' + m.market : ''))}${lk ? '<td class="kv"><a class="tip lock" href="/premium.html" rel="nofollow" aria-label="Locked tip, unlock with Premium">&#128274;</a></td>' : tipTd(m)}</tr>`; }).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}${slipCta(target, slip.legs.some(m => m.lock && !m.st))}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      : (date < today ? `<p class="sp-card"><b>No ${target} odds slip was posted on this day.</b> See <a href="/${key}">today's slip</a> or browse <a href="/football-predictions.html">all football predictions</a>.</p>` : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`)) +
+    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}.</p>` : '') +
+    '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target.</p>' +
     faqHtml(faqs) + moreLinks(POPULAR.filter(p => p[0] !== '/' + key), 'More prediction pages') + updatedLine(D);
-  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator picked by our analysts, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip });
+  return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator picked by our analysts, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip || !isToday });
 }
 
 /* ───────────── NBA / basketball player props hub ───────────── */
@@ -622,8 +722,8 @@ function propsPage(D) {
     ['What does Over 24.5 points mean?', 'The player must score 25 or more points for the over to win. Under wins if he scores 24 or fewer.']];
   let rows = '', last = '';
   list.forEach(x => {
-    if (x.market !== last) { last = x.market; rows += barRow(x.market, '', ['Match', 'Line', 'Pick', 'Result']); }
-    rows += `<tr><td class="m"><strong>${esc(x.player)}</strong>${x.team && x.team !== x.player ? `<small>${esc(x.team)}</small>` : ''}</td><td>${esc(x.home && x.away ? x.home + ' vs ' + x.away : '-')}</td><td>${esc(x.line || '-')}</td><td><span class="sp-tip ${x.st}"><b>${esc(x.side || '-')}</b>${x.odds ? `<i>${esc(x.odds)}</i>` : ''}</span></td><td>${x.st ? `<span class="sp-res ${x.st}">${x.st === 'won' ? 'WON' : 'LOST'}</span>` : '-'}</td></tr>`;
+    if (x.market !== last) { last = x.market; rows += lgb(x.market, '', '', ['Match', 'Line', 'Pick', 'Result']); }
+    rows += `<tr><td class="l dm"><span class="sp-pl"><b>${esc(x.player)}</b>${x.team && x.team !== x.player ? `<small>${esc(x.team)}</small>` : ''}</span></td><td class="kv">${esc(x.home && x.away ? x.home + ' vs ' + x.away : '-')}</td><td class="kv">${esc(x.line || '-')}</td><td class="kv"><span class="tip${x.odds ? ' tp2' : ''} ${x.st || ''}"><b>${esc(x.side || '-')}</b>${x.odds ? `<i>${esc(x.odds)}</i>` : ''}</span></td><td class="kv">${x.st ? `<span class="sp-res ${x.st}">${x.st === 'won' ? 'WON' : 'LOST'}</span>` : '-'}</td></tr>`;
   });
   const stale = date !== today;
   const cr = [['/', 'Home'], ['/' + key, 'NBA player props today']];
@@ -631,7 +731,7 @@ function propsPage(D) {
     '<p>NBA player props today and NBA player props predictions today: our best basketball player prop bets of the day, with player point totals, rebounds, assists and more, each with the line, the pick and the bookmaker odds when we posted it.</p>' +
     (list.length
       ? (stale ? `<p class="sp-card">No props are posted for today yet, so this is the latest list: <strong>${esc(fmtLong(date))}</strong>.</p>` : `<p class="sp-meta">${esc(fmtLong(date))}</p>`) +
-        `<div class="sp-tbl w-p"><table>${colg(5)}${srHead(['Player', 'Match', 'Line', 'Pick', 'Result'])}<tbody>${rows}</tbody></table></div>`
+        tblWrap(' w-p', 5, ['Player', 'Match', 'Line', 'Pick', 'Result'], rows)
       : '<p class="sp-card">No player props are posted yet. Props are added before tip-off, so check back soon.</p>') +
     (settled.length >= 3 ? `<p>In the last ${DAYS_BACK} days our player props landed ${won} of ${settled.length} (${Math.round(won * 100 / settled.length)}%). Every result is published.</p>` : '') +
     '<h2>How player props work</h2><p>A player prop is a bet on a single player\'s stat line. You pick over or under a number set by the bookmaker, for example over 24.5 points. We look at minutes, usage, matchup, pace and injuries before posting a prop.</p>' +
@@ -693,7 +793,19 @@ async function siteShell() {
     return h;
   } catch (e) { return SHELL ? SHELL.h : null; }
 }
-async function skin(html) {
+const VIP_BOX = "<section class=\"sec\" aria-label=\"VIP results\" data-vipbox data-tier=\"bronze\"> <div class=\"vipbox\"> <div class=\"viphead\"><div class=\"vh-l\"><img src=\"/img/pb-logo.png\" alt=\"\" width=\"40\" height=\"29\"><div><h3><span class=\"crown\" aria-hidden=\"true\">&#128081;</span> VIP <b>Results</b> <em class=\"vtier bronze\">&#129351; Gold</em></h3><span class=\"vsub\" data-vipmonth></span></div></div><a class=\"vchat\" href=\"https://wa.me/2349129823308\" target=\"_blank\" rel=\"noopener\"><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z\"/></svg>Chat now</a><div class=\"vh-r\"><span class=\"vstat\" data-vipstat></span><label class=\"hcal vcal\" title=\"Pick a date\"><span class=\"ic\" aria-hidden=\"true\"><svg class=\"cal17\" viewBox=\"0 0 34 34\" width=\"22\" height=\"22\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"28\" height=\"25\" rx=\"5\" fill=\"#fff\"/><path d=\"M3 11a5 5 0 015-5h18a5 5 0 015 5v3H3z\" fill=\"#ef4444\"/><rect x=\"9\" y=\"2\" width=\"3\" height=\"7\" rx=\"1.5\" fill=\"#cbd5e1\"/><rect x=\"22\" y=\"2\" width=\"3\" height=\"7\" rx=\"1.5\" fill=\"#cbd5e1\"/><text x=\"17\" y=\"27\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-weight=\"800\" font-size=\"13\" fill=\"#1f2937\">17</text></svg></span><input type=\"date\" data-vipcal aria-label=\"Pick a date for VIP results\"></label></div></div> <div class=\"vipscroll\" data-vipdays tabindex=\"0\" aria-label=\"VIP results by day\"></div> <div class=\"swipe\">&#128073; Tap to view settled VIP packages</div> </div> </section>";
+/* the footer / hub pages wear the same frame as the site's prediction pages: an accent word in the heading, the VIP results strip,
+   and a purple title bar on the table. Wording, title, meta, schema and the table itself are not changed. */
+function dress(body) {
+  body = body.replace(/<h1>([^<]*?)<\/h1>/, (all, t) => { const i = t.lastIndexOf(' '); return i < 0 ? all : `<h1>${t.slice(0, i)} <span>${t.slice(i + 1)}</span></h1>`; });
+  const plain = ((body.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '');
+  body = body.replace(/(<\/h1>\s*<p>[\s\S]*?<\/p>)/, all => all + VIP_BOX);
+  const dm = body.match(/<p class="sp-meta">((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,[^<]*)<\/p>/);
+  body = body.replace(/<div class="sp-tw/, `<div class="bar sp-bar"><span>${plain}${dm ? ' &mdash; ' + dm[1] : ''}</span></div><div class="sp-tw dressed`);
+  return body;
+}
+const DRESS_CSS = '<style>.sp h1 span{color:var(--cyan)}.sp .sp-bar{margin-top:18px}.sp .sp-tw.dressed{margin-top:0}.sp .sec{margin-block:18px}</style>';
+async function skin(html, wear) {
   try {
     const tpl = await siteShell(); if (!tpl) return html;
     const a = html.indexOf('<title>'), b = html.indexOf('<link rel="icon"');
@@ -701,7 +813,7 @@ async function skin(html) {
     const mn = html.match(/<main class="sp wrap">([\s\S]*)<\/main>/);
     if (a < 0 || b < 0 || !st || !mn) return html;
     const head = html.slice(a, b).replace(/<link rel="preconnect"[^>]*>/g, '');
-    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + ld.join('\n')).replace('<!--SEOBODY-->', () => mn[1]);
+    return tpl.replace('<meta name="robots" content="noindex,nofollow">', '').replace('<!--SEOHEAD-->', () => head).replace('<!--SEOEXTRA-->', () => st[0] + (wear ? DRESS_CSS : '') + ld.join('\n')).replace('<!--SEOBODY-->', () => wear ? dress(mn[1]) : mn[1]);
   } catch (e) { return html; }
 }
 
@@ -721,8 +833,16 @@ module.exports = async function handler(req, res) {
     if (t === 'match') { const m = D.matches.find(x => x.slug === String(q.slug || '')); html = m && matchPage(m, D); }
     else if (t === 'league') { const L = D.leagues[String(q.slug || '')]; html = L && leaguePage(L, D); }
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
-    else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : SLIPS[String(q.slug)] ? slipPage(String(q.slug), D) : hubPage(String(q.slug || ''), D);
-    return html ? send(200, 'text/html; charset=utf-8', await skin(html)) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
+    else if (t === 'hub' && SLIPS[String(q.slug)]) {
+      /* hand-made slips go live within about a minute of Save: re-read only the small slips doc (1 read, at most every 10 min) and keep the CDN copy short */
+      /* scores and results come from the same live document the homepage uses (a shared 2 minute copy), merged in at most once a minute */
+      if (!D._lt || Date.now() - D._lt > 60000) { try { const lv = await getDoc('live'); if (lv && Array.isArray(lv.fixtures)) { const fresh = {}; lv.fixtures.forEach(f => { const n = normalise(f); if (n) fresh[n.slug] = n; }); const have = {}; D.matches = D.matches.map(x => { have[x.slug] = 1; return fresh[x.slug] || x; }); Object.keys(fresh).forEach(k => { if (!have[k]) D.matches.push(fresh[k]); }); D.matches.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); } D._lt = Date.now(); } catch (e) {} }
+      if (!D._st || Date.now() - D._st > 60000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
+      html = slipPage(String(q.slug), D, String(q.d || ''));
+      if (html) return send(200, 'text/html; charset=utf-8', await skin(html, true), 'public, s-maxage=30, stale-while-revalidate=30');
+    }
+    else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : hubPage(String(q.slug || ''), D);
+    return html ? send(200, 'text/html; charset=utf-8', await skin(html, t === 'hub')) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');
   } catch (e) {
     // never cache an error: crawlers must not see an empty page
     console.error('seo error', e && e.message);

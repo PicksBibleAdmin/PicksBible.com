@@ -23,7 +23,11 @@ module.exports = async function handler(req, res) {
   const d = String((req.query && req.query.d) || "");
   if (!/^(live|aff|slips|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
   const plain = String((req.query && req.query.f) || "") === "plain", key = d + (plain ? ":p" : "");
-  const fast = d === "live" || /^day-/.test(d) || d === "slips", ttl = d === "live" ? 20 : (/^day-/.test(d) || d === "slips") ? 60 : 600;
+  /* Read budget: about 3 to 5% of the free 50,000 reads a day. Each answer is kept by the CDN, so Firestore is read once per window, not once per visitor.
+     live 2 min, slips 10 min, today and yesterday 15 min, 2-3 days old 1 h, older 6 h, partners and blog list 1 h. */
+  const age = /^day-\d{4}/.test(d) ? Date.now() - Date.parse(d.slice(4) + "T00:00:00Z") : 0, D1 = 864e5;
+  const fast = d === "live" || d === "slips" || (/^day-/.test(d) && age < 2 * D1);
+  const ttl = d === "live" ? 120 : d === "slips" ? 120 : /^day-/.test(d) ? (age < 2 * D1 ? 900 : age < 4 * D1 ? 3600 : 21600) : 3600;
   const ok = body => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=" + ttl + (fast ? "" : ", stale-while-revalidate=86400") + ", stale-if-error=86400");
