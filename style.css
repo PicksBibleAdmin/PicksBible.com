@@ -1532,7 +1532,7 @@ html[data-theme="light"] .pm-list>span{color:var(--text)}
 html[data-theme="light"] .pm-head h2{color:var(--text)}
 
 /* payment methods: logo tiles that fill the row */
-.pmx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(min-width:1000px){.pmx{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}.pmx .pmt{padding:8px 6px;gap:5px}.pmx .lg-stripe{font-size:21px}.pmx .lg-visa{font-size:21px}.pmx .lg-verve{font-size:19px}.pmx .lg-pp{font-size:17px}.pmx .lg-by{font-size:19px}.pmx .lg-bn{font-size:13px}.pmx .lg-usdt{font-size:14px}.pmx .lg-mct{font-size:10px}.pmx .lg-bk{font-size:12px}}@media(max-width:560px){.pmx{gap:8px}.pmx .pmt{padding:8px 4px;gap:4px;min-height:50px}.pmx .lg-stripe{font-size:19px}.pmx .lg-visa{font-size:19px}.pmx .lg-verve{font-size:17px}.pmx .lg-pp{font-size:15px}.pmx .lg-by{font-size:17px}.pmx .lg-bn{font-size:11px}.pmx .lg-usdt{font-size:13px}.pmx .lg-mct{font-size:9px}.pmx .lg-bk{font-size:11px}.pmx .pmt svg{width:20px;height:20px}.pmx .lg-mc{width:28px}}
+.pmx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(min-width:1000px){.pmx{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.pmx .pmt{padding:8px 6px;gap:5px}.pmx .lg-stripe{font-size:21px}.pmx .lg-visa{font-size:21px}.pmx .lg-verve{font-size:19px}.pmx .lg-pp{font-size:17px}.pmx .lg-by{font-size:19px}.pmx .lg-bn{font-size:13px}.pmx .lg-usdt{font-size:14px}.pmx .lg-mct{font-size:10px}.pmx .lg-bk{font-size:12px}}@media(max-width:560px){.pmx{gap:8px}.pmx .pmt{padding:8px 4px;gap:4px;min-height:50px}.pmx .lg-stripe{font-size:19px}.pmx .lg-visa{font-size:19px}.pmx .lg-verve{font-size:17px}.pmx .lg-pp{font-size:15px}.pmx .lg-by{font-size:17px}.pmx .lg-bn{font-size:11px}.pmx .lg-usdt{font-size:13px}.pmx .lg-mct{font-size:9px}.pmx .lg-bk{font-size:11px}.pmx .pmt svg{width:20px;height:20px}.pmx .lg-mc{width:28px}}
 .pmx .pmt{display:flex;align-items:center;justify-content:center;gap:7px;min-height:56px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #D7DEEA;color:#0F172A;white-space:nowrap}
 .pmx .pmt b{font-family:var(--body,sans-serif);font-weight:800;line-height:1}
 .pmx .lg-stripe{font-size:25px;color:#635BFF;letter-spacing:-.02em}
@@ -1721,3 +1721,9 @@ table,td,th,.odds,.pbt,.ftb,.t-c,.cd,time{font-variant-numeric:tabular-nums}
 .sp-days .tabs .off{opacity:.4;cursor:not-allowed;pointer-events:none}
 .sp-days .hcal{flex:0 0 46px;height:40px;border:1px solid var(--line)}
 @media(max-width:380px){.sp-days .tabs a,.sp-days .tabs .off{font-size:12px;padding:9px 3px}}
+
+.pmx .lg-mp{color:#3AA329;font-size:13px;letter-spacing:.02em}
+.ck-m[data-m=mpesa] i{color:#43B02A;font-weight:800}
+
+.pt .tip.lock{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;padding:8px 12px;border-radius:10px;background:#3a2a0c;border:1px solid #f9a01b66;color:#ffd9a0;font:700 13px var(--body);text-decoration:none}
+.pt .tip.lock:hover{border-color:#f9a01b}

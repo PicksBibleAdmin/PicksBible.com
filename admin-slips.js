@@ -157,7 +157,7 @@
     const bad = sel.find(l => !String(l.pick || "").trim() || !num(l.odds));
     if (bad) return toast("Fill in the pick and odds (above 1.00) for " + bad.home + " vs " + bad.away);
     const legs = sel.slice().sort((p, q) => { const a = byId(p.id), b = byId(q.id); return String(a && a.kickoff || "").localeCompare(String(b && b.kickoff || "")); })
-      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto }));
+      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto, lock: !!l.lock }));
     const tot = combined(legs);
     if (!confirm("Save this " + target + " odds slip for " + date + "?\n" + legs.length + " legs, combined odds " + tot.toFixed(2))) return;
     doc.items = (doc.items || []).filter(i => !(i.date === date && +i.target === target));
@@ -175,6 +175,7 @@
 <div><label>Odds</label><input data-k="odds" inputmode="decimal" value="${esc(l.odds)}" placeholder="1.85"></div>
 <div><label>Result</label><select data-k="ovr"><option value=""${!ovrOf(l) ? " selected" : ""}>Auto (from final score)</option><option value="won"${ovrOf(l) === "won" ? " selected" : ""}>Won</option><option value="lost"${ovrOf(l) === "lost" ? " selected" : ""}>Lost</option><option value="pending"${ovrOf(l) === "pending" ? " selected" : ""}>Pending (locked)</option></select></div>
 <div class="auto">${(() => { const a = autoSt(l), sc = scoreOf(l); return ovrOf(l) ? "You set this result by hand. Pick Auto to let the site work it out." : a ? "Auto: <b>" + (a === "won" ? "Won" : "Lost") + "</b>" + (l.auto ? "" : " from final score " + esc(sc)) : sc || l.auto ? "Auto cannot settle this pick (corners, cards, players, halves or a push). Set the result by hand." : "Waiting for the final score (add it in the Results tab) or set the result by hand."; })()}</div>
+<div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-lk${l.lock ? " checked" : ""} style="width:18px;height:18px"> &#128274; Lock this tip on the site (visitors see a padlock until the match finishes)</label></div>
 ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf(f))} @ ${oddsOf(f).toFixed(2)}</b> <a href="#" data-usetip="${esc(l.id)}">use it</a></div>` : ""}
 </div>`;
   }
@@ -217,6 +218,7 @@ ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf
           else if (k === "ovr") { l.st = ""; render(); } else if (k === "st") summary();
         };
       });
+      const lk = ed.querySelector("[data-lk]"); if (lk) lk.onchange = () => { l.lock = lk.checked; summary(); };
       const u = ed.querySelector("[data-usetip]"); if (u) u.onclick = e => { e.preventDefault(); const f = byId(l.id); if (f) { Object.assign(l, mkLeg(f)); render(); } };
     });
     summary();

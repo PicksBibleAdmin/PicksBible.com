@@ -1228,12 +1228,12 @@ $$("[data-checkout]").forEach(function(root){
   Object.keys(D.countryFlags||{}).forEach(function(n){names[n]=1});
   cs.innerHTML=Object.keys(names).sort(function(x,y){return x.localeCompare(y)}).map(function(n){return '<option>'+esc(n)+'</option>'}).join("");
   var start=store("premCountry");cs.value=(start&&names[start])?start:(detectCountry()==="Nigeria"?"Nigeria":"United States");
-  var METHODS={stripe:{i:"S",n:"Stripe",s:"Visa, Mastercard, Apple Pay, Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Paystack",s:"Card, bank and USSD via Paystack"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"}};
+  var METHODS={stripe:{i:"S",n:"Stripe",s:"Visa, Mastercard, Apple Pay, Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Paystack",s:"Card, bank and USSD via Paystack"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"},mpesa:{i:"M",n:"M-Pesa",s:"Tap Continue and we send you the M-Pesa details on WhatsApp"}};
   var LIVE=(D.pay&&D.pay.live)||{usdt:true};
-  function isLive(k){if(k==="stripe"){var sc=((D.pay&&D.pay.stripe)||{})[plan.tier]||{};return !!LIVE.stripe&&!!sc[dur]}return !!LIVE[k]}
+  function isLive(k){if(k==="mpesa")return LIVE.mpesa!==false;if(k==="stripe"){var sc=((D.pay&&D.pay.stripe)||{})[plan.tier]||{};return !!LIVE.stripe&&!!sc[dur]}return !!LIVE[k]}
   var method=null;
   function ng(){return cs.value==="Nigeria"}
-  function methodsFor(){return ng()?["card","stripe","bank","usdt"]:["card","stripe","usdt"]}
+  function methodsFor(){if(ng())return ["card","stripe","bank","usdt"];var af=!!AFR_ALL[cs.value];return af?["mpesa","card","stripe","usdt"]:["card","stripe","usdt","mpesa"]}   /* M-Pesa first for every visitor in Africa, last for everyone else */
   function total(){return pbPrice(cs.value,dur,pbUseLocal(cs.value))}
   function usdAmt(){return "$"+DURS[dur].usd}
   function orderText(name,email,wa){return "Name: "+(name||"-")+"\nEmail: "+(email||"-")+(wa?"\nWhatsApp: "+wa:"")+"\nCountry: "+cs.value+"\nPlan: "+plan.name+" ("+DURS[dur].label+", "+total()+")\nPayment method: "+METHODS[method].n}
@@ -1273,6 +1273,7 @@ $$("[data-checkout]").forEach(function(root){
     if(typeof gtag==="function")gtag("event","checkout_continue",{method:method,plan:plan.tier||"",duration:DURS[dur].label,country:cs.value});
     var cfg=D.pay||{}, order=orderText(name,email,wa);
     var common="plan="+encodeURIComponent(plan.tier)+"&dur="+dur+"&n="+encodeURIComponent(name)+"&e="+encodeURIComponent(email)+"&w="+encodeURIComponent(wa)+"&c="+encodeURIComponent(cs.value)+"&a="+encodeURIComponent(total());
+    if(method==="mpesa"){location.href=waLink("Hi PicksBible, I'm interested in Premium tips. What are the M-Pesa account details?");return}   /* money is collected by a vendor, so there is no single account to show: the chat gives the details */
     if(method==="usdt"){location.href="usdt-payment.html?"+common;return}
     if(method==="bank"){location.href="bank-payment.html?"+common;return}
     var link="";
