@@ -229,6 +229,14 @@
      Reads the same published Gold results as the VIP Results strip (window.PB.home.vip.bronze).
      Each settled day is 1 unit staked at the listed odds: a win returns (odds - 1) units, a loss costs 1 unit.
      Return % = units won or lost divided by units staked. */
+  /* Premium and WhatsApp call to action docked at the very bottom of the VIP results card */
+  function vipCta(doc) {
+    var cta = doc.createElement("div"); cta.className = "pb-vcta";
+    cta.innerHTML = '<div class="pb-vcta-t"><span class="pb-vcta-s">Every VIP result is published above.</span></div>'
+      + '<div class="pb-vcta-b"><a class="g" href="premium.html">Get Premium 2 to 6 odds</a>'
+      + '<a class="wa" href="https://api.whatsapp.com/send/?phone=2349129823308&text=' + encodeURIComponent("Hi PicksBible, I'm interested in Premium tips.") + '" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Chat with us</span></a></div>';
+    return cta;
+  }
   function startTracker(box) {
     var MONS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     var G = "#22c55e", R = "#ef4444", N = "#94A3B8";
@@ -308,6 +316,7 @@
         d30: { n: "30 days", full: "the last 30 days", list: all.filter(function (d) { return d.y >= r30; }) }
       };
       var cur = P[pick], S = summarize(cur.list), c = S.n ? col(S.u) : N;
+      try { var cs = box.ownerDocument.querySelector(".pb-vcta-s"); if (cs) { var MS = summarize(P.month.list); cs.textContent = MS.n ? MS.w + " of " + MS.n + " VIP slips won this month. Every result is published above." : "Every VIP result is published above."; } } catch (_) {}
       box.style.setProperty("--c", c);
 
       var tabs = ["week", "month", "d30"].map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === pick) + '">' + P[k].n + "</button>"; }).join("");
@@ -454,6 +463,7 @@
       var vcard = vipbox && vipbox.querySelector(".vipbox");
       if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); trk.className += " pbt-in"; }
       else left.appendChild(trk);
+      if (vcard) vcard.appendChild(vipCta(doc));
       startTracker(trk);
       pair.insertBefore(inl1, botd); left.appendChild(sure); left.appendChild(inl2);
       /* on a wide screen the banker half shows ONE sport at a time: the visitor's own pick (saved sport), football by default */
@@ -730,7 +740,7 @@
       vx.appendChild(vipbox);
       var vcard = vipbox.querySelector(".vipbox");
       var trk = doc.createElement("section"); trk.className = "sec pbt pbt-in"; trk.setAttribute("aria-label", "VIP tracker"); trk.hidden = true;
-      if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); }
+      if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); vcard.appendChild(vipCta(doc)); }
     }
 
     /* 5/6. the two "Advertise Here" boxes under the page become ONE 300x250 slot right under the Sure Predictions table */
