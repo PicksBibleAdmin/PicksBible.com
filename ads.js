@@ -685,7 +685,7 @@
   function hubSpots() {
     var wrap = null, k, kids = main.children;
     for (k = 0; k < kids.length; k++) if (kids[k].tagName === "DIV" && kids[k].querySelector("table")) { wrap = kids[k]; break; }
-    if (wrap) { var tw = wrap, pv = wrap.previousElementSibling; if (pv && pv.classList.contains("sp-bar")) wrap = pv; var end = tw; while (end.nextElementSibling && end.nextElementSibling.tagName === "P") end = end.nextElementSibling; return { before: wrap, after: end }; }
+    if (wrap) { var tw = wrap, pv = wrap.previousElementSibling; if (pv && pv.classList.contains("sp-bar")) wrap = pv; var end = tw; while (end.nextElementSibling && (end.nextElementSibling.tagName === "P" || end.nextElementSibling.hasAttribute("data-slipcta"))) end = end.nextElementSibling; return { before: wrap, after: end }; }
     var h2 = main.querySelector("h2"), p1 = main.querySelector("h1 + p");
     return { before: p1 ? p1.nextElementSibling || h2 : h2, after: null, beforeH2: h2 };
   }
@@ -740,7 +740,7 @@
       vx.appendChild(vipbox);
       var vcard = vipbox.querySelector(".vipbox");
       var trk = doc.createElement("section"); trk.className = "sec pbt pbt-in"; trk.setAttribute("aria-label", "VIP tracker"); trk.hidden = true;
-      if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); vcard.appendChild(vipCta(doc)); }
+      if (vcard) { var sp = doc.createElement("div"); sp.className = "pb-sep"; trk.pbSep = sp; vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); if (!doc.querySelector("[data-slipcta]")) vcard.appendChild(vipCta(doc)); /* the 2 / 5 odds pages carry the same actions under their table */ }
     }
 
     /* 5/6. the two "Advertise Here" boxes under the page become ONE 300x250 slot right under the Sure Predictions table */
@@ -759,7 +759,7 @@
       if (vcard.querySelector(".pb-vcta") || vcard.querySelector(".pbt")) return;
       var sp = doc.createElement("div"); sp.className = "pb-sep";
       var trk = doc.createElement("section"); trk.className = "sec pbt pbt-in"; trk.setAttribute("aria-label", "VIP tracker"); trk.hidden = true; trk.pbSep = sp;
-      vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); vcard.appendChild(vipCta(doc));
+      vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); if (!doc.querySelector("[data-slipcta]")) vcard.appendChild(vipCta(doc)); /* the 2 / 5 odds pages carry the same actions under their table */
     });
     try { queueAlign(); } catch (_) {}
   }

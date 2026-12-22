@@ -68,7 +68,7 @@
     return "";
   }
   
-  const scoreOf = l => { const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
+  const scoreOf = l => { const m = String(l.sc || "").trim(); if (m) return m; const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
   const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l) }); };
   const ovrOf = l => l.ovr === "won" || l.ovr === "lost" || l.ovr === "pending" ? l.ovr : (l.st === "won" || l.st === "lost" ? l.st : "");
   const legSt = l => { const o = ovrOf(l); return o === "pending" ? "" : o ? o : autoSt(l); };
@@ -157,7 +157,7 @@
     const bad = sel.find(l => !String(l.pick || "").trim() || !num(l.odds));
     if (bad) return toast("Fill in the pick and odds (above 1.00) for " + bad.home + " vs " + bad.away);
     const legs = sel.slice().sort((p, q) => { const a = byId(p.id), b = byId(q.id); return String(a && a.kickoff || "").localeCompare(String(b && b.kickoff || "")); })
-      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto, lock: !!l.lock }));
+      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto, lock: !!l.lock, sc: String(l.sc || "").trim() }));
     const tot = combined(legs);
     if (!confirm("Save this " + target + " odds slip for " + date + "?\n" + legs.length + " legs, combined odds " + tot.toFixed(2))) return;
     doc.items = (doc.items || []).filter(i => !(i.date === date && +i.target === target));
@@ -173,6 +173,7 @@
 <div><label>Market</label><input list="slMk" data-k="market" value="${esc(l.market)}" placeholder="e.g. Asian handicap"></div>
 <div><label>Pick</label><input data-k="pick" value="${esc(l.pick)}" placeholder="e.g. Arsenal -1, Over 9.5 corners"></div>
 <div><label>Odds</label><input data-k="odds" inputmode="decimal" value="${esc(l.odds)}" placeholder="1.85"></div>
+<div><label>Full-time score</label><input data-k="sc" value="${esc(l.sc || "")}" placeholder="auto from Results, or type 2-1"></div>
 <div><label>Result</label><select data-k="ovr"><option value=""${!ovrOf(l) ? " selected" : ""}>Auto (from final score)</option><option value="won"${ovrOf(l) === "won" ? " selected" : ""}>Won</option><option value="lost"${ovrOf(l) === "lost" ? " selected" : ""}>Lost</option><option value="pending"${ovrOf(l) === "pending" ? " selected" : ""}>Pending (locked)</option></select></div>
 <div class="auto">${(() => { const a = autoSt(l), sc = scoreOf(l); return ovrOf(l) ? "You set this result by hand. Pick Auto to let the site work it out." : a ? "Auto: <b>" + (a === "won" ? "Won" : "Lost") + "</b>" + (l.auto ? "" : " from final score " + esc(sc)) : sc || l.auto ? "Auto cannot settle this pick (corners, cards, players, halves or a push). Set the result by hand." : "Waiting for the final score (add it in the Results tab) or set the result by hand."; })()}</div>
 <div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-lk${l.lock ? " checked" : ""} style="width:18px;height:18px"> &#128274; Lock this tip on the site (visitors see a padlock until the match finishes)</label></div>
@@ -211,7 +212,7 @@ ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf
       const l = sel.find(x => x.id === ed.dataset.ed); if (!l) return;
       ed.querySelectorAll("[data-k]").forEach(inp => {
         const k = inp.dataset.k;
-        inp.oninput = () => { l[k] = inp.value; if (k !== "st" && k !== "ovr" && k !== "market" && l.auto) { l.auto = false; l.market = l.market === "Main tip" ? "Main tip" : l.market; } summary(); };
+        inp.oninput = () => { l[k] = inp.value; if (k !== "st" && k !== "ovr" && k !== "sc" && k !== "market" && l.auto) { l.auto = false; l.market = l.market === "Main tip" ? "Main tip" : l.market; } summary(); };
         inp.onchange = () => {
           l[k] = inp.value;
           if (k === "market") { const f = byId(l.id); if (String(l.market).trim().toLowerCase() === "main tip" && f && tipOf(f).trim() && oddsOf(f)) Object.assign(l, mkLeg(f)); else l.auto = false; render(); }

@@ -1749,3 +1749,27 @@ table,td,th,.odds,.pbt,.ftb,.t-c,.cd,time{font-variant-numeric:tabular-nums}
 @media (max-width:420px){.pb-vcta-b{flex-direction:column}}
 
 .vipbox .pb-vcta{display:block!important}
+
+.sp-cta{position:relative;background:linear-gradient(180deg,#1d1847 0,#15123a 100%);border:1px solid #f9a01b55}
+.sp-tw + .sp-cta,.sp-tw + .sp-cta{margin-top:0;border-top:2px solid #f9a01b;border-radius:0 0 12px 12px}
+.sp-tw:has(+ .sp-cta){margin-bottom:0}
+.pt .tip.lock{min-width:0;padding:9px 16px;font-size:18px;line-height:1}
+/* 2 / 5 odds call to action: one piece with the table, same black bar as the table header, no gold frame */
+.sp-cta{background:#000;border:0;border-top:1px solid #ffffff1f;box-shadow:none}
+.sp-tw + .sp-cta{border-top:1px solid #ffffff1f;border-radius:0 0 12px 12px;padding:16px 18px 18px}
+.sp-cta h3{font-size:16px;letter-spacing:.01em}
+.sp-cta p{color:#b6bcd3}
+.sp-cta a.g{background:#552583;color:#fff;box-shadow:inset 0 0 0 1px #7b4fb3}
+.sp-cta a.g:hover{background:#6a30a3}
+.pt .tip.lock{background:#0b0b12;border:1px solid #552583;color:#fff}
+.pt .tip.lock:hover{border-color:#7b4fb3}
+/* 2 / 5 odds call to action, final: a light footer row of the same table, no black slab, no gold frame */
+.sp-cta{background:#eef2f8;border:0;border-top:1px solid #cbd5e1;box-shadow:none;color:#0f172a}
+.sp-tw + .sp-cta{border-top:1px solid #cbd5e1;border-radius:0 0 12px 12px;padding:14px 14px 16px}
+.sp-cta h3{color:#0f172a;font-size:15px}
+.sp-cta p{color:#475569;font-size:13px}
+.sp-cta a.g{background:#2563eb;color:#fff;box-shadow:none}
+.sp-cta a.g:hover{background:#1d4fd8}
+.sp-cta a.wa{background:#1fa855;color:#fff}
+.pt .tip.lock{background:#1e293b;border:1px solid #475569;color:#fff}
+.pt .tip.lock:hover{border-color:#94a3b8}
