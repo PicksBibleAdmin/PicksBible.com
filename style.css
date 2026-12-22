@@ -1731,17 +1731,11 @@ table,td,th,.odds,.pbt,.ftb,.t-c,.cd,time{font-variant-numeric:tabular-nums}
 .sp-cta{margin:14px 0;padding:14px 16px;border:1px solid #f9a01b88;border-radius:12px;background:#16133a;color:#fff}
 .sp-cta h3{margin:0 0 4px;font:700 17px var(--body);color:#fff}
 .sp-cta p{margin:0;color:#c9c6ee;font:400 14px/1.45 var(--body)}
-.sp-cta-b,.sp-bar-b{display:flex;gap:10px;margin-top:12px}
-.sp-cta-b a,.sp-bar-b a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:10px;font:700 14px var(--body);text-decoration:none;text-align:center}
-.sp-cta a.g,.sp-bar a.g{background:#f9a01b;color:#2b1a00}
-.sp-cta a.wa,.sp-bar a.wa{background:#1fa855;color:#fff}
-.sp-bar{position:fixed;left:0;right:0;bottom:0;z-index:900;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left));background:#16133a;border-top:1px solid #f9a01b88;color:#fff;transform:translateY(110%);transition:transform .25s ease}
-.sp-bar.on{transform:none}
-.sp-bar b{display:block;font:700 13px var(--body);padding-right:26px}
-.sp-bar .sp-bar-b{margin-top:8px}
-.sp-bar button{position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;color:#c9c6ee;font-size:18px;cursor:pointer}
-@media (max-width:420px){.sp-cta-b,.sp-bar-b{flex-direction:column}}
-@media (prefers-reduced-motion:reduce){.sp-bar{transition:none}}
+.sp-cta-b{display:flex;gap:10px;margin-top:12px}
+.sp-cta-b a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:10px;font:700 14px var(--body);text-decoration:none;text-align:center}
+.sp-cta a.g{background:#f9a01b;color:#2b1a00}
+.sp-cta a.wa{background:#1fa855;color:#fff}
+@media (max-width:420px){.sp-cta-b{flex-direction:column}}
 .sp-tw:has(+ .sp-cta){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .sp-tw:has(+ .sp-cta) table{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .sp-tw + .sp-cta{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-top:0}
