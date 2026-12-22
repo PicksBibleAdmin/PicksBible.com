@@ -753,6 +753,17 @@
   var mqW = window.matchMedia("(min-width:768px)");
   function route() { if (!kind) return; buildHero(); if (mqW.matches) { if (!pbuilt) build(); } else buildPhone(); }
   route();
+  /* every other page that carries the regular VIP results card gets the same tracker and the Premium / WhatsApp call to action docked inside it */
+  function dockVip() {
+    [].forEach.call(doc.querySelectorAll(".vipbox"), function (vcard) {
+      if (vcard.querySelector(".pb-vcta") || vcard.querySelector(".pbt")) return;
+      var sp = doc.createElement("div"); sp.className = "pb-sep";
+      var trk = doc.createElement("section"); trk.className = "sec pbt pbt-in"; trk.setAttribute("aria-label", "VIP tracker"); trk.hidden = true; trk.pbSep = sp;
+      vcard.appendChild(sp); vcard.appendChild(trk); startTracker(trk); vcard.appendChild(vipCta(doc));
+    });
+    try { queueAlign(); } catch (_) {}
+  }
+  dockVip();
   if (mqW.addEventListener) mqW.addEventListener("change", route); else mqW.addListener(route);
 
 
