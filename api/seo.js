@@ -659,7 +659,7 @@ function manualSlips(target, D) {
         const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: m.score }) : '');
         return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
           league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
-          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: m ? m.score : '' };
+          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: m ? m.score : '', lock: !!l.lock };
       });
       if (legs.some(l => !l)) return null;
     } else if (Array.isArray(x.ids) && x.ids.length >= 2) {
@@ -698,7 +698,7 @@ function slipPage(key, D, want) {
   const body = crumbs(cr) + `<h1>${target} Odds Predictions ${when}</h1>` +
     (isToday ? `<p>Today's ${target} odds. Carefully selected by PicksBible HQ.</p>` : `<p>The ${target} odds for ${esc(fmtLong(date))}. Carefully selected by PicksBible HQ.</p>`) + dayRow +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market ? ' · ' + m.market : ''))}${tipTd(m)}</tr>`).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => { const lk = m.lock && !m.st; /* a locked tip shows a padlock until the match is settled, and nothing about it (tip, odds, market) is in the page */ return `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market && !lk ? ' · ' + m.market : ''))}${lk ? '<td class="kv"><a class="tip lock" href="/premium.html" rel="nofollow">&#128274; Locked</a></td>' : tipTd(m)}</tr>`; }).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
       : (date < today ? `<p class="sp-card"><b>No ${target} odds slip was posted on this day.</b> See <a href="/${key}">today's slip</a> or browse <a href="/football-predictions.html">all football predictions</a>.</p>` : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`)) +
     (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}.</p>` : '') +
     '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target.</p>' +
