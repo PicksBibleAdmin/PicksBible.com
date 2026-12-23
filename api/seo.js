@@ -338,6 +338,8 @@ const srHead = cols => `<thead class="sr"><tr>${cols.map(h => `<th>${h}</th>`).j
 const sbox = (v, lose) => `<span class="s"><i class="bx${v !== '' && v != null ? ' f' : ''}${lose ? ' l' : ''}">${v == null ? '' : esc(v)}</i></span>`;
 const lgb = (label, href, country, labels) => `<tr class="lgb"><td class="n"><span class="fl" data-fc="${esc(country || '')}"></span>${href ? `<a href="${href}">${esc(label)}</a>` : esc(label)}</td>${labels.map(l => `<td>${l}</td>`).join('')}</tr>`;
 const dmCell = (m, t, sub) => {
+  /* a player prop has one result box (the player's stat, e.g. 18), not a home and an away score */
+  if (m.prop) return `<td class="l dm"><a class="dmi one"${m.url ? ` href="${m.url}"` : ''}><span class="t">${t}</span><span class="tn"><b>${esc(m.home)}</b></span><span class="sp-vh"> vs </span><span class="tn"><b>${esc(m.away)}</b></span><span class="s1"><i class="bx${m.score ? ' f' : ''} ${m.st || ''}">${esc(m.score || '')}</i></span></a>${sub ? `<span class="sp-sub">${esc(sub)}</span>` : ''}</td>`;
   const g = goals(m.score);
   return `<td class="l dm"><a class="dmi"${m.url ? ` href="${m.url}"` : ''}><span class="t">${t}</span><span class="tn"><b>${esc(m.home)}</b>${sbox(g ? g[0] : '', g && g[0] < g[1])}</span><span class="sp-vh"> vs </span><span class="tn"><b>${esc(m.away)}</b>${sbox(g ? g[1] : '', g && g[1] < g[0])}</span></a>${sub ? `<span class="sp-sub">${esc(sub)}</span>` : ''}</td>`;
 };
@@ -604,6 +606,7 @@ function buildSlip(list, target) {
 /* Slips picked by hand in the admin (public/slips). A slip only counts if every leg still resolves to a loaded match. */
 /* settleLeg: works out won / lost for ANY market from the final score. Returns "" when it cannot be sure (corners, cards, players, halves, quarter lines, pushes, combos): those stay pending until the admin sets them. */
 function settleLeg(L) {
+  if (L.prop) { const v = parseFloat(String(L.score || "").replace(",", ".")); if (!isFinite(v)) return ""; const p = String(L.pick || "").toLowerCase().replace(/,/g, "."); let q = p.match(/(?:^|[^a-z])(over|under|o|u)\s*(\d+(?:\.\d+)?)/); if (q) { const ln = +q[2]; if (v === ln) return ""; return (q[1][0] === "o" ? v > ln : v < ln) ? "won" : "lost"; } q = p.match(/(\d+(?:\.\d+)?)\s*\+/); if (q) return v >= +q[1] ? "won" : "lost"; return ""; }
   const g = String(L.score || "").match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/); if (!g) return "";
   const H = +g[1], A = +g[2], T = H + A, W = x => (x ? "won" : "lost");
   const mk = String(L.market || "").toLowerCase(), pk = String(L.pick || "").toLowerCase().replace(/,/g, ".").trim(), all = mk + " " + pk;
@@ -653,13 +656,15 @@ function manualSlips(target, D) {
       /* legs typed in the admin: any market, any odds. A leg on the match's main tip follows that match's result; the others carry the result the admin set. */
       legs = x.legs.map(l => {
         const m = D.matches.find(mm => mm.id === l.id), odds = parseFloat(l.odds);
+        const prop = !!l.prop || /player|\bprops?\b/i.test(String(l.market || ''));
+        const scoreV = prop ? String(l.sc || '').trim() : (String(l.sc || '').trim() || (m ? m.score : ''));
         if (!(odds > 1) || !String(l.pick || '').trim()) return null;
         /* result: an admin override wins; otherwise a main-tip leg follows the match result, and any other market is worked out from the final score */
         const ovr = l.ovr === 'won' || l.ovr === 'lost' || l.ovr === 'pending' ? l.ovr : (l.st === 'won' || l.st === 'lost' ? l.st : '');
-        const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: m.score }) : '');
+        const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: scoreV, prop }) : '');
         return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
           league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
-          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: m ? m.score : '', lock: !!l.lock };
+          tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: scoreV, lock: !!l.lock, prop };
       });
       if (legs.some(l => !l)) return null;
     } else if (Array.isArray(x.ids) && x.ids.length >= 2) {
@@ -702,7 +707,7 @@ function slipPage(key, D, want) {
   const body = crumbs(cr) + `<h1>${target} Odds Predictions ${when}</h1>` +
     (isToday ? `<p>Today's ${target} odds. Carefully selected by PicksBible HQ.</p>` : `<p>The ${target} odds for ${esc(fmtLong(date))}. Carefully selected by PicksBible HQ.</p>`) + dayRow +
     (slip
-      ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => { const lk = m.lock && !m.st; /* a locked tip shows a padlock until the match is settled, and nothing about it (tip, odds, market) is in the page */ return `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market && !lk ? ' · ' + m.market : ''))}${lk ? '<td class="kv"><a class="tip lock" href="/premium.html" rel="nofollow">&#128274; Locked</a></td>' : tipTd(m)}</tr>`; }).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}${slipCta(target, slip.legs.some(m => m.lock && !m.st))}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
+      ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => { const lk = m.lock && !m.st; /* a locked tip shows a padlock until the match is settled, and nothing about it (tip, odds, market) is in the page */ return `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market && !lk ? ' · ' + m.market : ''))}${lk ? '<td class="kv"><a class="tip lock" href="/premium.html" rel="nofollow" aria-label="Locked tip, unlock with Premium">&#128274;</a></td>' : tipTd(m)}</tr>`; }).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}${slipCta(target, slip.legs.some(m => m.lock && !m.st))}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
       : (date < today ? `<p class="sp-card"><b>No ${target} odds slip was posted on this day.</b> See <a href="/${key}">today's slip</a> or browse <a href="/football-predictions.html">all football predictions</a>.</p>` : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`)) +
     (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}.</p>` : '') +
     '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target.</p>' +
@@ -834,9 +839,11 @@ module.exports = async function handler(req, res) {
     else if (t === 'date') { const d = String(q.date || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (q.sport === 'football' || q.sport === 'basketball')) html = datePage(q.sport, d, D); }
     else if (t === 'hub' && SLIPS[String(q.slug)]) {
       /* hand-made slips go live within about a minute of Save: re-read only the small slips doc (1 read, at most every 10 min) and keep the CDN copy short */
-      if (!D._st || Date.now() - D._st > 180000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
+      /* scores and results come from the same live document the homepage uses (a shared 2 minute copy), merged in at most once a minute */
+      if (!D._lt || Date.now() - D._lt > 60000) { try { const lv = await getDoc('live'); if (lv && Array.isArray(lv.fixtures)) { const fresh = {}; lv.fixtures.forEach(f => { const n = normalise(f); if (n) fresh[n.slug] = n; }); const have = {}; D.matches = D.matches.map(x => { have[x.slug] = 1; return fresh[x.slug] || x; }); Object.keys(fresh).forEach(k => { if (!have[k]) D.matches.push(fresh[k]); }); D.matches.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); } D._lt = Date.now(); } catch (e) {} }
+      if (!D._st || Date.now() - D._st > 60000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
       html = slipPage(String(q.slug), D, String(q.d || ''));
-      if (html) return send(200, 'text/html; charset=utf-8', await skin(html, true), 'public, s-maxage=60, stale-while-revalidate=60');
+      if (html) return send(200, 'text/html; charset=utf-8', await skin(html, true), 'public, s-maxage=30, stale-while-revalidate=30');
     }
     else if (t === 'hub') html = String(q.slug) === 'nba-player-props-today' ? propsPage(D) : hubPage(String(q.slug || ''), D);
     return html ? send(200, 'text/html; charset=utf-8', await skin(html, t === 'hub')) : send(404, 'text/html; charset=utf-8', notFound(), 'public, s-maxage=300');

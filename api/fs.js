@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
      live 2 min, slips 10 min, today and yesterday 15 min, 2-3 days old 1 h, older 6 h, partners and blog list 1 h. */
   const age = /^day-\d{4}/.test(d) ? Date.now() - Date.parse(d.slice(4) + "T00:00:00Z") : 0, D1 = 864e5;
   const fast = d === "live" || d === "slips" || (/^day-/.test(d) && age < 2 * D1);
-  const ttl = d === "live" ? 120 : d === "slips" ? 600 : /^day-/.test(d) ? (age < 2 * D1 ? 900 : age < 4 * D1 ? 3600 : 21600) : 3600;
+  const ttl = d === "live" ? 120 : d === "slips" ? 120 : /^day-/.test(d) ? (age < 2 * D1 ? 900 : age < 4 * D1 ? 3600 : 21600) : 3600;
   const ok = body => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "public, s-maxage=" + ttl + (fast ? "" : ", stale-while-revalidate=86400") + ", stale-if-error=86400");
