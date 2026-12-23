@@ -26,6 +26,7 @@
   const combined = legs => legs.reduce((p, l) => p * (num(l.odds) || 1), 1);
   /* settleLeg: works out won / lost for ANY market from the final score. Returns "" when it cannot be sure (corners, cards, players, halves, quarter lines, pushes, combos): those stay pending until the admin sets them. */
   function settleLeg(L) {
+    if (L.prop) { const v = parseFloat(String(L.score || "").replace(",", ".")); if (!isFinite(v)) return ""; const p = String(L.pick || "").toLowerCase().replace(/,/g, "."); let q = p.match(/(?:^|[^a-z])(over|under|o|u)\s*(\d+(?:\.\d+)?)/); if (q) { const ln = +q[2]; if (v === ln) return ""; return (q[1][0] === "o" ? v > ln : v < ln) ? "won" : "lost"; } q = p.match(/(\d+(?:\.\d+)?)\s*\+/); if (q) return v >= +q[1] ? "won" : "lost"; return ""; }
     const g = String(L.score || "").match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/); if (!g) return "";
     const H = +g[1], A = +g[2], T = H + A, W = x => (x ? "won" : "lost");
     const mk = String(L.market || "").toLowerCase(), pk = String(L.pick || "").toLowerCase().replace(/,/g, ".").trim(), all = mk + " " + pk;
@@ -68,12 +69,13 @@
     return "";
   }
   
-  const scoreOf = l => { const m = String(l.sc || "").trim(); if (m) return m; const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
-  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l) }); };
+  const isProp = l => !!l.prop || /player|\bprops?\b/i.test(String(l.market || ""));
+  const scoreOf = l => { const m = String(l.sc || "").trim(); if (m || isProp(l)) return m; const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
+  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l), prop: isProp(l) }); };
   const ovrOf = l => l.ovr === "won" || l.ovr === "lost" || l.ovr === "pending" ? l.ovr : (l.st === "won" || l.st === "lost" ? l.st : "");
   const legSt = l => { const o = ovrOf(l); return o === "pending" ? "" : o ? o : autoSt(l); };
   const resultOf = legs => { if (!legs.length) return ""; const r = legs.map(legSt); if (r.indexOf("lost") >= 0) return "lost"; return r.every(x => x === "won") ? "won" : ""; };
-  const MARKETS = ["Main tip", "Asian handicap", "Handicap", "Total goals over/under", "Home team over/under", "Away team over/under", "Corners over/under", "Cards over/under", "Both teams to score", "Double chance", "Draw no bet", "Correct score", "1st half over/under", "Player to score", "Spread", "Moneyline", "Total points over/under"];
+  const MARKETS = ["Main tip", "Player prop", "Asian handicap", "Handicap", "Total goals over/under", "Home team over/under", "Away team over/under", "Corners over/under", "Cards over/under", "Both teams to score", "Double chance", "Draw no bet", "Correct score", "1st half over/under", "Player to score", "Spread", "Moneyline", "Total points over/under"];
   const mkLeg = f => {
     const t = tipOf(f).trim(), o = oddsOf(f);
     const base = { id: f.id, home: f.home, away: f.away, league: compLabel(f), time: hhmm(f.kickoff) };
@@ -157,7 +159,7 @@
     const bad = sel.find(l => !String(l.pick || "").trim() || !num(l.odds));
     if (bad) return toast("Fill in the pick and odds (above 1.00) for " + bad.home + " vs " + bad.away);
     const legs = sel.slice().sort((p, q) => { const a = byId(p.id), b = byId(q.id); return String(a && a.kickoff || "").localeCompare(String(b && b.kickoff || "")); })
-      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto, lock: !!l.lock, sc: String(l.sc || "").trim() }));
+      .map(l => ({ id: l.id, home: l.home, away: l.away, league: l.league, time: l.time, market: String(l.market || "").trim(), pick: String(l.pick).trim(), odds: num(l.odds), st: ovrOf(l) === "won" || ovrOf(l) === "lost" ? ovrOf(l) : "", ovr: ovrOf(l), auto: !!l.auto, lock: !!l.lock, sc: String(l.sc || "").trim(), prop: isProp(l) }));
     const tot = combined(legs);
     if (!confirm("Save this " + target + " odds slip for " + date + "?\n" + legs.length + " legs, combined odds " + tot.toFixed(2))) return;
     doc.items = (doc.items || []).filter(i => !(i.date === date && +i.target === target));
@@ -173,9 +175,10 @@
 <div><label>Market</label><input list="slMk" data-k="market" value="${esc(l.market)}" placeholder="e.g. Asian handicap"></div>
 <div><label>Pick</label><input data-k="pick" value="${esc(l.pick)}" placeholder="e.g. Arsenal -1, Over 9.5 corners"></div>
 <div><label>Odds</label><input data-k="odds" inputmode="decimal" value="${esc(l.odds)}" placeholder="1.85"></div>
-<div><label>Full-time score</label><input data-k="sc" value="${esc(l.sc || "")}" placeholder="auto from Results, or type 2-1"></div>
+<div><label>${isProp(l) ? "Result (player stat)" : "Full-time score"}</label><input data-k="sc" value="${esc(l.sc || "")}" placeholder="${isProp(l) ? "e.g. 18" : "auto from Results, or type 2-1"}"></div>
 <div><label>Result</label><select data-k="ovr"><option value=""${!ovrOf(l) ? " selected" : ""}>Auto (from final score)</option><option value="won"${ovrOf(l) === "won" ? " selected" : ""}>Won</option><option value="lost"${ovrOf(l) === "lost" ? " selected" : ""}>Lost</option><option value="pending"${ovrOf(l) === "pending" ? " selected" : ""}>Pending (locked)</option></select></div>
 <div class="auto">${(() => { const a = autoSt(l), sc = scoreOf(l); return ovrOf(l) ? "You set this result by hand. Pick Auto to let the site work it out." : a ? "Auto: <b>" + (a === "won" ? "Won" : "Lost") + "</b>" + (l.auto ? "" : " from final score " + esc(sc)) : sc || l.auto ? "Auto cannot settle this pick (corners, cards, players, halves or a push). Set the result by hand." : "Waiting for the final score (add it in the Results tab) or set the result by hand."; })()}</div>
+<div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-pr${l.prop || isProp(l) ? " checked" : ""} style="width:18px;height:18px"> Player prop (one result box for the stat, e.g. 18)</label></div>
 <div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-lk${l.lock ? " checked" : ""} style="width:18px;height:18px"> &#128274; Lock this tip on the site (visitors see a padlock until the match finishes)</label></div>
 ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf(f))} @ ${oddsOf(f).toFixed(2)}</b> <a href="#" data-usetip="${esc(l.id)}">use it</a></div>` : ""}
 </div>`;
@@ -219,6 +222,7 @@ ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf
           else if (k === "ovr") { l.st = ""; render(); } else if (k === "st") summary();
         };
       });
+      const pr = ed.querySelector("[data-pr]"); if (pr) pr.onchange = () => { l.prop = pr.checked; if (!pr.checked && /player|\bprops?\b/i.test(String(l.market || ""))) l.market = String(l.market).replace(/player|\bprops?\b/ig, "").trim(); render(); };
       const lk = ed.querySelector("[data-lk]"); if (lk) lk.onchange = () => { l.lock = lk.checked; summary(); };
       const u = ed.querySelector("[data-usetip]"); if (u) u.onclick = e => { e.preventDefault(); const f = byId(l.id); if (f) { Object.assign(l, mkLeg(f)); render(); } };
     });
