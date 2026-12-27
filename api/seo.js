@@ -605,6 +605,7 @@ function buildSlip(list, target) {
 }
 /* Slips picked by hand in the admin (public/slips). A slip only counts if every leg still resolves to a loaded match. */
 /* settleLeg: works out won / lost for ANY market from the final score. Returns "" when it cannot be sure (corners, cards, players, halves, quarter lines, pushes, combos): those stay pending until the admin sets them. */
+const oneBoxOf = l => { if (l.prop === true) return true; if (l.prop === false || l.auto) return false; const mk = String(l.market || "").toLowerCase(); if (!mk.trim() || /main tip/.test(mk)) return false; if (/corner|card|booking|shot|offside|foul|tackle|save|throw|player|\bprops?\b|scorer|anytime|assist|rebound|steal|block|yard|strikeout|minute|penalt|possession/.test(mk)) return true; if (/1x2|match result|full.?time|moneyline|money line|\bml\b|handicap|spread|draw no bet|\bdnb\b|double chance|correct score|both teams|btts|\bgg\b|goals|total points|team total|home team|away team|over\/under|over under|win to nil|half/.test(mk)) return false; return true; };
 function settleLeg(L) {
   if (L.prop) { const v = parseFloat(String(L.score || "").replace(",", ".")); if (!isFinite(v)) return ""; const p = String(L.pick || "").toLowerCase().replace(/,/g, "."); let q = p.match(/(?:^|[^a-z])(over|under|o|u)\s*(\d+(?:\.\d+)?)/); if (q) { const ln = +q[2]; if (v === ln) return ""; return (q[1][0] === "o" ? v > ln : v < ln) ? "won" : "lost"; } q = p.match(/(\d+(?:\.\d+)?)\s*\+/); if (q) return v >= +q[1] ? "won" : "lost"; return ""; }
   const g = String(L.score || "").match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/); if (!g) return "";
@@ -656,7 +657,7 @@ function manualSlips(target, D) {
       /* legs typed in the admin: any market, any odds. A leg on the match's main tip follows that match's result; the others carry the result the admin set. */
       legs = x.legs.map(l => {
         const m = D.matches.find(mm => mm.id === l.id), odds = parseFloat(l.odds);
-        const prop = !!l.prop || /player|\bprops?\b/i.test(String(l.market || ''));
+        const prop = oneBoxOf(l);
         const scoreV = prop ? String(l.sc || '').trim() : (String(l.sc || '').trim() || (m ? m.score : ''));
         if (!(odds > 1) || !String(l.pick || '').trim()) return null;
         /* result: an admin override wins; otherwise a main-tip leg follows the match result, and any other market is worked out from the final score */
@@ -705,11 +706,11 @@ function slipPage(key, D, want) {
     `<label class="hcal vcal" title="Pick a date"><span class="ic" aria-hidden="true"><svg class="cal17" viewBox="0 0 34 34" width="22" height="22" aria-hidden="true"><rect x="3" y="6" width="28" height="25" rx="5" fill="#fff"/><path d="M3 11a5 5 0 015-5h18a5 5 0 015 5v3H3z" fill="#ef4444"/><rect x="9" y="2" width="3" height="7" rx="1.5" fill="#cbd5e1"/><rect x="22" y="2" width="3" height="7" rx="1.5" fill="#cbd5e1"/><text x="17" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" fill="#1f2937">${+date.slice(8)}</text></svg></span><input type="date" data-slipcal data-today="${today}" min="${first}" max="${tomorrow}" value="${date}" aria-label="Pick a date"></label></div>`;
   const when = isToday ? 'Today' : date === tomorrow ? 'Tomorrow' : date === yest ? 'Yesterday' : 'Archive';
   const body = crumbs(cr) + `<h1>${target} Odds Predictions ${when}</h1>` +
-    (isToday ? `<p>Today's ${target} odds. Carefully selected by PicksBible HQ.</p>` : `<p>The ${target} odds for ${esc(fmtLong(date))}. Carefully selected by PicksBible HQ.</p>`) + dayRow +
+    (isToday ? `<p>Today's ${target} odds. Carefully selected by PicksBible HQ.</p>` : `<p>The ${target} odds for ${esc(fmtLong(date))}. Carefully selected by PicksBible HQ.</p>`) + '<div data-slipview>' + dayRow +
     (slip
       ? `<p class="sp-meta">${esc(fmtLong(date))}</p>${tblWrap(' w-s', 2, ['Match', 'Tip'], lgb('Selections', '', '', ['Tip']) + slip.legs.map(m => { const lk = m.lock && !m.st; /* a locked tip shows a padlock until the match is settled, and nothing about it (tip, odds, market) is in the page */ return `<tr>${dmCell(m, esc(m.time), m.league.name + (m.market && !lk ? ' · ' + m.market : ''))}${lk ? '<td class="kv"><a class="tip lock" href="/premium.html" rel="nofollow" aria-label="Locked tip, unlock with Premium">&#128274;</a></td>' : tipTd(m)}</tr>`; }).join('') + `<tr><td class="l dm"><b>Total odds</b></td><td class="kv"><b>${slip.total.toFixed(2)}</b>${slip.st ? ` <span class="sp-res ${slip.st}">${slip.st === 'won' ? 'WON' : 'LOST'}</span>` : ''}</td></tr>`)}${slipCta(target, slip.legs.some(m => m.lock && !m.st))}<p class="sp-meta">A stake of 100 at these odds would return about ${Math.round(slip.total * 100)} if every leg wins.</p>`
       : (date < today ? `<p class="sp-card"><b>No ${target} odds slip was posted on this day.</b> See <a href="/${key}">today's slip</a> or browse <a href="/football-predictions.html">all football predictions</a>.</p>` : `<p class="sp-card"><b>${target} odds selection incoming.</b> Our analysts post it here before kick-off. Check back soon, or browse <a href="/football-predictions.html">all football predictions</a>.</p>`)) +
-    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}.</p>` : '') +
+    (n >= minN ? `<p>In the last ${days} ${days === 1 ? 'day' : 'days'} our ${target} odds ${n === 1 ? 'slip' : 'slips'} won ${w} of ${n}.</p>` : '') + '</div>' +
     '<h2>How the slip is built</h2><p>Our analysts pick the legs by hand from the day\'s tips with bookmaker odds, aiming for combined odds close to the target.</p>' +
     faqHtml(faqs) + moreLinks(POPULAR.filter(p => p[0] !== '/' + key), 'More prediction pages') + updatedLine(D);
   return shell({ title: `${target} Odds Predictions Today - Free Accumulator Tips | PicksBible`, desc: `Today's ${target} odds football predictions: an accumulator picked by our analysts, with every leg, odds and result.`, canonical: '/' + key, body, schema: [crumbSchema(cr), faqSchema(faqs)].filter(Boolean), noindex: !slip || !isToday });
