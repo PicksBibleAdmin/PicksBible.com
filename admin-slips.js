@@ -69,9 +69,9 @@
     return "";
   }
   
-  const isProp = l => !!l.prop || /player|\bprops?\b/i.test(String(l.market || ""));
+  const isProp = l => { if (l.prop === true) return true; if (l.prop === false || l.auto) return false; const mk = String(l.market || "").toLowerCase(); if (!mk.trim() || /main tip/.test(mk)) return false; if (/corner|card|booking|shot|offside|foul|tackle|save|throw|player|\bprops?\b|scorer|anytime|assist|rebound|steal|block|yard|strikeout|minute|penalt|possession/.test(mk)) return true; if (/1x2|match result|full.?time|moneyline|money line|\bml\b|handicap|spread|draw no bet|\bdnb\b|double chance|correct score|both teams|btts|\bgg\b|goals|total points|team total|home team|away team|over\/under|over under|win to nil|half/.test(mk)) return false; return true; };
   const scoreOf = l => { const m = String(l.sc || "").trim(); if (m || isProp(l)) return m; const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
-  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l), prop: isProp(l) }); };
+  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l), ...(typeof l.prop === "boolean" ? { prop: l.prop } : {}) }); };
   const ovrOf = l => l.ovr === "won" || l.ovr === "lost" || l.ovr === "pending" ? l.ovr : (l.st === "won" || l.st === "lost" ? l.st : "");
   const legSt = l => { const o = ovrOf(l); return o === "pending" ? "" : o ? o : autoSt(l); };
   const resultOf = legs => { if (!legs.length) return ""; const r = legs.map(legSt); if (r.indexOf("lost") >= 0) return "lost"; return r.every(x => x === "won") ? "won" : ""; };
@@ -175,10 +175,10 @@
 <div><label>Market</label><input list="slMk" data-k="market" value="${esc(l.market)}" placeholder="e.g. Asian handicap"></div>
 <div><label>Pick</label><input data-k="pick" value="${esc(l.pick)}" placeholder="e.g. Arsenal -1, Over 9.5 corners"></div>
 <div><label>Odds</label><input data-k="odds" inputmode="decimal" value="${esc(l.odds)}" placeholder="1.85"></div>
-<div><label>${isProp(l) ? "Result (player stat)" : "Full-time score"}</label><input data-k="sc" value="${esc(l.sc || "")}" placeholder="${isProp(l) ? "e.g. 18" : "auto from Results, or type 2-1"}"></div>
+<div><label>${isProp(l) ? "Result (the stat, e.g. 4)" : "Full-time score"}</label><input data-k="sc" value="${esc(l.sc || "")}" placeholder="${isProp(l) ? "e.g. 4 corners = 4" : "auto from Results, or type 2-1"}"></div>
 <div><label>Result</label><select data-k="ovr"><option value=""${!ovrOf(l) ? " selected" : ""}>Auto (from final score)</option><option value="won"${ovrOf(l) === "won" ? " selected" : ""}>Won</option><option value="lost"${ovrOf(l) === "lost" ? " selected" : ""}>Lost</option><option value="pending"${ovrOf(l) === "pending" ? " selected" : ""}>Pending (locked)</option></select></div>
 <div class="auto">${(() => { const a = autoSt(l), sc = scoreOf(l); return ovrOf(l) ? "You set this result by hand. Pick Auto to let the site work it out." : a ? "Auto: <b>" + (a === "won" ? "Won" : "Lost") + "</b>" + (l.auto ? "" : " from final score " + esc(sc)) : sc || l.auto ? "Auto cannot settle this pick (corners, cards, players, halves or a push). Set the result by hand." : "Waiting for the final score (add it in the Results tab) or set the result by hand."; })()}</div>
-<div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-pr${l.prop || isProp(l) ? " checked" : ""} style="width:18px;height:18px"> Player prop (one result box for the stat, e.g. 18)</label></div>
+<div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-pr${isProp(l) ? " checked" : ""} style="width:18px;height:18px"> One result box for a stat (corners, cards, player props, e.g. 4)</label></div>
 <div class="auto"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-lk${l.lock ? " checked" : ""} style="width:18px;height:18px"> &#128274; Lock this tip on the site (visitors see a padlock until the match finishes)</label></div>
 ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf(f))} @ ${oddsOf(f).toFixed(2)}</b> <a href="#" data-usetip="${esc(l.id)}">use it</a></div>` : ""}
 </div>`;
@@ -222,7 +222,7 @@ ${hasTip && !l.auto ? `<div class="auto">Main tip for this match: <b>${esc(tipOf
           else if (k === "ovr") { l.st = ""; render(); } else if (k === "st") summary();
         };
       });
-      const pr = ed.querySelector("[data-pr]"); if (pr) pr.onchange = () => { l.prop = pr.checked; if (!pr.checked && /player|\bprops?\b/i.test(String(l.market || ""))) l.market = String(l.market).replace(/player|\bprops?\b/ig, "").trim(); render(); };
+      const pr = ed.querySelector("[data-pr]"); if (pr) pr.onchange = () => { l.prop = pr.checked; render(); };
       const lk = ed.querySelector("[data-lk]"); if (lk) lk.onchange = () => { l.lock = lk.checked; summary(); };
       const u = ed.querySelector("[data-usetip]"); if (u) u.onclick = e => { e.preventDefault(); const f = byId(l.id); if (f) { Object.assign(l, mkLeg(f)); render(); } };
     });

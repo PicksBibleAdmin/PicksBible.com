@@ -929,6 +929,7 @@ $$("[data-cat]").forEach(function(el){
   function ouLabel2(m){return m.ou?(m.ou==="Over"?"Over 2.5":"Under 2.5"):""}
   var C=CATS[cat];
   var customDate=null;
+  (function(){var v=urlDay();if(!v)return;if(v===wat(-1))day="yesterday";else if(v===wat(0))day="today";else if(v===wat(1))day="tomorrow";else{var pp=v.split("-");customDate=new Date(+pp[0],+pp[1]-1,+pp[2])}})();
   function draw(){
     var ymd0=customDate?ymdOf(customDate):wat({yesterday:-1,today:0,tomorrow:1}[day]);
     window.__pbDay=ymd0;document.dispatchEvent(new CustomEvent("pb:day",{detail:window.__pbDay}));
@@ -1458,5 +1459,17 @@ document.addEventListener("click",function(e){
 (function(){try{[].forEach.call(document.querySelectorAll(".fl[data-fc]"),function(e){if(!e.textContent)e.textContent=flagOf(e.getAttribute("data-fc"))})}catch(x){}})();
 
 /* 2 / 5 odds pages: the calendar opens that day's slip */
-(function(){try{[].forEach.call(document.querySelectorAll("[data-slipcal]"),function(i){i.addEventListener("change",function(){if(!i.value)return;location.href=location.pathname+(i.value===i.dataset.today?"":"?d="+i.value)})})}catch(e){}})();
+/* 2 / 5 odds pages: Yesterday / Today / Tomorrow and the calendar swap the slip in place (no full page reload) */
+(function(){try{var root=document.querySelector("[data-slipview]");if(!root)return;var busy=0;
+function go(url,push){var n=++busy;root.style.opacity=".45";root.style.pointerEvents="none";
+fetch(url,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(n!==busy)return;var d=new DOMParser().parseFromString(t,"text/html"),nv=d.querySelector("[data-slipview]");if(!nv)throw 0;
+root.innerHTML=nv.innerHTML;var h=document.querySelector("h1"),nh=d.querySelector("h1");if(h&&nh){h.textContent=nh.textContent;var p1=h.nextElementSibling,p2=nh.nextElementSibling;if(p1&&p2&&p1.tagName==="P"&&p2.tagName==="P")p1.textContent=p2.textContent}
+if(d.title)document.title=d.title;if(push)history.pushState({slip:1},"",url);root.style.opacity="";root.style.pointerEvents="";try{window.dispatchEvent(new Event("resize"))}catch(e){}
+}).catch(function(){location.href=url})}
+document.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;var a=e.target.closest&&e.target.closest("[data-slipview] .sp-days a[href]");if(!a)return;if(a.getAttribute("aria-current"))return e.preventDefault();e.preventDefault();go(a.href,true)});
+document.addEventListener("change",function(e){var i=e.target;if(!i||!i.matches||!i.matches("[data-slipcal]")||!i.value)return;go(location.pathname+(i.value===i.dataset.today?"":"?d="+i.value),true)});
+window.addEventListener("popstate",function(){go(location.href,false)});
+}catch(e){}})();
+/* sport / market links to another page keep the day the visitor picked instead of dropping back to today */
+(function(){try{document.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;var a=e.target.closest&&e.target.closest(".xtabs a[href]");if(!a||a.hasAttribute("data-swap")||a.hasAttribute("data-mk"))return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var d=window.__pbDay;if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return;var today=new Date(Date.now()+36e5).toISOString().slice(0,10);if(d===today)return;var u=new URL(h,location.href);if(u.origin!==location.origin)return;u.searchParams.set("date",d);e.preventDefault();location.href=u.pathname+u.search+u.hash})}catch(e){}})();
 

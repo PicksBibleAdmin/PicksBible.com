@@ -685,7 +685,8 @@
   function hubSpots() {
     var wrap = null, k, kids = main.children;
     for (k = 0; k < kids.length; k++) if (kids[k].tagName === "DIV" && kids[k].querySelector("table")) { wrap = kids[k]; break; }
-    if (wrap) { var tw = wrap, pv = wrap.previousElementSibling; if (pv && pv.classList.contains("sp-bar")) wrap = pv; var end = tw; while (end.nextElementSibling && (end.nextElementSibling.tagName === "P" || end.nextElementSibling.hasAttribute("data-slipcta"))) end = end.nextElementSibling; return { before: wrap, after: end }; }
+    if (wrap) { var tw = wrap, pv = wrap.previousElementSibling; if (pv && pv.classList.contains("sp-bar")) wrap = pv; var end = tw; while (end.nextElementSibling && (end.nextElementSibling.tagName === "P" || end.nextElementSibling.hasAttribute("data-slipcta"))) end = end.nextElementSibling;
+      if (end.parentElement && end.parentElement.hasAttribute("data-slipview")) end = end.parentElement; /* the ad sits after the swappable slip view, never inside it */ return { before: wrap, after: end }; }
     var h2 = main.querySelector("h2"), p1 = main.querySelector("h1 + p");
     return { before: p1 ? p1.nextElementSibling || h2 : h2, after: null, beforeH2: h2 };
   }
