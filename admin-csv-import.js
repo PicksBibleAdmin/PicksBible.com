@@ -214,7 +214,7 @@
 
         if (sport === "football") {
           let tip = normTip(tp.v);
-          if (!["1", "X", "2", "1X", "X2", "12"].includes(tip)) { badTip = tp.v || "(empty)"; tip = ""; }       /* never drop the match: it is saved as a draft so you can fix the tip here */
+          if (!["1", "X", "2", "1X", "X2", "12"].includes(tip)) { if (tp.v) badTip = tp.v; tip = ""; }       /* a typo in the tip is saved as a draft so you can fix it; a match with NO tip at all goes live like any other (untick it in the table to hide it) */
           const ou = splitBracket(get(r, "ou")), bt = splitBracket(get(r, "btts"));
           fields = {
             tip, tipOdds: tp.o, o1: get(r, "o1"), oX: get(r, "oX"), o2: get(r, "o2"),
@@ -224,7 +224,7 @@
           };
         } else {
           const parts = tp.v.split(/\s+/);
-          if (parts[0] !== "1" && parts[0] !== "2") { badTip = tp.v || "(empty)"; parts[0] = ""; parts[1] = ""; }
+          if (parts[0] !== "1" && parts[0] !== "2") { if (tp.v) badTip = tp.v; parts[0] = ""; parts[1] = ""; }
           const pts = get(r, "pts");
           fields = {
             tip: parts[0], tipOdds: tp.o, spread: parts[1] || "", o1: get(r, "o1"), o2: get(r, "o2"), conf,

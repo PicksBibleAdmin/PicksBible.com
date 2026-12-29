@@ -1789,3 +1789,25 @@ table,td,th,.odds,.pbt,.ftb,.t-c,.cd,time{font-variant-numeric:tabular-nums}
 .pt.bw .dmi .s1 .bx{min-width:30px;height:28px;padding:0 5px;font-size:13px}
 .pt.bw .dmi.one .tn b{overflow-wrap:normal;word-break:normal}
 }
+
+/* Banker Bet record card + post-match commentary (the Banker box is always a light paper card) */
+.bbtk{display:block}
+.bbtk .bbk{color:#552583}
+.bbtkh{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+.bbtkav{flex:none;width:46px;height:46px;border-radius:50%;background:#552583;color:#fff;display:grid;place-items:center;font:800 20px/1 var(--body);font-style:normal}
+.bbtkh b{display:block;color:#111827;font:700 16px/1.2 var(--body)}
+.bbtkh small{color:#6b7280;font-size:13px}
+.bbtks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #D5DBE4;border-bottom:1px solid #D5DBE4;padding:12px 0;margin-bottom:12px;text-align:center}
+.bbtks>div+div{border-left:1px solid #D5DBE4}
+.bbtks b{display:block;color:#111827;font:800 22px/1.1 var(--body)}
+.bbtks small{display:block;color:#6b7280;font-size:11.5px;margin-top:3px}
+.bbtkl{display:block;color:#374151;font:700 12.5px var(--body);margin-bottom:8px}
+.bbtkf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bbtkf i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:800 14px var(--body);font-style:normal;color:#fff}
+.bbtkf i.w{background:#22a53b}.bbtkf i.l{background:#e5383b}
+.bbtkp{display:flex;gap:6px;flex-wrap:wrap}
+.bbtkp button{flex:1 1 auto;min-width:0;border:1px solid #D5DBE4;background:#F7F8FA;color:#374151;border-radius:99px;padding:8px 10px;font:600 12.5px var(--body);cursor:pointer;white-space:nowrap}
+.bbtkp button[aria-pressed=true]{background:#552583;border-color:#552583;color:#fff}
+.bbcm{margin-top:14px;padding:12px 14px;border-left:3px solid #552583;background:#F7F8FA;border-radius:0 10px 10px 0}
+.bbcm b{display:block;margin-bottom:6px;color:#552583;font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.04em}
+.bbcm p{margin:0 0 8px;color:#374151;line-height:1.6;font-size:14.5px}.bbcm p:last-child{margin-bottom:0}

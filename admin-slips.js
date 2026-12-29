@@ -71,7 +71,7 @@
   
   const isProp = l => { if (l.prop === true) return true; if (l.prop === false || l.auto) return false; const mk = String(l.market || "").toLowerCase(); if (!mk.trim() || /main tip/.test(mk)) return false; if (/corner|card|booking|shot|offside|foul|tackle|save|throw|player|\bprops?\b|scorer|anytime|assist|rebound|steal|block|yard|strikeout|minute|penalt|possession/.test(mk)) return true; if (/1x2|match result|full.?time|moneyline|money line|\bml\b|handicap|spread|draw no bet|\bdnb\b|double chance|correct score|both teams|btts|\bgg\b|goals|total points|team total|home team|away team|over\/under|over under|win to nil|half/.test(mk)) return false; return true; };
   const scoreOf = l => { const m = String(l.sc || "").trim(); if (m || isProp(l)) return m; const f = byId(l.id); return f ? String(vOf(f).score || "") : ""; };
-  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? stOf(f) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l), ...(typeof l.prop === "boolean" ? { prop: l.prop } : {}) }); };
+  const autoSt = l => { if (l.auto) { const f = byId(l.id); return f ? (stOf(f) || settleLeg({ market: "", pick: l.pick, home: l.home, away: l.away, score: scoreOf(l) })) : ""; } return settleLeg({ market: l.market, pick: l.pick, home: l.home, away: l.away, score: scoreOf(l), ...(typeof l.prop === "boolean" ? { prop: l.prop } : {}) }); };
   const ovrOf = l => l.ovr === "won" || l.ovr === "lost" || l.ovr === "pending" ? l.ovr : (l.st === "won" || l.st === "lost" ? l.st : "");
   const legSt = l => { const o = ovrOf(l); return o === "pending" ? "" : o ? o : autoSt(l); };
   const resultOf = legs => { if (!legs.length) return ""; const r = legs.map(legSt); if (r.indexOf("lost") >= 0) return "lost"; return r.every(x => x === "won") ? "won" : ""; };
@@ -84,14 +84,26 @@
   /* an older saved slip only holds match ids: turn it into main-tip legs */
   const legsOf = x => Array.isArray(x.legs) && x.legs.length ? x.legs.map(l => Object.assign({}, l)) : (x.ids || []).map(id => { const f = byId(id); return f ? mkLeg(f) : null; }).filter(Boolean);
 
+  const canon = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, x) => (r[x] = v[x], r), {}) : v);
+  let savedJson = "";
   async function save() {
+    const before = savedJson;
     doc.updatedAt = new Date().toISOString();
     const keep = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
     doc.items = (doc.items || []).filter(x => x.date >= keep);
-    await Store.fs.collection("public").doc("slips").set(JSON.parse(JSON.stringify(doc)));
+    const body = JSON.parse(JSON.stringify(doc));
+    await Store.fs.collection("public").doc("slips").set(body);
+    const after = canon(Object.assign({}, body, { updatedAt: "" }));
+    savedJson = after;
+    if (window.PBHist) PBHist.slips(before ? before : null, after);
   }
+  /* undo / restore from the History panel */
+  window.PBSlipsRestore = async json => {
+    try { const d = json ? JSON.parse(json) : { items: [], autoOff: [] }; doc = { items: d.items || [], autoOff: d.autoOff || [], updatedAt: d.updatedAt }; await save(); loadSaved(); render(); }
+    catch (e) { toast("Could not restore slips: " + (e.message || e)); }
+  };
   async function load() {
-    try { const s = await Store.fs.collection("public").doc("slips").get(); if (s.exists) { const d = s.data(); doc = { items: d.items || [], autoOff: d.autoOff || [], updatedAt: d.updatedAt }; } loaded = true; }
+    try { const s = await Store.fs.collection("public").doc("slips").get(); if (s.exists) { const d = s.data(); doc = { items: d.items || [], autoOff: d.autoOff || [], updatedAt: d.updatedAt }; savedJson = canon(Object.assign({}, d, { updatedAt: "" })); } loaded = true; }
     catch (e) { toast("Could not load saved slips: " + (e.message || e)); }
   }
 

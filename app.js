@@ -149,7 +149,7 @@ function addFx(P,f,days){
     var cname=(function(){var c=String(f.country||""),k=String(f.competition||"");if(!c)return k;if(k.toLowerCase().indexOf(c.toLowerCase())===0)k=k.slice(c.length).replace(/^[\s:\-\u00b7]+/,"");return c+": "+k})();
     if(f.et&&f.et.on&&hd)(P.home.etl[sp][hd]=P.home.etl[sp][hd]||[]).push({h:f.home,a:f.away,lg:cname,t:lt(f.kickoff),by:"Admin",st:f.et.st||"",sp:sp});
     var bm=(f.et&&f.et.on)?etBM(f):null;
-    if(f.et&&f.et.on&&hd)P.home.et[sp][hd]={bm:bm,h:f.home,a:f.away,lg:cname,t:lt(f.kickoff),by:"Admin",st:f.et.st||(f.et.mk==="Player Prop"?"":((sp==="basketball"?(f.bb&&f.bb.st):(f.fb&&f.fb.st))==="won"||(sp==="basketball"?(f.bb&&f.bb.st):(f.fb&&f.fb.st))==="lost"?(sp==="basketball"?f.bb.st:f.fb.st):"")),ax:String(f.affx||""),reasoning:f.et.reasoning||"",act:f.et.act||"",mk:f.et.mk||"",aff:f.et.aff||"",hl:f.et.hl||"",al:f.et.al||"",hc:f.hc||"",ac:f.ac||"",sp:sp,tip:(f.et.pick||(bm&&bm.i>=0?bm.l[bm.i]:"")||(sp==="basketball"?(f.bb&&f.bb.tip):(f.fb&&f.fb.tip))||""),conf:String(f.et.conf||(sp==="basketball"?(f.bb&&f.bb.conf):(f.fb&&f.fb.conf))||"").replace("%",""),score:(sp==="basketball"?(f.bb&&f.bb.score):(f.fb&&f.fb.score))||"",odd:String(f.et.odd||"").trim()||(bm&&bm.i>=0?String(bm.o[bm.i]||""):"")||(function(){var x=sp==="basketball"?(f.bb||{}):(f.fb||{}),t=String(f.et.pick||x.tip||"");return t==="1"?x.o1:t==="2"?x.o2:t==="X"?x.oX:t==="1X"?x.dcOdds:""})()||""};
+    if(f.et&&f.et.on&&hd)P.home.et[sp][hd]={bm:bm,h:f.home,a:f.away,lg:cname,t:lt(f.kickoff),by:"Admin",st:f.et.st||(f.et.mk==="Player Prop"?"":((sp==="basketball"?(f.bb&&f.bb.st):(f.fb&&f.fb.st))==="won"||(sp==="basketball"?(f.bb&&f.bb.st):(f.fb&&f.fb.st))==="lost"?(sp==="basketball"?f.bb.st:f.fb.st):"")),ax:String(f.affx||""),reasoning:f.et.reasoning||"",cm:f.et.comment||"",act:f.et.act||"",mk:f.et.mk||"",aff:f.et.aff||"",hl:f.et.hl||"",al:f.et.al||"",hc:f.hc||"",ac:f.ac||"",sp:sp,tip:(f.et.pick||(bm&&bm.i>=0?bm.l[bm.i]:"")||(sp==="basketball"?(f.bb&&f.bb.tip):(f.fb&&f.fb.tip))||""),conf:String(f.et.conf||(sp==="basketball"?(f.bb&&f.bb.conf):(f.fb&&f.fb.conf))||"").replace("%",""),score:(sp==="basketball"?(f.bb&&f.bb.score):(f.fb&&f.fb.score))||"",odd:String(f.et.odd||"").trim()||(bm&&bm.i>=0?String(bm.o[bm.i]||""):"")||(function(){var x=sp==="basketball"?(f.bb||{}):(f.fb||{}),t=String(f.et.pick||x.tip||"");return t==="1"?x.o1:t==="2"?x.o2:t==="X"?x.oX:t==="1X"?x.dcOdds:""})()||""};
     if(f.bo&&f.bo.on&&hd){var bl=P.home.bo[sp][hd]=P.home.bo[sp][hd]||[];bl.push({ax:String(f.affx||""),lg:cname,t:(f.bo.st==="won"||f.bo.st==="lost")?"FT":lt(f.kickoff),h:f.home,a:f.away,pick:f.bo.pick||"",st:f.bo.st||"pending",sc:f.bo.score||""})}
     if(!((f.fb&&f.fb.live)||(f.bb&&f.bb.live)))return;
     if(f.sport==="basketball"){
@@ -641,6 +641,8 @@ $$("[data-bigtable]").forEach(function(el){
   $$("[data-goto]",el).forEach(function(b){b.addEventListener("click",function(){store("pb.sport",b.dataset.goto.indexOf("basketball")===0?"basketball":"football");location.href=b.dataset.goto})});
   $$(".toggle button[data-sport]",el).forEach(function(b){b.addEventListener("click",function(){sport=b.dataset.sport;league="";lgBuilt=false;store("pb.sport",sport);draw()})});
   $$(".tabs button",el).forEach(function(b){b.addEventListener("click",function(){day=b.dataset.day;customDate=null;draw()})});
+  /* the Football / Basketball tab of a sport page switches this table in place and keeps the chosen day (see the tail of this file) */
+  if(fixed)document.addEventListener("pb:fixedsport",function(e){var sp=e.detail&&e.detail.sport;if(sp!=="football"&&sp!=="basketball"||sp===sport)return;fixed=sport=sp;el.dataset.sport=sp;league="";lgBuilt=false;store("pb.sport",sp);draw()});
 
   /* league accordion (same seamless country > league picker as the homepage,
      but picking a league filters this table instead of navigating away) */
@@ -899,11 +901,36 @@ $$("[data-analysis]").forEach(function(el){
    '<div class="bbin"><div class="bbl"><span class="bbk">Our Best Bet</span><h2>'+(hasBM?'<span class="mk">'+esc(bm.m)+'</span><span class="dash"> - </span><span class="sl">'+esc(bm.sel||bm.l[bm.i])+'</span>':(selTxt?'<span class="sl">'+esc(selTxt)+'</span>':'<span class="na">Coming soon</span>'))+'</h2>'+
    (paras.length?paras.map(function(t){return '<p>'+esc(t)+'</p>'}).join(""):'')+
    (affFor("banker",v.ax).length?"":affPills(v.aff))+
-   '<p class="note by">Banker Bet by <b>'+esc(v.by)+'</b> &middot; '+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</p></div>'+
+   '<p class="note by">Banker Bet by <b>'+esc(v.by)+'</b> &middot; '+(sp==="football"?"&#9917; Football":"&#127936; Basketball")+'</p>'+
+   (String(v.cm||"").trim()?'<div class="bbcm"><b>Post-match commentary</b>'+String(v.cm).split(/\n+/).map(function(t){return t.trim()}).filter(Boolean).map(function(t){return '<p>'+esc(t)+'</p>'}).join("")+'</div>':'')+'</div>'+
    '<div class="bbr">'+(oddsHtml?'<div class="bbcard"><span class="bbk">Market Odds</span>'+oddsHtml+(affFor("banker",v.ax).length?'<div class="bbaff">'+affHtml("banker",v.ax,"Bet this pick on")+'</div>':'')+'</div>':'')+
    (clv?'<div class="bbcard"><span class="bbk">Rating</span><div class="bbrate"><b class="'+ccl+'">'+clv+'</b><span>'+esc(String(Math.round(cn)))+'% confidence</span></div><i class="etmeter"><u class="'+ccl+'" style="width:'+Math.max(4,Math.min(100,cn))+'%"></u></i></div>':'')+'</div></div></section>'+
    '<p class="note center" style="margin-top:14px">'+(sp==="football"?"Football":"Basketball")+' predictions are based on statistical analysis and are not guaranteed. Please bet responsibly.</p>';
+  bbTracker(el,sp);
 });
+/* Banker Bet record card (last 5 results + All time / Last 7 days / Last 30 days). Reads ONE small cached document; the pill always starts on All time and is never remembered. */
+function bbTracker(host,sp){
+  var bbr=host.querySelector(".bbr");if(!bbr)return;
+  fsGet("bankerstats&f=plain","https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/public/bankerstats?key="+LIVE_URL.split("key=")[1]).then(function(r){return r.ok?r.json():{}}).then(function(j){
+    var o=j&&j.p?j.p:(j&&j.fields?fsVal({mapValue:{fields:j.fields}}):null),m=o&&o[sp];if(!m)return;
+    var L=Object.keys(m).filter(function(k){return m[k]==="won"||m[k]==="lost"}).sort().map(function(k){return {d:k,w:m[k]==="won"}});
+    if(!L.length)return;
+    var box=document.createElement("div");box.className="bbcard bbtk";bbr.appendChild(box);
+    var rng="all",pills=[["all","All time"],["7","Last 7 days"],["30","Last 30 days"]];
+    function pick(){if(rng==="all")return L;var lo=wat(rng==="7"?-6:-29);return L.filter(function(x){return x.d>=lo})}
+    function draw(){
+      var p=pick(),w=p.filter(function(x){return x.w}).length,n=p.length,acc=n?(Math.round(w/n*1000)/10)+"%":"-";
+      box.innerHTML='<span class="bbk">PicksBible Expert</span>'+
+        '<div class="bbtkh"><i class="bbtkav" aria-hidden="true">P</i><div><b>PicksBible Admin</b><small>'+(sp==="football"?"Football":"Basketball")+' Analysis</small></div></div>'+
+        '<div class="bbtks"><div><b>'+n+'</b><small>Analyses</small></div><div><b>'+w+'</b><small>Wins</small></div><div><b>'+acc+'</b><small>Accuracy</small></div></div>'+
+        '<span class="bbtkl">Recent Form</span><div class="bbtkf">'+L.slice(-5).map(function(x){return '<i class="'+(x.w?"w":"l")+'" title="'+esc(x.d)+'">'+(x.w?"W":"L")+'</i>'}).join("")+'</div>'+
+        '<div class="bbtkp" role="group" aria-label="Period">'+pills.map(function(q){return '<button type="button" data-r="'+q[0]+'" aria-pressed="'+(rng===q[0])+'">'+q[1]+'</button>'}).join("")+'</div>';
+      $$("[data-r]",box).forEach(function(b){b.addEventListener("click",function(){rng=b.dataset.r;draw()})});
+    }
+    draw();
+    window.addEventListener("pageshow",function(e){if(e.persisted){rng="all";draw()}});
+  }).catch(function(){});
+}
 
 /* ---------- Expert Tips category pages (best 1X2 today, best NBA ATS picks today, ...): our own selections, filtered from the day's table ---------- */
 $$("[data-cat]").forEach(function(el){
@@ -1470,6 +1497,34 @@ document.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||
 document.addEventListener("change",function(e){var i=e.target;if(!i||!i.matches||!i.matches("[data-slipcal]")||!i.value)return;go(location.pathname+(i.value===i.dataset.today?"":"?d="+i.value),true)});
 window.addEventListener("popstate",function(){go(location.href,false)});
 }catch(e){}})();
-/* sport / market links to another page keep the day the visitor picked instead of dropping back to today */
-(function(){try{document.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;var a=e.target.closest&&e.target.closest(".xtabs a[href]");if(!a||a.hasAttribute("data-swap")||a.hasAttribute("data-mk"))return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;var d=window.__pbDay;if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return;var today=new Date(Date.now()+36e5).toISOString().slice(0,10);if(d===today)return;var u=new URL(h,location.href);if(u.origin!==location.origin)return;u.searchParams.set("date",d);e.preventDefault();location.href=u.pathname+u.search+u.hash})}catch(e){}})();
-
+/* Football / Basketball tab on the sport pages: swaps the table in place, keeps the day the visitor picked, updates the heading and address.
+   Other sport / market links to another page still open that page, but carry the chosen day with them. */
+(function(){try{
+  var SP=/(^|\/)(football|basketball)-predictions\.html$/;
+  function today(){return new Date(Date.now()+36e5).toISOString().slice(0,10)}
+  function soft(u,push){
+    var m=u.pathname.match(SP),sp=m&&m[2];if(!sp)return false;
+    var box=document.querySelector("[data-bigtable][data-sport]");if(!box||!window.fetch)return false;
+    document.dispatchEvent(new CustomEvent("pb:fixedsport",{detail:{sport:sp}}));
+    if(box.dataset.sport!==sp)return false;
+    if(push)try{history.pushState({pbsp:sp},"",u.pathname+u.search+u.hash)}catch(x){}
+    fetch(u.pathname,{credentials:"same-origin"}).then(function(r){return r.text()}).then(function(t){
+      var doc=new DOMParser().parseFromString(t,"text/html"),h=doc.querySelector("h1"),mh=document.querySelector("h1");
+      if(h&&mh)mh.textContent=h.textContent;
+      if(doc.title)document.title=doc.title;
+      var nb=doc.querySelector(".xtabs"),ob=document.querySelector(".xtabs");
+      if(nb&&ob&&!ob.hasAttribute("data-mkbar"))ob.innerHTML=nb.innerHTML;
+    }).catch(function(){});
+    return true;
+  }
+  document.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    var a=e.target.closest&&e.target.closest(".xtabs a[href]");if(!a||a.hasAttribute("data-swap")||a.hasAttribute("data-mk"))return;
+    var h=a.getAttribute("href");if(!h||h.charAt(0)==="#")return;
+    var u=new URL(h,location.href);if(u.origin!==location.origin)return;
+    var d=window.__pbDay;if(/^\d{4}-\d{2}-\d{2}$/.test(d||"")&&d!==today())u.searchParams.set("date",d);
+    if(SP.test(u.pathname)&&SP.test(location.pathname)){e.preventDefault();if(!soft(u,true))location.href=u.pathname+u.search+u.hash;return}
+    if(u.searchParams.get("date")){e.preventDefault();location.href=u.pathname+u.search+u.hash}
+  });
+  window.addEventListener("popstate",function(){var u=new URL(location.href);if(SP.test(u.pathname)&&document.querySelector("[data-bigtable][data-sport]")){if(!soft(u,false))location.reload()}});
+}catch(e){}})();

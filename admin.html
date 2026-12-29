@@ -369,6 +369,7 @@ tr.lghead td{background:#ffffff0d;padding:10px 8px;border-bottom:1px solid var(-
       <button class="btn" id="pcVerify">Verify old days on the site</button>
       <button class="btn ghost" id="pcRun">Check Live switches</button>
       <button class="btn ghost" id="pcRepub">Republish everything to the site now</button>
+      <button class="btn ghost" id="bankBack">Add older Banker results to the tracker</button>
     </div>
     <div id="pcOut" class="note" style="margin-top:10px"></div>
   </div>
@@ -457,12 +458,52 @@ const Store = {
     }
     return d;
   },
+  /* Banker Bet record for the public tracker: ONE small document, public/bankerstats = { football:{"2026-12-25":"won",...}, basketball:{...} }.
+     Days inside the 46 days this admin loads are rebuilt from your matches; older days keep what was saved before, so "All time" keeps growing. */
+  async bankLoad(){
+    if(this.bank) return;
+    const s = await this.fs.collection("public").doc("bankerstats").get(), d = s.exists ? s.data() : {};
+    this.bank = {football:d.football||{},basketball:d.basketball||{}}; this.bankJ = s.exists ? JSON.stringify(this.bank) : "";
+  },
+  /* one-off: read the saved day documents older than the 46 days this admin loads and add their settled Banker Bets to the record (1 read per day) */
+  async bankBackfill(start, out){
+    const cut = this.winCut(), days = []; 
+    for(let t = new Date(start+"T12:00:00Z"); t.toISOString().slice(0,10) < cut; t.setUTCDate(t.getUTCDate()+1)) days.push(t.toISOString().slice(0,10));
+    if(!days.length){ out.textContent = "Nothing older than the days already counted."; return; }
+    if(!confirm("This reads "+days.length+" saved days from the database ("+days.length+" reads out of your 50,000 free reads today, once only).\n\nContinue?")) return;
+    await this.bankLoad();
+    const add = {football:{},basketball:{}}; let seen = 0, hit = 0;
+    for(let i=0;i<days.length;i++){
+      out.textContent = "Reading "+days[i]+" ("+(i+1)+" of "+days.length+")…";
+      try{
+        const s = await this.fs.collection("public").doc("day-"+days[i]).get(); if(!s.exists) continue; seen++;
+        (s.data().fixtures||[]).forEach(f=>{ const e=f.et; if(!e||!e.on||(e.st!=="won"&&e.st!=="lost")) return; add[f.sport==="basketball"?"basketball":"football"][days[i]]=e.st; hit++; });
+      }catch(err){ out.textContent = "Stopped at "+days[i]+": "+(err.code||err.message); return; }
+    }
+    const next = {football:Object.assign({},this.bank.football,add.football), basketball:Object.assign({},this.bank.basketball,add.basketball)};
+    await this.fs.collection("public").doc("bankerstats").set({football:next.football,basketball:next.basketball,updatedAt:new Date().toISOString()});
+    this.bank = next; this.bankJ = JSON.stringify(next);
+    out.innerHTML = "<b>Done.</b> Read "+seen+" days that had data and added "+hit+" settled Banker Bet"+(hit===1?"":"s")+" to the tracker.";
+  },
+  async bankSync(){
+    try{
+      const cut = this.winCut();
+      await this.bankLoad();
+      const out = {football:Object.assign({},this.bank.football), basketball:Object.assign({},this.bank.basketball)};
+      ["football","basketball"].forEach(sp=>Object.keys(out[sp]).forEach(k=>{ if(k>=cut) delete out[sp][k]; }));
+      db.fixtures.forEach(f=>{ const e=f.et; if(!e||!e.on) return; const k=String(f.kickoff||"").slice(0,10); if(!k||k<cut) return; if(e.st==="won"||e.st==="lost") out[f.sport==="basketball"?"basketball":"football"][k]=e.st; });
+      const j = JSON.stringify(out); if(j === this.bankJ) return;
+      await this.fs.collection("public").doc("bankerstats").set({football:out.football,basketball:out.basketball,updatedAt:new Date().toISOString()});
+      this.bank = out; this.bankJ = j;
+    }catch(err){ console.error("banker stats", err); }
+  },
   setSync(t,bad){ const e=document.getElementById("sync"); if(e){ e.textContent=t; e.style.color=bad?"var(--lost)":""; } },
   save(){ this.setSync("Saving…"); clearTimeout(this.timer); this.timer = setTimeout(()=>this.flush(), 500); },
   async flush(){
     if(this.busy){ this.again = true; return; }
     this.busy = true;
     try{
+      if(window.PBHist) PBHist.begin();
       let batch = this.fs.batch(), n = 0; const commits = [];
       const push = async () => { if(n){ commits.push(batch.commit()); batch = this.fs.batch(); n = 0; } };
       const next = {fixtures:{},props:{},picks:{}};
@@ -470,12 +511,14 @@ const Store = {
         const seen = {};
         for(const r of (c==="picks" ? db.picks.concat(db.vip||[]) : db[c])){
           const d = this.docOf(c,r), j = JSON.stringify(d); seen[r.id] = 1; next[c][r.id] = j;
-          if(this.last[c][r.id] !== j){ batch.set(this.fs.collection(c).doc(r.id), d); if(++n >= 400) await push(); }
+          if(this.last[c][r.id] !== j){ if(window.PBHist) PBHist.rec(c,r.id,this.last[c][r.id],j); batch.set(this.fs.collection(c).doc(r.id), d); if(++n >= 400) await push(); }
         }
-        for(const id in this.last[c]) if(!seen[id]){ batch.delete(this.fs.collection(c).doc(id)); delete next[c][id]; if(++n >= 400) await push(); }
+        for(const id in this.last[c]) if(!seen[id]){ if(window.PBHist) PBHist.rec(c,id,this.last[c][id],null); batch.delete(this.fs.collection(c).doc(id)); delete next[c][id]; if(++n >= 400) await push(); }
       }
       await push(); await Promise.all(commits);
       this.last = next;
+      if(window.PBHist) PBHist.end();
+      this.bankSync();
       this.writeCache();
       /* public snapshot: ONE document holding everything that is Live. The public site reads only this. */
       const cutoff = new Date(Date.now()-3*864e5).toISOString().slice(0,10), farOut = new Date(Date.now()+30*864e5).toISOString().slice(0,10);
@@ -525,6 +568,7 @@ const Store = {
       this.setSync("Saved ✓ · on the site now: "+showFx+" match"+(showFx===1?"":"es")+" (any date)"+", "+showPr+" prop"+(showPr===1?"":"s")
         + (hidden>0 ? " · "+hidden+" Live item"+(hidden===1?"":"s")+" NOT shown: matches need a kickoff date; props follow the match date" : ""), hidden>0);
     }catch(e){
+      if(window.PBHist) PBHist.abort();
       console.error(e); this.setSync("NOT SAVED – "+(e.code||e.message),true); toast("Could not save: "+(e.code||e.message));
     }
     this.busy = false;
@@ -852,7 +896,7 @@ function renderHome(){
       <td class="t">${esc(hhmm(f.kickoff))}</td>
       <td class="tm"><b>${esc(f.home)}</b> v <b>${esc(f.away)}</b><br><small>${f.sport==="football"?"Football":"Basketball"} · ${esc(f.competition)}</small></td>
       <td><label class="sw"><input type="checkbox" data-g="et" data-f="on" ${e.on?"checked":""}><i></i></label></td>
-      <td>${e.on?`${bbCell(f,e)}<textarea data-g="et" data-f="reasoning" rows="3" style="min-width:240px;max-width:320px" placeholder="Why this tip? (new line = new paragraph)">${esc(e.reasoning||"")}</textarea><br><input data-g="et" data-f="by" value="Admin" placeholder="By" style="width:140px" readonly title="Always shown as Admin"><br><textarea data-g="et" data-f="aff" rows="2" style="min-width:240px;max-width:320px" placeholder="Affiliate buttons, one per line:&#10;Stake | https://stake.com/...&#10;SportyBet | https://sportybet.com/...">${esc(e.aff||"")}</textarea><br><input data-g="et" data-f="hl" value="${esc(e.hl||"")}" placeholder="Home logo link" style="width:150px"> <input data-g="et" data-f="al" value="${esc(e.al||"")}" placeholder="Away logo link" style="width:150px"><br><small class="muted">National teams get their flag automatically. For clubs, paste an https image link, or leave blank for a neutral ball icon.</small><br>Result: <select data-g="et" data-f="st"><option value="">pending</option><option value="won" ${e.st==="won"?"selected":""}>won</option><option value="lost" ${e.st==="lost"?"selected":""}>lost</option><option value="dnp" ${e.st==="dnp"?"selected":""}>did not play</option><option value="injured" ${e.st==="injured"?"selected":""}>injured</option><option value="postponed" ${e.st==="postponed"?"selected":""}>postponed</option></select>`:'<span class="muted">-</span>'}</td>
+      <td>${e.on?`${bbCell(f,e)}<textarea data-g="et" data-f="reasoning" rows="3" style="min-width:240px;max-width:320px" placeholder="Why this tip? (new line = new paragraph)">${esc(e.reasoning||"")}</textarea><br><textarea data-g="et" data-f="comment" rows="3" style="min-width:240px;max-width:320px" placeholder="Post-match commentary (shown under the pick once you type it; new line = new paragraph)">${esc(e.comment||"")}</textarea><br><input data-g="et" data-f="by" value="Admin" placeholder="By" style="width:140px" readonly title="Always shown as Admin"><br><textarea data-g="et" data-f="aff" rows="2" style="min-width:240px;max-width:320px" placeholder="Affiliate buttons, one per line:&#10;Stake | https://stake.com/...&#10;SportyBet | https://sportybet.com/...">${esc(e.aff||"")}</textarea><br><input data-g="et" data-f="hl" value="${esc(e.hl||"")}" placeholder="Home logo link" style="width:150px"> <input data-g="et" data-f="al" value="${esc(e.al||"")}" placeholder="Away logo link" style="width:150px"><br><small class="muted">National teams get their flag automatically. For clubs, paste an https image link, or leave blank for a neutral ball icon.</small><br>Result: <select data-g="et" data-f="st"><option value="">pending</option><option value="won" ${e.st==="won"?"selected":""}>won</option><option value="lost" ${e.st==="lost"?"selected":""}>lost</option><option value="dnp" ${e.st==="dnp"?"selected":""}>did not play</option><option value="injured" ${e.st==="injured"?"selected":""}>injured</option><option value="postponed" ${e.st==="postponed"?"selected":""}>postponed</option></select>`:'<span class="muted">-</span>'}</td>
       <td><label class="sw"><input type="checkbox" data-g="bo" data-f="on" ${b.on?"checked":""}><i></i></label></td>
       <td>${b.on?`<input data-g="bo" data-f="pick" value="${esc(b.pick||"")}" placeholder="1X" style="width:110px">`:'<span class="muted">-</span>'}</td>
       <td>${b.on?`<select data-g="bo" data-f="st">${["pending","won","lost","postponed"].map(r=>`<option ${(b.st||"pending")===r?"selected":""}>${r}</option>`).join("")}</select>`:'<span class="muted">-</span>'}</td>
@@ -1263,10 +1307,12 @@ b.onclick=function(){var l=r.getAttribute("data-theme")!=="light";if(l)r.setAttr
 <script src="admin-live.js"></script>
 <script src="admin-props-import.js"></script>
 <script src="admin-expert.js"></script>
+<script src="admin-history.js"></script>
 <script src="admin-slips.js"></script>
 <script src="admin-blog-tools.js"></script>
 <script src="admin-blog.js"></script>
-<script src="admin-settle.js">
+<script src="admin-settle.js"></script>
+<script>
 /* ---------- Publish check: which days have tipped matches that are not Live, switch them Live, republish everything ---------- */
 (function(){
   const boxOf = f => f.sport==="basketball" ? f.bb : f.fb;
@@ -1307,6 +1353,7 @@ b.onclick=function(){var l=r.getAttribute("data-theme")!=="light";if(l)r.setAttr
     };
   }
   $("#pcRun").onclick = run;
+  $("#bankBack").onclick = async () => { const out=$("#pcOut"); const s=prompt("From which date did you start posting Banker Bets? (YYYY-MM-DD)","2026-10-01"); if(!s) return; if(!/^\d{4}-\d{2}-\d{2}$/.test(s.trim())){ out.textContent="Use the format 2026-10-01"; return; } try{ await Store.bankBackfill(s.trim(), out); }catch(e){ out.textContent="Failed: "+(e.code||e.message); } };
   $("#pcVerify").onclick = verify;
   $("#pcOut").addEventListener("click", e=>{
     const b=e.target.closest("[data-pclive]"), all=e.target.closest("#pcAll"); if(!b && !all) return;
