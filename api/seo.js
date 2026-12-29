@@ -141,6 +141,13 @@ function normaliseProp(p) {
   };
 }
 
+/* a light record of ANY fixture (with or without a tip, live or not): used only to find the score and time of a leg in a hand-made slip. It never creates a page. */
+function fxLite(f) {
+  const v = (f.sport === 'basketball' ? f.bb : f.fb) || {}, k = String(f.kickoff || '');
+  if (!f.id || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(k)) return null;
+  return { id: f.id, home: String(f.home || ''), away: String(f.away || ''), date: k.slice(0, 10), time: k.slice(11, 16), score: v.score || '', st: v.st === 'won' || v.st === 'lost' ? v.st : '', url: '', league: { name: '' } };
+}
+
 async function loadAll() {
   if (MEM.data && Date.now() - MEM.t < 15 * 60 * 1000) return MEM.data;
   const names = ['live'];
@@ -152,6 +159,7 @@ async function loadAll() {
     const m = normalise(f); if (!m || seen[m.slug]) return; seen[m.slug] = 1; matches.push(m);
   }));
   matches.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const fx = {}; docs.forEach(d => ((d && d.fixtures) || []).forEach(f => { const n = fxLite(f); if (n) fx[n.id] = n; }));
   const pseen = {}, props = [];
   docs.forEach(d => ((d && d.props) || []).forEach(x => {
     const q = normaliseProp(x); if (!q) return; const key = [q.date, q.market, q.player, q.line, q.side].join('|'); if (pseen[key]) return; pseen[key] = 1; props.push(q);
@@ -163,7 +171,7 @@ async function loadAll() {
   ['football', 'basketball'].forEach(sp => ((S.leagues || {})[sp] || []).forEach(g => (g.l || []).forEach(l => {
     const li = leagueInfo(g.c, l, sp); if (!leagues[li.slug]) leagues[li.slug] = li;
   })));
-  MEM = { t: Date.now(), data: { matches, props, leagues, slips: (slipsDoc && slipsDoc.items) || [], autoOff: ((slipsDoc && slipsDoc.autoOff) || []).map(Number), updated: new Date().toISOString() } };
+  MEM = { t: Date.now(), data: { matches, fx, props, leagues, slips: (slipsDoc && slipsDoc.items) || [], autoOff: ((slipsDoc && slipsDoc.autoOff) || []).map(Number), updated: new Date().toISOString() } };
   return MEM.data;
 }
 
@@ -656,15 +664,15 @@ function manualSlips(target, D) {
     if (Array.isArray(x.legs) && x.legs.length >= 2) {
       /* legs typed in the admin: any market, any odds. A leg on the match's main tip follows that match's result; the others carry the result the admin set. */
       legs = x.legs.map(l => {
-        const m = D.matches.find(mm => mm.id === l.id), odds = parseFloat(l.odds);
+        const m = D.matches.find(mm => mm.id === l.id) || (D.fx && D.fx[l.id]) || null, odds = parseFloat(l.odds);
         const prop = oneBoxOf(l);
         const scoreV = prop ? String(l.sc || '').trim() : (String(l.sc || '').trim() || (m ? m.score : ''));
         if (!(odds > 1) || !String(l.pick || '').trim()) return null;
         /* result: an admin override wins; otherwise a main-tip leg follows the match result, and any other market is worked out from the final score */
         const ovr = l.ovr === 'won' || l.ovr === 'lost' || l.ovr === 'pending' ? l.ovr : (l.st === 'won' || l.st === 'lost' ? l.st : '');
-        const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? m.st : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: scoreV, prop }) : '');
+        const st = ovr === 'pending' ? '' : ovr ? ovr : l.auto ? (m ? (m.st || settleLeg({ market: '', pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: m.score })) : '') : (m ? settleLeg({ market: l.market, pick: l.pick, home: l.home || m.home, away: l.away || m.away, score: scoreV, prop }) : '');
         return { home: String(l.home || (m && m.home) || ''), away: String(l.away || (m && m.away) || ''), time: String(l.time || (m && m.time) || ''),
-          league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: m ? m.url : '', market: l.auto ? '' : String(l.market || ''),
+          league: { name: String(l.league || (m && m.league && m.league.name) || '') }, url: (m && m.url) || '', market: l.auto ? '' : String(l.market || ''),
           tipFull: String(l.pick), tipOdds: String(odds), odds, st, score: scoreV, lock: !!l.lock, prop };
       });
       if (legs.some(l => !l)) return null;
@@ -841,7 +849,7 @@ module.exports = async function handler(req, res) {
     else if (t === 'hub' && SLIPS[String(q.slug)]) {
       /* hand-made slips go live within about a minute of Save: re-read only the small slips doc (1 read, at most every 10 min) and keep the CDN copy short */
       /* scores and results come from the same live document the homepage uses (a shared 2 minute copy), merged in at most once a minute */
-      if (!D._lt || Date.now() - D._lt > 60000) { try { const lv = await getDoc('live'); if (lv && Array.isArray(lv.fixtures)) { const fresh = {}; lv.fixtures.forEach(f => { const n = normalise(f); if (n) fresh[n.slug] = n; }); const have = {}; D.matches = D.matches.map(x => { have[x.slug] = 1; return fresh[x.slug] || x; }); Object.keys(fresh).forEach(k => { if (!have[k]) D.matches.push(fresh[k]); }); D.matches.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); } D._lt = Date.now(); } catch (e) {} }
+      if (!D._lt || Date.now() - D._lt > 60000) { try { const lv = await getDoc('live'); if (lv && Array.isArray(lv.fixtures)) { const fresh = {}; D.fx = D.fx || {}; lv.fixtures.forEach(f => { const n = normalise(f); if (n) fresh[n.slug] = n; const l = fxLite(f); if (l) D.fx[l.id] = l; }); const have = {}; D.matches = D.matches.map(x => { have[x.slug] = 1; return fresh[x.slug] || x; }); Object.keys(fresh).forEach(k => { if (!have[k]) D.matches.push(fresh[k]); }); D.matches.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)); } D._lt = Date.now(); } catch (e) {} }
       if (!D._st || Date.now() - D._st > 60000) { try { const sd = await getDoc('slips'); if (sd) { D.slips = sd.items || []; D.autoOff = (sd.autoOff || []).map(Number); } D._st = Date.now(); } catch (e) {} }
       html = slipPage(String(q.slug), D, String(q.d || ''));
       if (html) return send(200, 'text/html; charset=utf-8', await skin(html, true), 'public, s-maxage=30, stale-while-revalidate=30');
@@ -854,4 +862,4 @@ module.exports = async function handler(req, res) {
     return send(503, 'text/html; charset=utf-8', '<!doctype html><title>Temporarily unavailable</title><p>Please try again in a minute.</p>', 'no-store');
   }
 };
-module.exports._test = { SLIPS, buildSlip, slug, normalise, leagueInfo, marketResult, record, tipText, HUBS, slipData, matchPage, leaguePage, datePage, hubPage, sitemap };
+module.exports._test = { slipPage, SLIPS, buildSlip, slug, normalise, leagueInfo, marketResult, record, tipText, HUBS, slipData, matchPage, leaguePage, datePage, hubPage, sitemap };

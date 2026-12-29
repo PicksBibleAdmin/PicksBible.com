@@ -21,7 +21,7 @@ function fsMap(f) { const o = {}; Object.keys(f || {}).forEach(k => { o[k] = fsV
 
 module.exports = async function handler(req, res) {
   const d = String((req.query && req.query.d) || "");
-  if (!/^(live|aff|slips|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
+  if (!/^(live|aff|slips|bankerstats|blog-index|day-\d{4}-\d{2}-\d{2})$/.test(d)) { res.statusCode = 404; return res.end("{}"); }
   const plain = String((req.query && req.query.f) || "") === "plain", key = d + (plain ? ":p" : "");
   /* Read budget: about 3 to 5% of the free 50,000 reads a day. Each answer is kept by the CDN, so Firestore is read once per window, not once per visitor.
      live 2 min, slips 10 min, today and yesterday 15 min, 2-3 days old 1 h, older 6 h, partners and blog list 1 h. */
