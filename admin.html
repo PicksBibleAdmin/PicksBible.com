@@ -465,25 +465,18 @@ const Store = {
     const s = await this.fs.collection("public").doc("bankerstats").get(), d = s.exists ? s.data() : {};
     this.bank = {football:d.football||{},basketball:d.basketball||{}}; this.bankJ = s.exists ? JSON.stringify(this.bank) : "";
   },
-  /* one-off: read the saved day documents older than the 46 days this admin loads and add their settled Banker Bets to the record (1 read per day) */
-  async bankBackfill(start, out){
-    const cut = this.winCut(), days = []; 
-    for(let t = new Date(start+"T12:00:00Z"); t.toISOString().slice(0,10) < cut; t.setUTCDate(t.getUTCDate()+1)) days.push(t.toISOString().slice(0,10));
-    if(!days.length){ out.textContent = "Nothing older than the days already counted."; return; }
-    if(!confirm("This reads "+days.length+" saved days from the database ("+days.length+" reads out of your 50,000 free reads today, once only).\n\nContinue?")) return;
+  /* one-off: read every Banker Bet ever saved (one read per Banker Bet, not per day) and add the settled ones to the record */
+  async bankBackfill(out){
+    if(!confirm("This reads one saved document for every Banker Bet you have ever set (about one or two per day since you started), once only.\n\nContinue?")) return;
     await this.bankLoad();
-    const add = {football:{},basketball:{}}; let seen = 0, hit = 0;
-    for(let i=0;i<days.length;i++){
-      out.textContent = "Reading "+days[i]+" ("+(i+1)+" of "+days.length+")…";
-      try{
-        const s = await this.fs.collection("public").doc("day-"+days[i]).get(); if(!s.exists) continue; seen++;
-        (s.data().fixtures||[]).forEach(f=>{ const e=f.et; if(!e||!e.on||(e.st!=="won"&&e.st!=="lost")) return; add[f.sport==="basketball"?"basketball":"football"][days[i]]=e.st; hit++; });
-      }catch(err){ out.textContent = "Stopped at "+days[i]+": "+(err.code||err.message); return; }
-    }
+    out.textContent = "Reading every Banker Bet…";
+    const snap = await this.fs.collection("fixtures").where("et.on","==",true).get();
+    const add = {football:{},basketball:{}}; let n = 0, hit = 0, first = "";
+    snap.forEach(d=>{ n++; const f=d.data(), e=f.et||{}, k=String(f.kickoff||"").slice(0,10); if(!k||(e.st!=="won"&&e.st!=="lost")) return; add[f.sport==="basketball"?"basketball":"football"][k]=e.st; hit++; if(!first||k<first) first=k; });
     const next = {football:Object.assign({},this.bank.football,add.football), basketball:Object.assign({},this.bank.basketball,add.basketball)};
     await this.fs.collection("public").doc("bankerstats").set({football:next.football,basketball:next.basketball,updatedAt:new Date().toISOString()});
     this.bank = next; this.bankJ = JSON.stringify(next);
-    out.innerHTML = "<b>Done.</b> Read "+seen+" days that had data and added "+hit+" settled Banker Bet"+(hit===1?"":"s")+" to the tracker.";
+    out.innerHTML = "<b>Done.</b> Read "+n+" Banker Bet"+(n===1?"":"s")+", "+hit+" of them settled (won or lost)"+(first?", the oldest on "+first:"")+". The tracker now counts them all.";
   },
   async bankSync(){
     try{
@@ -1353,7 +1346,7 @@ b.onclick=function(){var l=r.getAttribute("data-theme")!=="light";if(l)r.setAttr
     };
   }
   $("#pcRun").onclick = run;
-  $("#bankBack").onclick = async () => { const out=$("#pcOut"); const s=prompt("From which date did you start posting Banker Bets? (YYYY-MM-DD)","2026-10-01"); if(!s) return; if(!/^\d{4}-\d{2}-\d{2}$/.test(s.trim())){ out.textContent="Use the format 2026-10-01"; return; } try{ await Store.bankBackfill(s.trim(), out); }catch(e){ out.textContent="Failed: "+(e.code||e.message); } };
+  $("#bankBack").onclick = async () => { const out=$("#pcOut"); try{ await Store.bankBackfill(out); }catch(e){ out.textContent="Failed: "+(e.code||e.message); } };
   $("#pcVerify").onclick = verify;
   $("#pcOut").addEventListener("click", e=>{
     const b=e.target.closest("[data-pclive]"), all=e.target.closest("#pcAll"); if(!b && !all) return;
