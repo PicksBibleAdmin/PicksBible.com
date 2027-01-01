@@ -1528,3 +1528,21 @@ window.addEventListener("popstate",function(){go(location.href,false)});
   });
   window.addEventListener("popstate",function(){var u=new URL(location.href);if(SP.test(u.pathname)&&document.querySelector("[data-bigtable][data-sport]")){if(!soft(u,false))location.reload()}});
 }catch(e){}})();
+
+/* ANY link to the Football or Basketball page (menu, breadcrumbs, buttons) keeps the day the visitor is looking at, instead of dropping back to today.
+   On a "predictions tomorrow" page the link goes to the matching tomorrow page. */
+(function(){try{
+  var SPL=/(^|\/)(football|basketball)-predictions\.html$/,HUB=/(^|\/)(football|basketball)-predictions-(tomorrow)\/?$/;
+  function ymd(n){return new Date(Date.now()+36e5+n*864e5).toISOString().slice(0,10)}
+  document.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank")return;
+    var u;try{u=new URL(a.getAttribute("href"),location.href)}catch(x){return}
+    if(u.origin!==location.origin)return;
+    var m=u.pathname.match(SPL);if(!m)return;
+    var hub=location.pathname.match(HUB);
+    if(hub){e.preventDefault();location.href="/"+m[2]+"-predictions-tomorrow";return}
+    var d=window.__pbDay;if(!/^\d{4}-\d{2}-\d{2}$/.test(d||"")||d===ymd(0)||u.searchParams.get("date"))return;
+    e.preventDefault();u.searchParams.set("date",d);location.href=u.pathname+u.search+u.hash;
+  });
+}catch(e){}})();

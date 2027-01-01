@@ -45,6 +45,14 @@
     ".pbad{display:block;margin:0 auto;max-width:100%}" +
     /* no empty ad slots anywhere: a slot with no advertiser (and no partner banner filled in) is not shown at all */
     ".pb-22s{display:flex!important;align-items:center;gap:16px;height:84px;padding:6px 16px;border-radius:12px;background:#0b1220;color:#fff;text-decoration:none;overflow:hidden}.pb-22t{flex:1;min-width:0;font:700 17px/1.25 var(--body,sans-serif)}.pb-22b{flex:none;background:#f9a01b;color:#2a1a00;border-radius:999px;padding:10px 18px;font:800 14px var(--body,sans-serif)}" +
+    ".pb-sk{display:flex!important;position:relative;overflow:hidden;text-decoration:none;text-align:left;color:#fff;background:#0f212e;border-radius:10px;box-sizing:border-box}" +
+    ".pb-sk-i{position:relative;flex:none;overflow:hidden;background:#0f212e}.pb-sk .pb-sk-p{position:absolute;left:0;top:0;margin:0!important;display:block;width:100%!important;height:100%!important;max-width:none;object-fit:cover!important;object-position:center!important;border-radius:0!important}.pb-sk .pb-sk-l{position:absolute;left:10px;top:9px;width:88px!important;height:auto!important;max-width:none;border-radius:0!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}" +
+    ".pb-sk-b{display:flex;flex-direction:column;gap:5px;min-width:0}.pb-sk-h1{font:900 22px/1.08 var(--display,Impact,sans-serif);text-transform:uppercase;letter-spacing:.015em;color:#fff}.pb-sk-h2{font:600 13px/1.35 var(--body,sans-serif);color:#b1bad3}" +
+    ".pb-sk-c{flex:none;background:#1475e1;color:#fff;border-radius:9px;padding:12px 20px;font:800 14px/1 var(--body,sans-serif);letter-spacing:.02em;line-height:1.15;text-align:center;box-shadow:0 3px 0 #0d57a8}.pb-sk:hover .pb-sk-c{background:#2f8bf5}" +
+    ".pb-sk-n{position:absolute;right:10px;bottom:9px;font:600 10px/1 var(--body,sans-serif);color:#7f8ea8}" +
+    ".pb-sk-v{flex-direction:column}.pb-sk-v .pb-sk-i{width:100%;height:150px}.pb-sk-v .pb-sk-b{padding:14px 16px 0}.pb-sk-v .pb-sk-c{margin:12px 16px 32px;padding:9px 14px;font-size:13px}" +
+    ".pb-sk-h{flex-direction:row;align-items:stretch;min-height:98px}.pb-sk-h .pb-sk-i{width:176px}.pb-sk.pb-sk-h .pb-sk-l{width:70px!important;left:9px;top:8px}.pb-sk-h .pb-sk-b{flex:1;justify-content:center;padding:8px 16px 16px}.pb-sk-h .pb-sk-h1{font-size:20px}.pb-sk-h .pb-sk-c{align-self:center;margin:0 18px 14px 0;width:160px;box-sizing:border-box;padding:8px 10px;font-size:12.5px}" +
+    "@media(max-width:560px){.pb-sk-h{min-height:92px}.pb-sk-h .pb-sk-i{width:92px}.pb-sk.pb-sk-h .pb-sk-l{width:52px!important;left:7px;top:7px}.pb-sk-h .pb-sk-b{padding:8px 10px 15px}.pb-sk-h .pb-sk-h1{font-size:15px}.pb-sk-h .pb-sk-h2{display:none}.pb-sk-h .pb-sk-c{padding:7px 6px;font-size:11px;margin:0 10px 14px 0;width:108px}}" +
     ".pbad[data-vacant]:not([data-pa]),.pb-inl:has(.pbad[data-vacant]:not([data-pa])),.adwide,.ads,section[aria-label=\"Advertising\"]{display:none!important}" +
     ".pbad-lbl{display:block;text-align:center;font:600 10px/1 var(--body,sans-serif);letter-spacing:.14em;color:var(--muted,#94A3B8);text-transform:uppercase;margin:0 0 6px}" +
     ".pbad a.pbad-l{display:block;line-height:0;border-radius:8px;overflow:hidden}" +
@@ -234,7 +242,7 @@
     var cta = doc.createElement("div"); cta.className = "pb-vcta";
     cta.innerHTML = '<div class="pb-vcta-t"><span class="pb-vcta-s">Every VIP result is published above.</span></div>'
       + '<div class="pb-vcta-b"><a class="g" href="premium.html">Get Premium 2 to 6 odds</a>'
-      + '<a class="wa" href="https://api.whatsapp.com/send/?phone=2349129823308&text=' + encodeURIComponent("Hi PicksBible, I'm interested in Premium tips.") + '" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Chat with us</span></a></div>';
+      + '<a class="wa" href="https://api.whatsapp.com/send/?phone=2349129823308&text=' + encodeURIComponent("Hi") + '" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg><span>Chat with us</span></a></div>';
     return cta;
   }
   function startTracker(box) {
@@ -414,7 +422,7 @@
     var v = Math.max(0, off) + "px"; if (r.style.paddingTop !== v) r.style.paddingTop = v;
     /* when the content is too short for the tall 300x600, leave only the 300x250 so no empty gap opens up under the content */
     var c1 = r.querySelector(".pb-c"), dd = r.querySelector(".pb-d");
-    if (c1 && dd) { var need = c1.offsetHeight + 28 + (dd.getAttribute("data-pa") ? 250 : SIZE.d[1]) + 20, showD = l.offsetHeight >= need - 40; var dv = showD ? "" : "none"; if (dd.style.display !== dv) dd.style.display = dv; }
+    if (c1 && dd) { var need = c1.offsetHeight + 28 + (dd.getAttribute("data-pa") ? 310 : SIZE.d[1]) + 20, showD = l.offsetHeight >= need - 40; var dv = showD ? "" : "none"; if (dd.style.display !== dv) dd.style.display = dv; }
 
   }
   var aq = 0;
@@ -768,12 +776,34 @@
   if (mqW.addEventListener) mqW.addEventListener("change", route); else mqW.addListener(route);
 
 
-  /* ---------- the 22Bet banner: fills the ONE vacant ad space (right-hand slot on desktop and tablet, under the table on phones).
-     The image is the banner exactly as supplied; the link is OUR 22Bet tracking link from the Partners tab in admin (a partner named "22Bet"). ---------- */
-  var AD22 = "img/ad-22bet.webp", AD22ALT = "22Bet: 100% welcome bonus on your first deposit. Claim bonus. 18+ T&Cs apply";
+  /* ---------- the Stake banner: fills the ONE vacant ad space (right-hand slot on desktop and tablet, under the table on phones).
+     The link is OUR Stake tracking link from the Partners tab in admin (a partner named "Stake"). The banner is built from text
+     and colours (no image), so the words below can be changed here. ---------- */
+  /* Stake promotions: football views show the JAQKpot poker promo, basketball views show the NBA Halftime Refund. The words and pictures are Stake's own
+     (pictures in img/ad-stake-*.jpg and img/ad-stake-logo.png: replace a file to change it). Check both promos are still running before you keep them here. */
+  var SK = {
+    football: { img: "img/ad-stake-football.jpg", alt: "Stake JAQKpot poker", h1: "Win up to $1,000,000", h2: "Spin to win! JAQKpot! is a brand-new format on Stake Poker.", cta: "How do I start?", ends: "12/31/2027" },
+    basketball: { img: "img/ad-stake-basketball.jpg", alt: "Stake NBA Halftime Refund", h1: "NBA Halftime Refund", h2: "Lead by 16+ at half time? Get your money back.", cta: "Bet your favorite NBA teams", ends: "6/30/2027" }
+  };
+  var SK_NOTE = "18+ T&amp;Cs apply";   /* each promo's "ends" date is shown with it: update it here when Stake changes the promo */
+  function skSport() {
+    if (window.__pbSport === "basketball" || window.__pbSport === "football") return window.__pbSport;
+    var u = location.pathname + location.search;
+    return /basketball|nba|wnba|[?&](s|sp)=basketball/i.test(u) ? "basketball" : "football";
+  }
+  function skHtml(sp) {
+    var v = SK[sp] || SK.football;
+    return '<span class="pb-sk-i"><img class="pb-sk-p" src="' + v.img + '" alt="' + v.alt + '" width="686" height="362" loading="lazy"><img class="pb-sk-l" src="img/ad-stake-logo.png" alt="Stake" width="140" height="71"></span>'
+      + '<span class="pb-sk-b"><span class="pb-sk-h1">' + v.h1 + '</span><span class="pb-sk-h2">' + v.h2 + '</span></span><span class="pb-sk-c">' + v.cta + '</span><span class="pb-sk-n">Ends on ' + v.ends + ' &middot; ' + SK_NOTE + '</span>';
+  }
+  function skSync() {
+    var sp = skSport(), els = doc.querySelectorAll(".pb-sk");
+    for (var i = 0; i < els.length; i++) if (els[i].getAttribute("data-sk") !== sp) { els[i].setAttribute("data-sk", sp); els[i].innerHTML = skHtml(sp); els[i].setAttribute("aria-label", "Stake: " + SK[sp].h1 + ". 18+ T&Cs apply"); }
+  }
+  doc.addEventListener("pb:sport", skSync);
   function ad22Partner() {
     var A = window.PB_AFF; if (!A || !A.list) return null;
-    return A.list.filter(function (p) { var c = p.cc || []; return /22\s*-?\s*bet/i.test(p.name || "") && /^https:\/\//i.test(p.url || "") && (!c.length || (A.cc && c.indexOf(A.cc) >= 0)); })[0] || null;
+    return A.list.filter(function (p) { var c = p.cc || []; return /\bstake\b/i.test(p.name || "") && /^https:\/\//i.test(p.url || "") && (!c.length || (A.cc && c.indexOf(A.cc) >= 0)); })[0] || null;
   }
   /* every slot with no advertiser: the top-most slot shows the PicksBible Premium / Telegram promo (6s switching),
      every slot under a table shows 22Bet. If 22Bet is not available to this visitor (no partner link for the country), the
@@ -788,23 +818,19 @@
     for (var i = 0; i < slots.length; i++) {
       var s = slots[i], key = s.getAttribute("data-ad"), ph = s.querySelector(".pbad-ph"); if (!ph) continue;
       if (!p) {
+        /* no Stake link for this visitor: the promo shows ONCE per ad column. A second vacant slot beside it is hidden, not repeated */
+        var box = s.closest(".pb-rail,.pb-inl");
+        if (box && box.querySelector(".pbad-house")) { s.style.display = "none"; s.setAttribute("data-pa", "none"); continue; }
         var wide = key === "f" || key === "m" || !!s.closest(".pb-inl,.pbp-ad");
         var hh = house(wide ? "m" : "c"); if (!hh) continue;
         var tmp = doc.createElement("div"); tmp.innerHTML = hh;
         ph.replaceWith(tmp.firstChild); s.setAttribute("data-pa", "promo"); s.classList.add("pbad-house"); s.style.minHeight = ""; continue;
       }
-      var a = doc.createElement("a"); a.className = "pbad-l"; a.href = p.url; a.target = "_blank"; a.rel = "sponsored nofollow noopener"; a.setAttribute("data-pl", "ad"); a.setAttribute("data-pn", p.name);
-      var im = doc.createElement("img"); im.src = AD22; im.alt = AD22ALT; im.width = 861; im.height = 667; im.loading = "lazy"; im.style.cssText = "width:100%;height:auto;border-radius:8px";
-      if (key === "f") {
-        im.style.cssText = "height:72px;width:auto;max-width:30%;object-fit:contain;border-radius:8px;flex:none";
-        a.className += " pb-22s"; a.appendChild(im);
-        var tx = doc.createElement("span"); tx.className = "pb-22t"; tx.textContent = "100% welcome bonus on your first deposit"; a.appendChild(tx);
-        var bt = doc.createElement("span"); bt.className = "pb-22b"; bt.textContent = "Claim bonus"; a.appendChild(bt);
-      } else a.appendChild(im);
-      ph.replaceWith(a); s.setAttribute("data-pa", p.id); s.style.minHeight = "";
+      var a = doc.createElement("a"); a.className = "pbad-l pb-sk " + (key === "d" || key === "c" ? "pb-sk-v" : "pb-sk-h"); a.href = p.url; a.target = "_blank"; a.rel = "sponsored nofollow noopener"; a.setAttribute("data-pl", "ad"); a.setAttribute("data-pn", p.name);
+      a.setAttribute("data-sk", ""); ph.replaceWith(a); s.setAttribute("data-pa", p.id); s.style.minHeight = ""; skSync(); continue;
     }
   }
-  setInterval(fillPartners, 800);
+  setInterval(function () { fillPartners(); skSync(); }, 800);
   fillPartners();
 
   /* ---------- catfish: fixed to the bottom of the screen; once closed it stays away for 60 minutes ---------- */
