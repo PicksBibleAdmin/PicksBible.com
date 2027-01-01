@@ -1490,13 +1490,25 @@ document.addEventListener("click",function(e){
 (function(){try{var root=document.querySelector("[data-slipview]");if(!root)return;var busy=0;
 function go(url,push){var n=++busy;root.style.opacity=".45";root.style.pointerEvents="none";
 fetch(url,{credentials:"same-origin"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(n!==busy)return;var d=new DOMParser().parseFromString(t,"text/html"),nv=d.querySelector("[data-slipview]");if(!nv)throw 0;
-root.innerHTML=nv.innerHTML;var h=document.querySelector("h1"),nh=d.querySelector("h1");if(h&&nh){h.textContent=nh.textContent;var p1=h.nextElementSibling,p2=nh.nextElementSibling;if(p1&&p2&&p1.tagName==="P"&&p2.tagName==="P")p1.textContent=p2.textContent}
+root.innerHTML=nv.innerHTML;try{window.__pbOdds&&window.__pbOdds()}catch(e){}var h=document.querySelector("h1"),nh=d.querySelector("h1");if(h&&nh){h.textContent=nh.textContent;var p1=h.nextElementSibling,p2=nh.nextElementSibling;if(p1&&p2&&p1.tagName==="P"&&p2.tagName==="P")p1.textContent=p2.textContent}
 if(d.title)document.title=d.title;if(push)history.pushState({slip:1},"",url);root.style.opacity="";root.style.pointerEvents="";try{window.dispatchEvent(new Event("resize"))}catch(e){}
 }).catch(function(){location.href=url})}
 document.addEventListener("click",function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;var a=e.target.closest&&e.target.closest("[data-slipview] .sp-days a[href]");if(!a)return;if(a.getAttribute("aria-current"))return e.preventDefault();e.preventDefault();go(a.href,true)});
 document.addEventListener("change",function(e){var i=e.target;if(!i||!i.matches||!i.matches("[data-slipcal]")||!i.value)return;go(location.pathname+(i.value===i.dataset.today?"":"?d="+i.value),true)});
 window.addEventListener("popstate",function(){go(location.href,false)});
 }catch(e){}})();
+/* 2 / 5 odds pages (browser only, the served page text is not touched): with no slip posted yet, two photo boxes send the visitor to football or basketball predictions;
+   with a slip posted, one link leads on to the other odds page (2 odds -> 5 odds, 5 odds -> 2 odds). Runs again after the slip is swapped in place. */
+(function(){try{var m=location.pathname.match(/\/(2|5)-odds-predictions-today/);if(!m)return;var other=m[1]==="2"?"5":"2";
+function run(){var root=document.querySelector("[data-slipview]");if(!root||root.querySelector(".pb-eb,.pb-xl"))return;
+var card=root.querySelector("p.sp-card");
+if(card&&/odds selection incoming/i.test(card.textContent)){var b=document.createElement("div");b.className="pb-eb";
+b.innerHTML='<a class="pb-eb-a pb-eb-f" href="/football-predictions.html"><span class="pb-eb-t">Football</span><b>Football<br>Predictions</b><i>Get tips &rarr;</i></a><a class="pb-eb-a pb-eb-b" href="/basketball-predictions.html"><span class="pb-eb-t">Basketball</span><b>Basketball<br>Predictions</b><i>Get picks &rarr;</i></a>';
+card.parentNode.insertBefore(b,card.nextSibling);return}
+var tw=root.querySelector(".sp-tw");if(!tw)return;var end=tw;while(end.nextElementSibling&&end.nextElementSibling.hasAttribute&&end.nextElementSibling.hasAttribute("data-slipcta"))end=end.nextElementSibling;
+var d=(location.search.match(/[?&]d=(\d{4}-\d{2}-\d{2})/)||[])[1],a=document.createElement("a");a.className="pb-xl";a.href="/"+other+"-odds-predictions-today"+(d?"?d="+d:"");
+a.innerHTML="<span>"+other+" Odds Predictions</span><i>See "+other+" odds &rarr;</i>";end.parentNode.insertBefore(a,end.nextSibling)}
+window.__pbOdds=run;run()}catch(e){}})();
 /* Football / Basketball tab on the sport pages: swaps the table in place, keeps the day the visitor picked, updates the heading and address.
    Other sport / market links to another page still open that page, but carry the chosen day with them. */
 (function(){try{
