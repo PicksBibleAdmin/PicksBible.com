@@ -1256,15 +1256,17 @@ $$("[data-checkout]").forEach(function(root){
   Object.keys(D.countryFlags||{}).forEach(function(n){names[n]=1});
   cs.innerHTML=Object.keys(names).sort(function(x,y){return x.localeCompare(y)}).map(function(n){return '<option>'+esc(n)+'</option>'}).join("");
   var start=store("premCountry");cs.value=(start&&names[start])?start:(detectCountry()==="Nigeria"?"Nigeria":"United States");
-  var METHODS={stripe:{i:"S",n:"Stripe",s:"Visa, Mastercard, Apple Pay, Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Paystack",s:"Card, bank and USSD via Paystack"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"},mpesa:{i:"M",n:"M-Pesa",s:"Tap Continue and we send you the M-Pesa details on WhatsApp"}};
+  var METHODS={stripe:{i:"S",n:"Stripe",s:"Visa, Mastercard, Apple Pay, Google Pay"},bank:{i:"&#127974;",n:"Bank Transfer",s:"Pay from your bank app"},card:{i:"&#128179;",n:"Paystack",s:"Card, bank and USSD via Paystack"},usdt:{i:"&#8366;",n:"USDT (TRC20)",s:"Crypto transfer on the TRON network"},momo:{i:"&#128241;",n:"Mobile Money",s:"Pay from your mobile wallet"},mpesa:{i:"&#128241;",n:"Mobile Money",s:"Quickest and most convenient"}};
   var LIVE=(D.pay&&D.pay.live)||{usdt:true};
   function isLive(k){if(k==="mpesa")return LIVE.mpesa!==false;if(k==="stripe"){var sc=((D.pay&&D.pay.stripe)||{})[plan.tier]||{};return !!LIVE.stripe&&!!sc[dur]}return !!LIVE[k]}
-  var method=null;
+  var method=null, curOrder="", lastOrder={key:"",oid:""};
+  /* order number: PB- plus 6 characters (no 0/O/1/I so it is easy to read out on WhatsApp) */
+  function newOrderId(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r="",b;try{b=crypto.getRandomValues(new Uint8Array(6))}catch(e){b=[];for(var i=0;i<6;i++)b.push(Math.floor(Math.random()*256))}for(var j=0;j<6;j++)r+=a[b[j]%a.length];return "PB-"+r}
   function ng(){return cs.value==="Nigeria"}
   function methodsFor(){if(ng())return ["card","stripe","bank","usdt"];var af=!!AFR_ALL[cs.value];return af?["mpesa","card","stripe","usdt"]:["card","stripe","usdt","mpesa"]}   /* M-Pesa first for every visitor in Africa, last for everyone else */
   function total(){return pbPrice(cs.value,dur,pbUseLocal(cs.value))}
   function usdAmt(){return "$"+DURS[dur].usd}
-  function orderText(name,email,wa){return "Name: "+(name||"-")+"\nEmail: "+(email||"-")+(wa?"\nWhatsApp: "+wa:"")+"\nCountry: "+cs.value+"\nPlan: "+plan.name+" ("+DURS[dur].label+", "+total()+")\nPayment method: "+METHODS[method].n}
+  function orderText(name,email,wa){return (curOrder?"Order ID: "+curOrder+"\n":"")+"Name: "+(name||"-")+"\nEmail: "+(email||"-")+(wa?"\nWhatsApp: "+wa:"")+"\nCountry: "+cs.value+"\nPlan: "+plan.name+" ("+DURS[dur].label+", "+total()+")\nPayment method: "+METHODS[method].n}
   function waLink(text){return "https://api.whatsapp.com/send/?phone="+String(SS.whatsapp).replace(/[^0-9]/g,"")+"&text="+encodeURIComponent(text)}
   function draw(){
     var ms=methodsFor();
@@ -1277,7 +1279,7 @@ $$("[data-checkout]").forEach(function(root){
     $q("[data-ck-pay]").textContent=method?METHODS[method].n:"Not selected";
     $q("[data-ck-info]").innerHTML="<b>"+esc(cs.value)+"</b>Preferred currency: "+pbCur(cs.value);
     $q("[data-ck-psub]").textContent="Payment options available for "+cs.value+".";
-    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'><i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:(k==="stripe"?"Available on the 2-week plan for now":"Temporarily unavailable"))+'</small></span></button>'}).join("");
+    $q("[data-ck-methods]").innerHTML=ms.map(function(k){var m=METHODS[k],on=isLive(k);return '<button type="button" class="ck-m'+(on?'':' off')+'" data-m="'+k+'" aria-pressed="'+(method===k)+'"'+(on?'':' disabled aria-disabled="true"')+'>'+(k==="mpesa"&&on&&AFR_ALL[cs.value]?'<em class="ck-rec">Recommended</em>':'')+'<i aria-hidden="true">'+m.i+'</i><span>'+m.n+'<small>'+(on?(k==="bank"?"Nigeria only. ":"")+m.s:(k==="stripe"?"Available on the 2-week plan for now":"Temporarily unavailable"))+'</small></span></button>'}).join("");
     $$("[data-m]:not([disabled])",root).forEach(function(b){b.addEventListener("click",function(){method=b.dataset.m;var bx=$q("[data-ck-pay-box]");if(bx){bx.hidden=true;bx.innerHTML=""}draw()})});
     $q(".ck-sum").className="ckcard ck-sum tier-"+plan.tier;
   }
@@ -1286,6 +1288,12 @@ $$("[data-checkout]").forEach(function(root){
     var box=$q("[data-ck-pay-box]");box.hidden=false;
     box.innerHTML='<h2>Complete your payment</h2><p class="ck-sub">Your payment page opened in a new tab. Finish paying there, then come back here.</p>'+(link?'<p class="ck-sub"><a href="'+esc(link)+'" target="_blank" rel="noopener">Payment page did not open? Open it here</a></p>':'')+'<button class="btn wide" type="button" data-ck-paid>I have paid, send receipt on WhatsApp</button>';
     $q("[data-ck-paid]").addEventListener("click",function(){location.href=waLink("Hi PicksBible, I have made my payment for "+plan.name+" and here is my receipt.\n"+order)});
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  /* mobile money: the order is created first (number shown), then the customer chats with us on WhatsApp for the payment details */
+  function showOrderStep(oid,order){
+    var box=$q("[data-ck-pay-box]");box.hidden=false;
+    box.innerHTML='<h2>Your order is created</h2><p class="ck-sub">Order ID</p><div class="ck-oid">'+esc(oid)+'</div><ol class="ck-steps"><li>Tap the button below to chat with us on WhatsApp.</li><li>We send you the mobile money payment details.</li><li>Pay, send your receipt, and we attend to you from there.</li></ol><a class="btn wide" href="'+esc(waLink("Hi PicksBible, I have created an order and I want to pay with Mobile Money. Please send me the payment details.\n"+order))+'">Chat on WhatsApp with my Order ID</a>';
     box.scrollIntoView({behavior:"smooth",block:"center"});
   }
   cs.addEventListener("change",function(){store("premCountry",cs.value);var bx=$q("[data-ck-pay-box]");if(bx){bx.hidden=true;bx.innerHTML=""}draw()});
@@ -1298,10 +1306,13 @@ $$("[data-checkout]").forEach(function(root){
     err.hidden=true;
     /* every attempt is recorded the moment Continue is pressed (admin sees it under Customers > Email list; method, duration and amount are in the interest field) */
     try{var fl=name.split(/\s+/),em=email.toLowerCase();fetch("https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/leads?documentId="+encodeURIComponent("co_"+em)+"&key="+LIVE_URL.split("key=")[1],{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{email:{stringValue:em},firstName:{stringValue:fl[0]||""},lastName:{stringValue:fl.slice(1).join(" ")},whatsapp:{stringValue:wa},plan:{stringValue:String(plan.tier||"")},interest:{stringValue:METHODS[method].n+" | "+DURS[dur].label+" | "+total()},source:{stringValue:"checkout"},page:{stringValue:"checkout.html"},createdAt:{stringValue:new Date().toISOString()}}})}).catch(function(){})}catch(_){}
+    /* every order gets a number and is saved in the backend (Customers > Orders): name, email, phone if given, order number, plan, method, amount */
+    var okey=[plan.tier,dur,method,cs.value,email.toLowerCase()].join("|"),oid=(lastOrder.key===okey&&lastOrder.oid)||newOrderId();lastOrder={key:okey,oid:oid};curOrder=oid;
+    try{var ofl=name.split(/\s+/);fetch("https://firestore.googleapis.com/v1/projects/picksbible-7fa7f/databases/(default)/documents/leads?documentId="+encodeURIComponent("ord_"+oid)+"&key="+LIVE_URL.split("key=")[1],{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{email:{stringValue:email.toLowerCase()},firstName:{stringValue:ofl[0]||""},lastName:{stringValue:ofl.slice(1).join(" ")},whatsapp:{stringValue:wa},plan:{stringValue:String(plan.tier||"")},interest:{stringValue:METHODS[method].n+" | "+DURS[dur].label+" | "+total()+" | "+cs.value+" | Order "+oid},source:{stringValue:"order"},page:{stringValue:"checkout.html"},createdAt:{stringValue:new Date().toISOString()}}})}).catch(function(){})}catch(_){}
     if(typeof gtag==="function")gtag("event","checkout_continue",{method:method,plan:plan.tier||"",duration:DURS[dur].label,country:cs.value});
     var cfg=D.pay||{}, order=orderText(name,email,wa);
     var common="plan="+encodeURIComponent(plan.tier)+"&dur="+dur+"&n="+encodeURIComponent(name)+"&e="+encodeURIComponent(email)+"&w="+encodeURIComponent(wa)+"&c="+encodeURIComponent(cs.value)+"&a="+encodeURIComponent(total());
-    if(method==="mpesa"){location.href=waLink("Hi PicksBible, I'm interested in Premium tips. What are the M-Pesa account details?");return}   /* money is collected by a vendor, so there is no single account to show: the chat gives the details */
+    if(method==="mpesa"){showOrderStep(oid,order);return}   /* money is collected by a vendor, so there is no single account to show: the chat gives the details */
     if(method==="usdt"){location.href="usdt-payment.html?"+common;return}
     if(method==="bank"){location.href="bank-payment.html?"+common;return}
     var link="";

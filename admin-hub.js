@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const TIERS = { free: "Free", gold: "Gold" };
   const SITE = "https://picksbible.com";
-  let users = [], leads = [], filter = "all", q = "", loaded = false, picks = [], freeDate = "";
+  let users = [], leads = [], orders = [], filter = "all", q = "", loaded = false, picks = [], freeDate = "";
 
   const addDays = (ymd, n) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const daysBetween = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
@@ -15,6 +15,8 @@
   const expiring = u => isPaid(u) && daysLeft(u) <= 7;
   const nameOf = u => (u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "").trim();
   const first = u => (nameOf(u).split(" ")[0] || "");
+  /* customers who only have a number: the admin types their email here so they can get notifications */
+  const emailCell = (e, coll, id) => e ? esc(e) : `<span class="emBox"><input class="emIn" type="email" placeholder="Add their email" aria-label="Add email" style="min-width:170px"> <button type="button" class="btn sm emSave" data-c="${coll}" data-r="${esc(id)}">Save email</button></span>`;
   const token = () => Array.from(crypto.getRandomValues(new Uint8Array(18)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
 
   function mount() {
@@ -69,6 +71,7 @@
     <button type="button" data-f="expiring" aria-pressed="false">Expiring in 7 days</button>
     <button type="button" data-f="free" aria-pressed="false">Free</button>
     <button type="button" data-f="expired" aria-pressed="false">Expired</button>
+    <button type="button" data-f="orders" aria-pressed="false">Orders</button>
   </div>
   <div class="row" style="margin-bottom:10px"><div style="flex:1;min-width:220px"><input id="hubQ" placeholder="Search name or email"></div>
     <div><button type="button" class="btn ghost" id="hubCsv">Download this list (CSV)</button> <button type="button" class="btn ghost" id="hubRef">Refresh</button></div></div>
@@ -137,22 +140,25 @@
       l.forEach(d => leads.push(Object.assign({ id: d.id }, d.data())));
       users.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       leads.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      /* orders created at checkout live in the same collection but are listed on their own (Orders), so nobody is counted or emailed twice */
+      orders = leads.filter(l => l.source === "order"); leads = leads.filter(l => l.source !== "order");
       loaded = true; paint(); freeInfo(); specDraw("fp"); specDraw("bc");
     } catch (e) { if (!quiet) $("#hubNote").textContent = "Could not load (" + (e.code || e.message) + "). Make sure the new Firestore rules are published."; }
   }
   /* popup/exit/checkout signups who have not yet chosen a password: they are free members too, shown in the same list */
   const waOf = u => u.whatsapp || ((leads.find(l => (l.email || "").toLowerCase() === (u.email || "").toLowerCase()) || {}).whatsapp) || "";
   function pending() {
-    const have = new Set(users.map(u => (u.email || "").toLowerCase()));
-    return leads.filter(l => l.email && !have.has(l.email.toLowerCase())).map(l => ({ id: "lead:" + l.id, email: l.email, name: nameOf(l), tier: "free", pending: true, whatsapp: l.whatsapp || "", source: l.source || "", createdAt: l.createdAt, unsub: l.unsub }));
+    const have = new Set(users.map(u => (u.email || "").toLowerCase()).filter(Boolean));
+    return leads.filter(l => (l.email || l.whatsapp) && !have.has((l.email || "").toLowerCase())).map(l => ({ id: "lead:" + l.id, rid: l.id, email: l.email || "", name: nameOf(l), tier: "free", pending: true, whatsapp: l.whatsapp || "", source: l.source || "", createdAt: l.createdAt, unsub: l.unsub }));
   }
   function view() {
     if (filter === "all" || filter === "free") {
-      return users.filter(u => filter === "all" || u.tier === "free").concat(pending()).filter(u => !q || ((u.email || "") + " " + nameOf(u)).toLowerCase().includes(q)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      return users.filter(u => filter === "all" || u.tier === "free").concat(pending()).filter(u => !q || ((u.email || "") + " " + nameOf(u) + " " + (u.whatsapp || "")).toLowerCase().includes(q)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     }
+    if (filter === "orders") return orders.filter(o => !q || ((o.email || "") + " " + nameOf(o) + " " + (o.whatsapp || "") + " " + o.id).toLowerCase().includes(q));
     if (filter === "leads") {
-      const have = new Set(users.map(u => (u.email || "").toLowerCase()));
-      return leads.filter(l => !q || (l.email + " " + nameOf(l)).toLowerCase().includes(q)).map(l => Object.assign({ member: have.has((l.email || "").toLowerCase()) }, l));
+      const have = new Set(users.map(u => (u.email || "").toLowerCase()).filter(Boolean));
+      return leads.filter(l => !q || ((l.email || "") + " " + nameOf(l) + " " + (l.whatsapp || "")).toLowerCase().includes(q)).map(l => Object.assign({ member: !!l.email && have.has(l.email.toLowerCase()) }, l));
     }
     return users.filter(u => {
       if (filter === "paid" && !isPaid(u)) return false;
@@ -175,17 +181,23 @@
     document.querySelectorAll("#hubFl button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
     const rows = view();
     $("#hubNote").textContent = rows.length + " member" + (rows.length === 1 ? "" : "s") + " shown.";
+    if (filter === "orders") {
+      $("#hubNote").textContent = rows.length + " order" + (rows.length === 1 ? "" : "s") + " shown.";
+      $("#hubHead").innerHTML = "<tr><th>Created</th><th>Order ID</th><th>Name</th><th>Email</th><th>Phone / WhatsApp</th><th>Details</th><th>Actions</th></tr>";
+      $("#hubBody").innerHTML = rows.length ? rows.map(o => { const oid = String(o.id).replace(/^ord_/, ""); return `<tr><td>${esc(String(o.createdAt || "").slice(0, 16).replace("T", " "))}</td><td><b>${esc(oid)}</b></td><td>${esc(nameOf(o))}</td><td>${esc(o.email || "")}</td><td>${esc(o.whatsapp || "")}</td><td>${esc(o.interest || "")}</td><td><div class="act"><button type="button" class="btn ghost sm actOrder" data-e="${esc(o.email || "")}">Activate this customer</button><button type="button" class="btn danger sm delLeadId" data-i="${esc(o.id)}" data-o="1">Delete</button></div></td></tr>`; }).join("") : '<tr><td colspan="7" class="empty">No orders yet.</td></tr>';
+      return;
+    }
     if (filter === "leads") {
       $("#hubHead").innerHTML = "<tr><th>Joined</th><th>Name</th><th>Email</th><th>WhatsApp</th><th>Source</th><th>Plan tried</th><th>Member?</th><th>Emails</th></tr>";
-      $("#hubBody").innerHTML = rows.length ? rows.map(l => `<tr><td>${esc(String(l.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(l))}</td><td>${esc(l.email)}</td><td>${esc(l.whatsapp || "")}</td><td>${esc(l.source || "")}</td><td>${esc(l.plan || "")}</td><td>${l.member ? "Yes" : "-"}</td><td>${l.unsub ? "Unsubscribed" : "On"} <button type="button" class="btn danger sm delLeadId" data-i="${esc(l.id)}">Delete</button></td></tr>`).join("") : '<tr><td colspan="8" class="empty">Nobody here yet.</td></tr>';
+      $("#hubBody").innerHTML = rows.length ? rows.map(l => `<tr><td>${esc(String(l.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(l))}</td><td>${emailCell(l.email, "leads", l.id)}</td><td>${esc(l.whatsapp || "")}</td><td>${esc(l.source || "")}</td><td>${esc(l.plan || "")}</td><td>${l.member ? "Yes" : "-"}</td><td>${l.unsub ? "Unsubscribed" : "On"} <button type="button" class="btn danger sm delLeadId" data-i="${esc(l.id)}">Delete</button></td></tr>`).join("") : '<tr><td colspan="8" class="empty">Nobody here yet.</td></tr>';
       return;
     }
     $("#hubHead").innerHTML = "<tr><th>Joined</th><th>Name</th><th>Email</th><th>WhatsApp</th><th>Plan</th><th>Active until</th><th>Actions</th></tr>";
     $("#hubBody").innerHTML = rows.length ? rows.map(u => {
       const on = isPaid(u), ex = isExpired(u), dl = daysLeft(u);
-      if (u.pending) return `<tr><td>${esc(String(u.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(u))}</td><td>${esc(u.email)}</td><td>${esc(u.whatsapp)}</td><td><span class="pill">Free</span></td><td>-</td><td><small class="muted">Gave email${u.source ? " (" + esc(u.source) + ")" : ""}, has not set a password yet${u.unsub ? ". Unsubscribed" : ""}</small> <button type="button" class="btn danger sm delLead" data-e="${esc(u.email)}">Delete</button></td></tr>`;
+      if (u.pending) return `<tr><td>${esc(String(u.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(u))}</td><td>${emailCell(u.email, "leads", u.rid)}</td><td>${esc(u.whatsapp)}</td><td><span class="pill">Free</span></td><td>-</td><td><small class="muted">${u.email ? "Gave email" : "Gave a number only"}${u.source ? " (" + esc(u.source) + ")" : ""}, has not set a password yet${u.unsub ? ". Unsubscribed" : ""}</small> ${u.email ? `<button type="button" class="btn danger sm delLead" data-e="${esc(u.email)}">Delete</button>` : `<button type="button" class="btn danger sm delLeadId" data-i="${esc(u.rid)}">Delete</button>`}</td></tr>`;
       const pill = `<span class="pill ${on ? u.tier : ex ? "exp" : ""}">${ex ? TIERS[u.tier] + " (expired)" : TIERS[u.tier] || "Free"}</span>`;
-      return `<tr data-id="${esc(u.id)}"><td>${esc(String(u.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(u))}</td><td>${esc(u.email)}</td><td>${esc(waOf(u))}</td><td>${pill}</td><td>${esc(u.paidUntil || "-")}${on ? " <small class='muted'>(" + dl + " day" + (dl === 1 ? "" : "s") + " left)</small>" : ""}</td>
+      return `<tr data-id="${esc(u.id)}"><td>${esc(String(u.createdAt || "").slice(0, 10))}</td><td>${esc(nameOf(u))}</td><td>${emailCell(u.email, "users", u.id)}</td><td>${esc(waOf(u))}</td><td>${pill}</td><td>${esc(u.paidUntil || "-")}${on ? " <small class='muted'>(" + dl + " day" + (dl === 1 ? "" : "s") + " left)</small>" : ""}</td>
         <td><div class="act"><select class="mpT"><option value="gold">Gold</option></select>
         <select class="mpD"><option value="30">30 days</option><option value="7">7 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
         <button type="button" class="btn sm mpGo">${on ? "Extend" : "Mark paid"}</button>
@@ -204,9 +216,23 @@
       await Promise.all(recs.map(r => Store.fs.collection(coll).doc(r.id).delete()));
       if (isU) { const ml = leads.filter(l => String(l.email || "").toLowerCase() === String(email || "").toLowerCase()); await Promise.all(ml.map(l => Store.fs.collection("leads").doc(l.id).delete())); leads = leads.filter(l => !ml.includes(l)); }
       const gone = new Set(recs.map(r => r.id));
-      if (isU) users = users.filter(u => !gone.has(u.id)); else leads = leads.filter(l => !gone.has(l.id));
+      if (isU) users = users.filter(u => !gone.has(u.id)); else { leads = leads.filter(l => !gone.has(l.id)); orders = orders.filter(o => !gone.has(o.id)); }
       toast("Deleted " + (email || "")); paint(); freeInfo(); specDraw("fp"); specDraw("bc");
     } catch (err) { toast("Could not delete: " + (err.code || err.message)); }
+  }
+
+  /* add an email to a customer who only has a number */
+  async function saveEmail(btn) {
+    const em = String(btn.closest(".emBox").querySelector(".emIn").value || "").trim().toLowerCase(), coll = btn.dataset.c, id = btn.dataset.r;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return toast("Enter a valid email address.");
+    const clash = users.find(u => String(u.email || "").toLowerCase() === em && !(coll === "users" && u.id === id));
+    if (clash) return toast("That email already belongs to another member (" + (nameOf(clash) || clash.email) + "). Use Activate a paying customer with it instead.");
+    btn.disabled = true;
+    try {
+      await Store.fs.collection(coll).doc(id).update({ email: em, emailAddedBy: "admin" });
+      const rec = (coll === "users" ? users : leads).find(x => x.id === id); if (rec) { rec.email = em; rec.emailAddedBy = "admin"; }
+      toast("Email saved: " + em); paint(); freeInfo(); specDraw("fp"); specDraw("bc");
+    } catch (e) { btn.disabled = false; toast("Could not save: " + (e.code || e.message)); }
   }
 
   /* ---------- plans ---------- */
@@ -308,9 +334,9 @@
   }
   /* audiences. "account" = registered; "no account" = gave an email in a popup/checkout but never registered */
   const sel = { fp: new Set(), bc: new Set() };
-  const regEmails = () => new Set(users.map(u => (u.email || "").toLowerCase()));
+  const regEmails = () => new Set(users.map(u => (u.email || "").toLowerCase()).filter(Boolean));
   function everyone() {   /* every member, registered or not, as one list */
-    const have = regEmails(), out = users.map(u => ({ key: "u:" + u.id, coll: "users", d: u, email: String(u.email || "").toLowerCase(), name: first(u), label: (nameOf(u) || "(no name)") + " - " + (u.email || "") + (isPaid(u) ? " [Gold]" : " [Free, account]") }));
+    const have = regEmails(), out = users.filter(u => u.email).map(u => ({ key: "u:" + u.id, coll: "users", d: u, email: String(u.email || "").toLowerCase(), name: first(u), label: (nameOf(u) || "(no name)") + " - " + (u.email || "") + (isPaid(u) ? " [Gold]" : " [Free, account]") }));
     leads.forEach(l => { const e = String(l.email || "").toLowerCase(); if (e && !have.has(e)) out.push({ key: "l:" + l.id, coll: "leads", d: l, email: e, name: first(l), label: (nameOf(l) || "(no name)") + " - " + l.email + " [Free, no account]" }); });
     return out;
   }
@@ -446,7 +472,9 @@
     $("#hubBody").addEventListener("click", e => {
       const c = e.target.classList;
       if (c.contains("delLead")) return delRecords("leads", leads.filter(l => String(l.email || "").toLowerCase() === e.target.dataset.e.toLowerCase()), e.target.dataset.e);
-      if (c.contains("delLeadId")) return delRecords("leads", leads.filter(l => l.id === e.target.dataset.i), (leads.find(l => l.id === e.target.dataset.i) || {}).email);
+      if (c.contains("delLeadId")) { const all = leads.concat(orders), r = all.find(l => l.id === e.target.dataset.i); return delRecords("leads", r ? [r] : [], r && (r.email || r.whatsapp || r.id)); }
+      if (c.contains("actOrder")) { $("#acEmail").value = e.target.dataset.e || ""; $("#acEmail").scrollIntoView({ behavior: "smooth", block: "center" }); $("#acEmail").focus(); return; }
+      if (c.contains("emSave")) return saveEmail(e.target);
       if (c.contains("delUser")) { const u = users.find(x => x.id === e.target.closest("tr").dataset.id); return u && delRecords("users", [u], u.email); }
       const tr = e.target.closest("tr"); if (!tr || !tr.dataset.id) return;
       if (e.target.classList.contains("mpGo")) setPlan(tr.dataset.id, tr.querySelector(".mpT").value, +tr.querySelector(".mpD").value);
